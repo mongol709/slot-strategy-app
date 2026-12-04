@@ -1,6 +1,6 @@
 {
-  "name": "スロット攻略・期待値分析ツール",
-  "short_name": "スロット攻略",
+  "name": "スロット戦略アプリ",
+  "short_name": "スロット戦略",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
