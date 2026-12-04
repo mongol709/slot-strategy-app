@@ -26,7 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </style>
 </head>
 <body>
-<header><h1>スロット戦略アプリ</h1><div class="sub">Version 3.1 ｜ 打ち始め期待値シミュレーション</div></header>
+<header><h1>スロット戦略アプリ</h1><div class="sub">Version 3.2 ｜ 天井到達時の期待値計算を修正</div></header>
 <nav>
 <button class="active" data-tab="home">ホーム</button><button data-tab="machines">機種データ</button><button data-tab="calc">期待値計算</button><button data-tab="records">実戦記録</button><button data-tab="backup">バックアップ</button>
 </nav>
@@ -146,17 +146,20 @@ function simulateStartGames(){
  if(start>ceil){out.textContent='計算開始ゲーム数が天井ゲーム数を超えています。';return;}
  const fmt=n=>Math.round(n).toLocaleString('ja-JP');
  const rows=[];
- for(let g=start;g<ceil;g+=step){
+ for(let g=start;g<=ceil;g+=step){
   const remain=ceil-g;
-  const hitProb=1-Math.pow(1-p,remain);
-  const expectedGames=(1-Math.pow(1-p,remain))/p;
+  // 天井ゲーム数そのものから打つ場合は、天井当選が確定している扱い
+  const isCeilingStart=(g===ceil);
+  const hitProb=isCeilingStart?1:1-Math.pow(1-p,remain);
+  const expectedGames=isCeilingStart?0:(1-Math.pow(1-p,remain))/p;
   const expectedInvestment=(expectedGames/base)*50*loan;
   const expectedReturn=hitProb*payout*exchange;
   const ev=expectedReturn-expectedInvestment;
   rows.push({g,remain,hitProb,expectedInvestment,expectedReturn,ev});
  }
+ // 入力値が刻み幅で割り切れない場合も、天井ゲーム数の行を必ず表示
  if(!rows.length||rows[rows.length-1].g!==ceil){
-  rows.push({g:ceil,remain:0,hitProb:0,expectedInvestment:0,expectedReturn:0,ev:0});
+  rows.push({g:ceil,remain:0,hitProb:1,expectedInvestment:0,expectedReturn:payout*exchange,ev:payout*exchange});
  }
  const positive=rows.find(r=>r.ev>=0);
  const basis=manual>0?`手動入力の1G当選確率 ${manual}%`:`初当たり分母 1/${fmt(first)}（1G当選確率 ${(p*100).toFixed(4)}%）`;
