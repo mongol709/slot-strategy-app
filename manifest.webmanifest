@@ -1,7 +1,8 @@
 {
-  "name": "Slot攻略・期待値分析",
-  "short_name": "Slot攻略",
-  "start_url": "./index.html",
+  "name": "スロット攻略・期待値分析ツール",
+  "short_name": "スロット攻略",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#101827",

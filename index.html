@@ -4,134 +4,239 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Slot攻略">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Slot攻略・期待値分析</title>
+<title>スロット攻略・期待値分析ツール</title>
 <style>
-:root{--bg:#0b1220;--panel:#131f31;--panel2:#1a2940;--text:#edf3fb;--muted:#9eb0c8;--line:#2b3c55;--accent:#64d6b0;--blue:#7db7ff;--red:#ff8c8c}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2d,#0b1220 340px);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
-header{padding:calc(16px + env(safe-area-inset-top)) 18px 16px;background:#101827;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-h1{font-size:20px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:12px}
-main{max-width:760px;margin:auto;padding:14px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#101827f2;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
-nav button{background:none;border:0;color:var(--muted);font-size:10px;padding:5px 1px}nav button span{display:block;font-size:19px;margin-bottom:3px}nav button.active{color:var(--accent)}
-.page{display:none}.page.active{display:block}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px}
-h2{font-size:16px;margin:0 0 12px}h3{font-size:13px;margin:15px 0 8px;color:#c8d7e9}
-.muted{color:var(--muted);font-size:12px;line-height:1.6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#0d1727;color:var(--text);padding:11px;font-size:15px;min-width:0}
-textarea{min-height:75px;resize:vertical}
-.field{margin-bottom:10px}
-button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:13px}
-button.primary{background:var(--accent);color:#062319;width:100%}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#45252d;color:#ffc5c5}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1}
-.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.stat{background:#0d1727;border:1px solid var(--line);border-radius:11px;padding:12px}
-.stat small{display:block;color:var(--muted);font-size:10px}.stat strong{display:block;font-size:20px;margin-top:5px}
-.good{color:var(--accent)}.bad{color:var(--red)}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;padding:9px 5px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
-.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 8px;color:var(--muted);font-size:10px;margin:2px}
-.notice{background:#202c3d;border-left:3px solid var(--blue);padding:10px;border-radius:8px;font-size:11px;color:#c6d5e7;line-height:1.6}
-a{color:var(--blue);text-decoration:none}.source{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
-.hidden{display:none!important}
-@media(min-width:600px){.statgrid{grid-template-columns:repeat(4,1fr)}}
+:root{--bg:#0b1220;--panel:#151f31;--panel2:#202d43;--line:#30415d;--text:#eef4ff;--muted:#9cacc4;--accent:#63d6a3;--warn:#f2c46d;--bad:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:20px 16px 14px;background:#101a2b;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:19px;margin:0}header p{font-size:12px;color:var(--muted);margin:4px 0 0}
+main{max-width:900px;margin:auto;padding:14px 12px 44px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 0 2px;scrollbar-width:none}
+nav button{white-space:nowrap;flex:0 0 auto}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px}
+button{cursor:pointer}button.active,.primary{background:#185b46;border-color:#2b9a70}
+button.danger{border-color:#804c55;color:#ffb2b2}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}
+.muted,.help{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.field input,.field select,.field textarea{width:100%;min-width:0}
+.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.metric{font-size:25px;font-weight:750}.positive{color:var(--accent)}.negative{color:var(--bad)}.caution{color:var(--warn)}
+.result{background:#102b27;border:1px solid #286b52;border-radius:11px;padding:13px;margin-top:12px}
+.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);padding:10px;border-radius:9px}.stat small{display:block;color:var(--muted);font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}
+.table-wrap{overflow:auto}.empty{color:var(--muted);padding:12px 0;font-size:13px}
+section[hidden]{display:none!important}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(min-width:650px){main{padding:20px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.metric{font-size:22px}}
 </style>
 </head>
 <body>
-<header><h1>🎰 Slot攻略・期待値分析</h1><p>機種横断型｜理論値 × 実戦データ｜端末内保存</p></header>
+<header>
+<h1>スロット攻略・期待値分析ツール</h1>
+<p>Version 2.0 / iPhone対応・端末内保存</p>
+<nav aria-label="メインメニュー">
+<button class="active" data-tab="home">ホーム</button>
+<button data-tab="ev">期待値計算</button>
+<button data-tab="machines">機種データ</button>
+<button data-tab="records">実戦記録</button>
+<button data-tab="backup">バックアップ</button>
+</nav>
+</header>
 <main>
-<section id="home" class="page active">
- <div class="card"><h2>今日の分析ダッシュボード</h2><div class="statgrid">
-  <div class="stat"><small>登録機種</small><strong id="machineCount">0</strong></div>
-  <div class="stat"><small>実戦記録</small><strong id="sessionCount">0</strong></div>
-  <div class="stat"><small>累計収支</small><strong id="totalProfit">¥0</strong></div>
-  <div class="stat"><small>平均時給</small><strong id="hourly">¥0</strong></div>
- </div></div>
- <div class="card"><h2>クイック期待値計算</h2><p class="muted">通常時・設定狙いなどの収支を、投入枚数と獲得枚数から概算します。</p>
- <div class="grid">
-  <div class="field"><label>試行ゲーム数</label><input id="qGames" type="number" value="1000" min="1"></div>
-  <div class="field"><label>1枚あたり交換価値（円）</label><input id="qCoin" type="number" value="20" min="0.1" step="0.1"></div>
-  <div class="field"><label>投入枚数</label><input id="qIn" type="number" value="300" min="0"></div>
-  <div class="field"><label>獲得枚数</label><input id="qOut" type="number" value="330" min="0"></div>
- </div><button class="primary" onclick="quickCalc()">期待収支を計算</button><div id="quickResult" class="notice" style="margin-top:10px">入力後に計算してください。</div></div>
- <div class="card"><h2>使い方</h2><p class="muted">①機種データを登録 → ②期待値を計算 → ③実戦結果を記録 → ④理論値と実績を比較。最初はサンプル数値を使わず、確認できた情報だけを登録してください。</p></div>
+<section id="home">
+<div class="card">
+<h2>ダッシュボード</h2>
+<div class="result-grid">
+<div class="stat"><small>登録機種数</small><div class="metric" id="machineCount">0</div></div>
+<div class="stat"><small>実戦記録数</small><div class="metric" id="recordCount">0</div></div>
+<div class="stat"><small>累計収支</small><div class="metric" id="totalProfit">¥0</div></div>
+<div class="stat"><small>累計投資</small><div class="metric" id="totalInvest">¥0</div></div>
+</div>
+</div>
+<div class="card">
+<h2>クイック期待値計算</h2>
+<p class="muted">機種固有の当選率・ゾーン期待値は、信頼できる数値を入力して使用してください。</p>
+<div class="grid">
+<label class="field">投資額（円）<input id="quickInvest" type="number" min="0" value="1000"></label>
+<label class="field">期待払戻額（円）<input id="quickReturn" type="number" min="0" value="1500"></label>
+</div>
+<div class="result"><small class="muted">期待収支</small><div class="metric" id="quickEV">+¥500</div><div id="quickJudge" class="positive">入力値ベースの期待収支</div></div>
+</div>
+<div class="card">
+<h2>使い方・注意事項</h2>
+<ul class="note">
+<li>天井計算は「一定の1Gあたり当選確率」を仮定した簡易モデルです。実機のモード・前兆・内部状態を自動判定するものではありません。</li>
+<li>ゾーン計算は、ゾーン当選確率・当選時平均払戻・到達までの投資を入力する方式です。</li>
+<li>設定別理論値は機械割と総ゲーム数から理論上の平均差枚を計算します。個別の勝率を保証しません。</li>
+<li>登録情報と実戦記録は、このブラウザ内に保存されます。端末変更・ブラウザデータ消去に備え、定期的にバックアップしてください。</li>
+<li>本アプリは情報整理・計算補助です。実機データの自動収集は未接続で、入力数値の正確性が結果を左右します。</li>
+</ul>
+</div>
 </section>
-<section id="machines" class="page">
- <div class="card"><h2>機種データベース</h2><p class="muted">機種名・タイプ・天井・設定別数値を登録できます。初期データは空です。メーカー公表値や解析値の出典もメモ欄に残してください。</p>
- <div class="field"><label>機種名</label><input id="mName" placeholder="例：機種名"></div>
- <div class="grid"><div class="field"><label>タイプ</label><select id="mType"><option>スマスロAT</option><option>AT・ART</option><option>ノーマル</option><option>技術介入</option><option>その他</option></select></div><div class="field"><label>天井ゲーム数</label><input id="mCeiling" type="number" placeholder="不明なら空欄"></div></div>
- <div class="field"><label>解析情報・出典・メモ</label><textarea id="mMemo" placeholder="解析値の出典URL、更新日、注意事項など"></textarea></div>
- <button class="primary" onclick="addMachine()">機種を登録</button></div>
- <div id="machineList"></div>
+
+<section id="ev" hidden>
+<div class="card">
+<h2>① 天井期待値（簡易計算）</h2>
+<div class="grid">
+<label class="field">現在ゲーム数<input id="ceilingCurrent" type="number" min="0" value="500"></label>
+<label class="field">天井ゲーム数<input id="ceilingMax" type="number" min="1" value="1000"></label>
+<label class="field">1Gあたり当選確率（分母）<input id="ceilingDenom" type="number" min="1" value="300"></label>
+<label class="field">1Gあたり使用枚数<input id="coinsPerGame" type="number" min="0" step="0.1" value="3"></label>
+<label class="field">貸出・交換を反映した1枚価値（円）<input id="coinValue" type="number" min="0" step="0.1" value="20"></label>
+<label class="field">当選時の平均払戻枚数<input id="payoutCoins" type="number" min="0" value="700"></label>
+</div>
+<div class="actions"><button class="primary" id="calcCeiling">天井期待値を計算</button></div>
+<div class="result" id="ceilingResult" aria-live="polite"><div class="muted">計算結果がここに表示されます</div></div>
+<p class="note">計算式：残りGに対する当選確率＝1−(1−1/分母)^残りG。期待消化G数は幾何分布を天井で打ち切った近似です。天井到達時の恩恵、天井短縮、CZ・小役契機、モード移行などは別途反映が必要です。</p>
+</div>
+<div class="card">
+<h2>② ゾーン期待値</h2>
+<div class="grid">
+<label class="field">ゾーン到達までの残りG<input id="zoneGames" type="number" min="0" value="100"></label>
+<label class="field">1Gあたり使用枚数<input id="zoneCoinsPerGame" type="number" min="0" step="0.1" value="3"></label>
+<label class="field">1枚価値（円）<input id="zoneCoinValue" type="number" min="0" step="0.1" value="20"></label>
+<label class="field">ゾーン当選確率（%）<input id="zoneProb" type="number" min="0" max="100" step="0.1" value="25"></label>
+<label class="field">当選時平均払戻枚数<input id="zonePayout" type="number" min="0" value="600"></label>
+<label class="field">ゾーン後に追加で見込む投資（円）<input id="zoneExtraCost" type="number" min="0" value="0"></label>
+</div>
+<div class="actions"><button class="primary" id="calcZone">ゾーン期待値を計算</button></div>
+<div class="result" id="zoneResult"><div class="muted">計算結果がここに表示されます</div></div>
+<p class="note">ゾーン到達までの投資＋当選確率×当選時払戻−追加投資を計算します。ゾーン当選確率と平均払戻は、対象機種・モード・前兆条件に合った実データを入力してください。</p>
+</div>
+<div class="card">
+<h2>③ 設定別・理論差枚</h2>
+<div class="grid">
+<label class="field">設定<select id="setting"><option value="1">設定1</option><option value="2">設定2</option><option value="3">設定3</option><option value="4">設定4</option><option value="5">設定5</option><option value="6">設定6</option></select></label>
+<label class="field">機械割（%）<input id="payoutRate" type="number" min="50" max="200" step="0.1" value="97.5"></label>
+<label class="field">想定総ゲーム数<input id="totalGames" type="number" min="0" value="8000"></label>
+<label class="field">1Gあたり投入枚数<input id="betCoins" type="number" min="0" step="0.1" value="3"></label>
+<label class="field">1枚価値（円）<input id="settingCoinValue" type="number" min="0" step="0.1" value="20"></label>
+</div>
+<div class="actions"><button class="primary" id="calcSetting">理論値を計算</button></div>
+<div class="result" id="settingResult"><div class="muted">計算結果がここに表示されます</div></div>
+<p class="note">理論差枚＝総ゲーム数×1G投入枚数×(機械割−100%)。短期の実収支・勝率・荒さは別指標です。</p>
+</div>
 </section>
-<section id="ev" class="page">
- <div class="card"><h2>期待値分析（天井・ハイエナ）</h2><p class="muted">天井到達までの投資額と、当選時の平均獲得枚数を使う簡易モデルです。実際の期待値にはゾーン、当選後の継続率、やめ時、持ちメダル比率などが影響します。</p>
- <div class="field"><label>対象機種</label><select id="evMachine"><option value="">機種を選択（任意）</option></select></div>
- <div class="grid">
- <div class="field"><label>現在ゲーム数</label><input id="evCurrent" type="number" value="500"></div>
- <div class="field"><label>天井ゲーム数</label><input id="evCeiling" type="number" value="1000"></div>
- <div class="field"><label>1Gあたり投入枚数</label><input id="evCost" type="number" value="3" step=".01"></div>
- <div class="field"><label>当選時の平均獲得枚数</label><input id="evPayout" type="number" value="800"></div>
- <div class="field"><label>天井までの当選確率（%）</label><input id="evProb" type="number" value="100" min="0" max="100"></div>
- <div class="field"><label>1枚あたり交換価値（円）</label><input id="evCoin" type="number" value="20" step=".1"></div>
- </div><button class="primary" onclick="ceilingCalc()">天井期待値を計算</button>
- <div id="evResult" style="margin-top:12px"></div>
- <div class="notice" style="margin-top:10px">簡易計算式：当選確率 × 平均獲得枚数 − 天井までの必要投入枚数。初当たり後の追加投資・持ちメダル・交換ギャップ等は別途補正してください。</div></div>
- <div class="card"><h2>設定別・理論値比較</h2><p class="muted">メーカー公表値・解析値を入力して、設定ごとの機械割から理論差枚を比較します。</p>
- <div class="grid"><div class="field"><label>想定ゲーム数</label><input id="sGames" type="number" value="8000"></div><div class="field"><label>1G投入枚数</label><input id="sBet" type="number" value="3"></div></div>
- <div class="grid"><div class="field"><label>設定1 機械割（%）</label><input id="s1" type="number" value="97" step=".1"></div><div class="field"><label>設定2 機械割（%）</label><input id="s2" type="number" value="98" step=".1"></div><div class="field"><label>設定4 機械割（%）</label><input id="s4" type="number" value="104" step=".1"></div><div class="field"><label>設定6 機械割（%）</label><input id="s6" type="number" value="110" step=".1"></div></div>
- <button class="secondary" onclick="settingCalc()">設定別理論差枚を表示</button><div id="settingResult"></div>
- <p class="muted">※初期値は入力例であり、特定機種の公表値ではありません。対象機種の正しい数値に置き換えてください。</p></div>
+
+<section id="machines" hidden>
+<div class="card">
+<h2>機種データ登録・管理</h2>
+<div class="grid">
+<label class="field wide">機種名<input id="machineName" placeholder="例：機種名を入力"></label>
+<label class="field">タイプ<select id="machineType"><option>AT</option><option>スマスロ</option><option>Aタイプ</option><option>ART</option><option>その他</option></select></label>
+<label class="field">天井G数<input id="machineCeiling" type="number" min="0" placeholder="例：999"></label>
+<label class="field wide">メモ<textarea id="machineMemo" rows="2" placeholder="ゾーン、狙い目、注意点など"></textarea></label>
+</div>
+<div class="actions"><button class="primary" id="addMachine">機種を登録</button></div>
+<div id="machineList" class="table-wrap"></div>
+</div>
 </section>
-<section id="record" class="page">
- <div class="card"><h2>実戦記録</h2><div class="field"><label>日付</label><input id="rDate" type="date"></div>
- <div class="field"><label>店舗名</label><input id="rStore" placeholder="店舗名"></div>
- <div class="field"><label>機種名</label><input id="rMachine" placeholder="機種名・台番号"></div>
- <div class="grid"><div class="field"><label>投資（円）</label><input id="rInvest" type="number" value="10000"></div><div class="field"><label>回収（円）</label><input id="rReturn" type="number" value="0"></div><div class="field"><label>遊技時間（時間）</label><input id="rHours" type="number" value="3" step=".1"></div><div class="field"><label>総回転数</label><input id="rGames" type="number" value="0"></div></div>
- <div class="field"><label>設定推測・挙動・メモ</label><textarea id="rMemo"></textarea></div><button class="primary" onclick="addRecord()">実戦記録を保存</button></div>
- <div id="recordList"></div>
+
+<section id="records" hidden>
+<div class="card">
+<h2>実戦記録を追加</h2>
+<div class="grid">
+<label class="field">日付<input id="recordDate" type="date"></label>
+<label class="field">店舗名<input id="recordStore" placeholder="店舗名"></label>
+<label class="field">機種名<input id="recordMachine" placeholder="機種名・台番号"></label>
+<label class="field">投資額（円）<input id="recordInvest" type="number" min="0" value="0"></label>
+<label class="field">回収額（円）<input id="recordReturn" type="number" min="0" value="0"></label>
+<label class="field">遊技時間（時間）<input id="recordHours" type="number" min="0" step="0.1" value="0"></label>
+<label class="field">ゲーム数<input id="recordGames" type="number" min="0" value="0"></label>
+<label class="field wide">メモ<input id="recordMemo" placeholder="設定推測・状況など"></label>
+</div>
+<div class="actions"><button class="primary" id="addRecord">実戦記録を保存</button></div>
+</div>
+<div class="card"><h2>実戦履歴</h2><div id="recordList" class="table-wrap"></div></div>
 </section>
-<section id="sources" class="page">
- <div class="card"><h2>情報収集ハブ</h2><p class="muted">ハイブリッド方式：公開情報を外部サイトで確認し、アプリ内に数値・出典・確認日を記録します。各サイトの利用規約や著作権を守り、無断スクレイピングは行いません。</p>
- <div class="source"><span>メーカー公式サイト・機種情報</span><a href="https://www.sankyo-fever.jp/" target="_blank" rel="noopener">開く ↗</a></div>
- <div class="source"><span>P-WORLD（設置・店舗情報）</span><a href="https://www.p-world.co.jp/" target="_blank" rel="noopener">開く ↗</a></div>
- <div class="source"><span>DMMぱちタウン（機種・店舗情報）</span><a href="https://p-town.dmm.com/" target="_blank" rel="noopener">開く ↗</a></div>
- <div class="source"><span>みんパチ（ホール情報・口コミ）</span><a href="https://minpachi.com/" target="_blank" rel="noopener">開く ↗</a></div>
- <div class="source"><span>ちょんぼりすた（機種解析）</span><a href="https://chonborista.com/" target="_blank" rel="noopener">開く ↗</a></div>
- <div class="source"><span>パチスロ解析情報の検索</span><a href="https://www.google.com/search?q=%E6%A9%9F%E7%A8%AE%E5%90%8D+%E8%A7%A3%E6%9E%90+%E6%A9%9F%E6%A2%B0%E5%89%B2" target="_blank" rel="noopener">検索 ↗</a></div>
- <div class="notice" style="margin-top:12px">この初期版は外部サイトを自動巡回してデータを取り込む機能は未接続です。無料・サーバーなしで始められるよう、外部参照＋手動登録を先に実装しています。自動取得は各サイトの公開API・利用条件を確認して段階的に追加します。</div></div>
+
+<section id="backup" hidden>
+<div class="card">
+<h2>データのバックアップ・復元</h2>
+<p class="note">機種データと実戦記録をJSONファイルに保存できます。iPhoneの「ファイル」に保存し、必要なときに読み込んでください。</p>
+<div class="actions"><button class="primary" id="exportData">バックアップを書き出す</button></div>
+<hr>
+<label class="field">バックアップJSONを選択<input id="importFile" type="file" accept="application/json,.json"></label>
+<div class="actions"><button id="importData">バックアップを復元</button></div>
+<p class="note caution">復元すると、現在の機種データ・実戦記録はバックアップ内容で置き換わります。先に現在のデータをバックアップしてください。</p>
+</div>
+<div class="card">
+<h2>保存について</h2>
+<p class="note">データは端末のブラウザ内（localStorage）に保存され、GitHubや外部サーバーには送信されません。同じiPhoneでもSafariとChromeは保存領域が別になる場合があります。ホーム画面から使う場合は、同じ起動方法・ブラウザを継続してください。</p>
+</div>
 </section>
 </main>
-<nav>
- <button class="active" data-page="home"><span>⌂</span>ホーム</button>
- <button data-page="machines"><span>▦</span>機種DB</button>
- <button data-page="ev"><span>∑</span>期待値</button>
- <button data-page="record"><span>▤</span>実戦記録</button>
- <button data-page="sources"><span>◎</span>情報収集</button>
-</nav>
 <script>
 const $=id=>document.getElementById(id);
-const load=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let machines=load('slot_machines'), records=load('slot_records');
-const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
-function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-function quickCalc(){let g=+$('qGames').value,c=+$('qCoin').value,i=+$('qIn').value,o=+$('qOut').value;let diff=o-i,ev=diff*c; $('quickResult').innerHTML=`<b>期待収支：<span class="${ev>=0?'good':'bad'}">${yen(ev)}</span></b><br>差枚 ${diff.toLocaleString()}枚 ／ 1,000G換算 ${yen(g?ev*1000/g:0)}<br><small>入力された投入・獲得枚数の差分による計算です。</small>`}
-function addMachine(){let name=$('mName').value.trim();if(!name)return alert('機種名を入力してください');machines.push({id:Date.now(),name,type:$('mType').value,ceiling:$('mCeiling').value,memo:$('mMemo').value});save('slot_machines',machines);$('mName').value='';$('mCeiling').value='';$('mMemo').value='';render();alert('登録しました')}
-function deleteMachine(id){if(!confirm('この機種データを削除しますか？'))return;machines=machines.filter(m=>m.id!==id);save('slot_machines',machines);render()}
-function addRecord(){let invest=+$('rInvest').value,ret=+$('rReturn').value,h=+$('rHours').value;records.unshift({id:Date.now(),date:$('rDate').value,store:$('rStore').value,machine:$('rMachine').value,invest,ret,h,games:+$('rGames').value,memo:$('rMemo').value,profit:ret-invest});save('slot_records',records);render();alert('実戦記録を保存しました')}
-function deleteRecord(id){if(!confirm('この記録を削除しますか？'))return;records=records.filter(r=>r.id!==id);save('slot_records',records);render()}
-function ceilingCalc(){let remain=Math.max(0,+$('evCeiling').value-+$('evCurrent').value),cost=+$('evCost').value,p=+$('evProb').value/100,payout=+$('evPayout').value,coin=+$('evCoin').value;let ev=(p*payout-remain*cost)*coin;$('evResult').innerHTML=`<div class="statgrid"><div class="stat"><small>残りゲーム数</small><strong>${remain.toLocaleString()}G</strong></div><div class="stat"><small>必要投入枚数</small><strong>${(remain*cost).toFixed(1)}枚</strong></div><div class="stat"><small>簡易期待値</small><strong class="${ev>=0?'good':'bad'}">${yen(ev)}</strong></div><div class="stat"><small>投資額目安</small><strong>${yen(remain*cost*coin)}</strong></div></div>`}
-function settingCalc(){let g=+$('sGames').value,b=+$('sBet').value;let rows=[['設定1',+$('s1').value],['設定2',+$('s2').value],['設定4',+$('s4').value],['設定6',+$('s6').value]];$('settingResult').innerHTML='<table><tr><th>設定</th><th>機械割</th><th>理論差枚</th><th>理論収支</th></tr>'+rows.map(r=>{let diff=g*b*(r[1]/100-1);return `<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}%</td><td>${Math.round(diff).toLocaleString()}枚</td><td class="${diff>=0?'good':'bad'}">${yen(diff*+$('evCoin').value||20)}</td></tr>`}).join('')+'</table>'}
-function render(){ $('machineCount').textContent=machines.length;$('sessionCount').textContent=records.length;let total=records.reduce((a,r)=>a+r.profit,0),hours=records.reduce((a,r)=>a+(r.h||0),0);$('totalProfit').textContent=yen(total);$('totalProfit').className=total>=0?'good':'bad';$('hourly').textContent=yen(hours?total/hours:0);
- $('machineList').innerHTML=machines.length?machines.map(m=>`<div class="card"><b>${esc(m.name)}</b> <span class="pill">${esc(m.type)}</span><p class="muted">天井：${m.ceiling?esc(m.ceiling)+'G':'未登録'}<br>${esc(m.memo||'メモなし')}</p><button class="danger" onclick="deleteMachine(${m.id})">削除</button></div>`).join(''):'<div class="card muted">登録機種はまだありません。</div>';
- $('evMachine').innerHTML='<option value="">機種を選択（任意）</option>'+machines.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
- $('recordList').innerHTML=records.length?records.map(r=>`<div class="card"><b>${esc(r.date||'日付未設定')}｜${esc(r.machine||'機種未設定')}</b><p class="muted">${esc(r.store||'店舗未設定')}・${r.games||0}G・${r.h||0}時間</p><div class="${r.profit>=0?'good':'bad'}"><b>${yen(r.profit)}</b>（投資 ${yen(r.invest)} / 回収 ${yen(r.ret)}）</div><p class="muted">${esc(r.memo||'')}</p><button class="danger" onclick="deleteRecord(${r.id})">削除</button></div>`).join(''):'<div class="card muted">実戦記録はまだありません。</div>'}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('rDate').value=new Date().toISOString().slice(0,10);render();quickCalc();settingCalc();if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const KEY='slotStrategyV2';
+let db={machines:[],records:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.machines)&&Array.isArray(saved.records))db=saved}catch(e){}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function yen(n){return '¥'+Math.round(n).toLocaleString('ja-JP')}
+function signedYen(n){return (n>=0?'+':'−')+yen(Math.abs(n))}
+function num(id){const v=Number($(id).value);return Number.isFinite(v)?v:0}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==b.dataset.tab)}));
+function quick(){const v=num('quickReturn')-num('quickInvest');$('quickEV').textContent=signedYen(v);$('quickEV').className='metric '+(v>=0?'positive':'negative');$('quickJudge').textContent='入力値ベースの期待収支（予測精度を保証しません）'}
+['quickInvest','quickReturn'].forEach(id=>$(id).addEventListener('input',quick));
+$('calcCeiling').onclick=()=>{
+ const rem=Math.max(0,num('ceilingMax')-num('ceilingCurrent')),den=num('ceilingDenom'),rate=num('coinsPerGame'),cv=num('coinValue'),pay=num('payoutCoins');
+ if(den<=0||cv<0){$('ceilingResult').textContent='入力値を確認してください';return}
+ const p=den===0?0:1-Math.pow(1-1/den,rem);
+ const expGames=den>0?(1-Math.pow(1-1/den,rem))/(1/den):0;
+ const cost=expGames*rate*cv,expected=p*pay*cv-cost;
+ $('ceilingResult').innerHTML=`<div class="result-grid"><div class="stat"><small>残りゲーム数</small><b>${rem.toLocaleString()} G</b></div><div class="stat"><small>天井までの当選確率（簡易）</small><b>${(p*100).toFixed(1)}%</b></div><div class="stat"><small>期待消化ゲーム数</small><b>${expGames.toFixed(1)} G</b></div><div class="stat"><small>期待投資額</small><b>${yen(cost)}</b></div></div><hr><small class="muted">期待収支（簡易）</small><div class="metric ${expected>=0?'positive':'negative'}">${signedYen(expected)}</div>`;
+};
+$('calcZone').onclick=()=>{
+ const games=num('zoneGames'),cost=games*num('zoneCoinsPerGame')*num('zoneCoinValue'),p=Math.max(0,Math.min(100,num('zoneProb')))/100,pay=num('zonePayout')*num('zoneCoinValue'),extra=num('zoneExtraCost'),ev=p*pay-cost-extra;
+ $('zoneResult').innerHTML=`<div class="result-grid"><div class="stat"><small>ゾーン到達までの投資</small><b>${yen(cost)}</b></div><div class="stat"><small>ゾーン当選確率</small><b>${(p*100).toFixed(1)}%</b></div><div class="stat"><small>当選時の平均払戻額</small><b>${yen(pay)}</b></div><div class="stat"><small>追加投資</small><b>${yen(extra)}</b></div></div><hr><small class="muted">期待収支（入力値ベース）</small><div class="metric ${ev>=0?'positive':'negative'}">${signedYen(ev)}</div>`;
+};
+$('calcSetting').onclick=()=>{
+ const games=num('totalGames'),bet=num('betCoins'),rate=num('payoutRate')/100,cv=num('settingCoinValue'),diff=games*bet*(rate-1),money=diff*cv;
+ $('settingResult').innerHTML=`<div class="result-grid"><div class="stat"><small>設定</small><b>${$('setting').value}</b></div><div class="stat"><small>機械割</small><b>${(rate*100).toFixed(1)}%</b></div><div class="stat"><small>理論差枚</small><b class="${diff>=0?'positive':'negative'}">${diff>=0?'+':''}${diff.toFixed(1)} 枚</b></div><div class="stat"><small>理論収支</small><b class="${money>=0?'positive':'negative'}">${signedYen(money)}</b></div></div>`;
+};
+$('addMachine').onclick=()=>{
+ const name=$('machineName').value.trim();if(!name){alert('機種名を入力してください');return}
+ db.machines.push({id:Date.now()+Math.random(),name,type:$('machineType').value,ceiling:num('machineCeiling'),memo:$('machineMemo').value});
+ $('machineName').value='';$('machineCeiling').value='';$('machineMemo').value='';save();
+};
+function renderMachines(){
+ const el=$('machineList');if(!db.machines.length){el.innerHTML='<div class="empty">機種データはまだ登録されていません。</div>';return}
+ el.innerHTML='<table><thead><tr><th>機種名</th><th>タイプ</th><th>天井G</th><th>メモ</th><th></th></tr></thead><tbody>'+db.machines.map(m=>`<tr><td>${safe(m.name)}</td><td>${safe(m.type)}</td><td>${m.ceiling||'—'}</td><td>${safe(m.memo)}</td><td><button class="danger" data-del-machine="${m.id}">削除</button></td></tr>`).join('')+'</tbody></table>';
+ el.querySelectorAll('[data-del-machine]').forEach(b=>b.onclick=()=>{if(confirm('この機種データを削除しますか？')){db.machines=db.machines.filter(m=>String(m.id)!==b.dataset.delMachine);save()}});
+}
+$('addRecord').onclick=()=>{
+ const date=$('recordDate').value||new Date().toISOString().slice(0,10),invest=num('recordInvest'),ret=num('recordReturn');
+ db.records.unshift({id:Date.now()+Math.random(),date,store:$('recordStore').value,machine:$('recordMachine').value,invest,return:ret,hours:num('recordHours'),games:num('recordGames'),memo:$('recordMemo').value});
+ ['recordStore','recordMachine','recordMemo'].forEach(id=>$(id).value='');$('recordInvest').value=0;$('recordReturn').value=0;$('recordHours').value=0;$('recordGames').value=0;save();
+};
+function renderRecords(){
+ const el=$('recordList');if(!db.records.length){el.innerHTML='<div class="empty">実戦記録はまだありません。</div>';return}
+ el.innerHTML='<table><thead><tr><th>日付・店舗</th><th>機種</th><th>投資</th><th>回収</th><th>収支</th><th></th></tr></thead><tbody>'+db.records.map(r=>{const p=Number(r.return)-Number(r.invest);return `<tr><td>${safe(r.date)}<br>${safe(r.store)}</td><td>${safe(r.machine)}</td><td>${yen(r.invest)}</td><td>${yen(r.return)}</td><td class="${p>=0?'positive':'negative'}">${signedYen(p)}</td><td><button class="danger" data-del-record="${r.id}">削除</button></td></tr>`}).join('')+'</tbody></table>';
+ el.querySelectorAll('[data-del-record]').forEach(b=>b.onclick=()=>{if(confirm('この実戦記録を削除しますか？')){db.records=db.records.filter(r=>String(r.id)!==b.dataset.delRecord);save()}});
+}
+function renderAll(){
+ $('machineCount').textContent=db.machines.length;$('recordCount').textContent=db.records.length;
+ const invest=db.records.reduce((a,r)=>a+Number(r.invest||0),0),profit=db.records.reduce((a,r)=>a+Number(r.return||0)-Number(r.invest||0),0);
+ $('totalInvest').textContent=yen(invest);$('totalProfit').textContent=signedYen(profit);$('totalProfit').className='metric '+(profit>=0?'positive':'negative');
+ renderMachines();renderRecords();
+}
+$('exportData').onclick=()=>{
+ const blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),...db},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='slot-strategy-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
+};
+$('importData').onclick=async()=>{
+ const f=$('importFile').files[0];if(!f){alert('バックアップファイルを選択してください');return}
+ try{const x=JSON.parse(await f.text());if(!Array.isArray(x.machines)||!Array.isArray(x.records))throw new Error('format');if(!confirm('現在のデータをバックアップ内容で置き換えます。よろしいですか？'))return;db={machines:x.machines,records:x.records};save();alert('バックアップを復元しました')}catch(e){alert('ファイルを読み込めませんでした。正しいバックアップJSONか確認してください')}
+};
+$('recordDate').value=new Date().toISOString().slice(0,10);quick();renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
-</body></html>
+</body>
+</html>
