@@ -26,7 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 </style>
 </head>
 <body>
-<header><h1>スロット戦略アプリ</h1><div class="sub">Version 3.2 ｜ 天井到達時の期待値計算を修正</div></header>
+<header><h1>スロット戦略アプリ</h1><div class="sub">Version 3.3 ｜ 通常当選と天井恩恵を分けて期待値計算</div></header>
 <nav>
 <button class="active" data-tab="home">ホーム</button><button data-tab="machines">機種データ</button><button data-tab="calc">期待値計算</button><button data-tab="records">実戦記録</button><button data-tab="backup">バックアップ</button>
 </nav>
@@ -48,7 +48,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
   <label>機種名 *</label><input id="mName" placeholder="例：スマスロ ○○">
   <div class="row"><div><label>タイプ</label><select id="mType"><option>スマスロ</option><option>AT</option><option>ART</option><option>Aタイプ</option><option>その他</option></select></div><div><label>コイン単価（円）</label><input id="mUnit" type="number" step="0.1" placeholder="例：3.2"></div></div>
   <div class="row"><div><label>通常時初当たり確率（分母）</label><input id="mFirst" type="number" placeholder="例：299"></div><div><label>天井ゲーム数</label><input id="mCeiling" type="number" placeholder="例：999"></div></div>
-  <div class="row"><div><label>平均獲得枚数</label><input id="mPayout" type="number" placeholder="例：500"></div><div><label>通常時ベース（G/50枚）</label><input id="mBase" type="number" step="0.1" placeholder="例：33"></div></div>
+  <div class="row"><div><label>通常当選時の平均獲得枚数</label><input id="mPayout" type="number" placeholder="例：300"></div><div><label>天井到達時の平均獲得枚数</label><input id="mCeilingPayout" type="number" placeholder="例：800"></div></div>
+  <div class="row"><div><label>通常時ベース（G/50枚）</label><input id="mBase" type="number" step="0.1" placeholder="例：33"></div><div><label>天井恩恵の種類</label><select id="mCeilingBenefit"><option>AT確定</option><option>上位AT</option><option>特化ゾーン</option><option>ボーナス確定</option><option>その他</option></select></div></div>
   <label>天井恩恵・メモ</label><textarea id="mMemo" placeholder="例：AT確定、短縮条件、注意点など"></textarea>
   <h3 style="margin-top:14px">設定別出玉率（%）</h3>
   <div class="grid">
@@ -67,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
   <div class="row"><div><label>現在ゲーム数</label><input id="cCurrent" type="number" value="0"></div><div><label>天井ゲーム数</label><input id="cCeiling" type="number"></div></div>
   <label>通常時初当たり確率（分母）</label><input id="cFirst" type="number" placeholder="機種データから自動反映">
   <div class="row"><div><label>通常時ベース（G/50枚）</label><input id="cBase" type="number" step="0.1"></div><div><label>貸出・交換を含む1枚価値（円）</label><input id="cCoinValue" type="number" step="0.01" value="20"></div></div>
-  <label>天井到達時の平均獲得枚数</label><input id="cPayout" type="number">
+  <div class="row"><div><label>通常当選時の平均獲得枚数</label><input id="cNormalPayout" type="number"></div><div><label>天井到達時の平均獲得枚数</label><input id="cPayout" type="number"></div></div>
   <label>天井までの当選確率（1Gあたり・%）</label><input id="cHit" type="number" step="0.001" placeholder="機種の実測値が分かる場合のみ入力">
   <button class="action" onclick="calcCeiling()">天井概算を計算</button><div id="ceilingResult" class="notice"></div>
  </div>
@@ -115,28 +116,28 @@ function saveMachine(){
  let name=$('mName').value.trim();if(!name){alert('機種名を入力してください');return}
  let id=$('editId').value||String(Date.now());
  let rates={};for(let i=1;i<=6;i++){let v=$('r'+i).value;if(v!=='')rates[i]=Number(v)}
- let m={id,name,type:$('mType').value,unit:num('mUnit'),first:num('mFirst'),ceiling:num('mCeiling'),payout:num('mPayout'),base:num('mBase'),memo:$('mMemo').value,rates};
+ let m={id,name,type:$('mType').value,unit:num('mUnit'),first:num('mFirst'),ceiling:num('mCeiling'),payout:num('mPayout'),ceilingPayout:num('mCeilingPayout'),ceilingBenefit:$('mCeilingBenefit').value,base:num('mBase'),memo:$('mMemo').value,rates};
  let idx=db.machines.findIndex(x=>x.id===id);if(idx>=0)db.machines[idx]=m;else db.machines.push(m);
  clearMachineForm();persist();alert('機種データを保存しました');
 }
 function num(id){return $(id).value===''?null:Number($(id).value)}
-function clearMachineForm(){['editId','mName','mUnit','mFirst','mCeiling','mPayout','mBase','mMemo','r1','r2','r3','r4','r5','r6'].forEach(x=>$(x).value='');$('mType').value='スマスロ';$('machineFormTitle').textContent='機種データを登録'}
-function editMachine(id){let m=db.machines.find(x=>x.id===id);if(!m)return;$('editId').value=m.id;$('mName').value=m.name;$('mType').value=m.type;$('mUnit').value=m.unit??'';$('mFirst').value=m.first??'';$('mCeiling').value=m.ceiling??'';$('mPayout').value=m.payout??'';$('mBase').value=m.base??'';$('mMemo').value=m.memo||'';for(let i=1;i<=6;i++)$('r'+i).value=m.rates?.[i]??'';$('machineFormTitle').textContent='機種データを編集';window.scrollTo({top:0,behavior:'smooth'})}
+function clearMachineForm(){['editId','mName','mUnit','mFirst','mCeiling','mPayout','mCeilingPayout','mBase','mMemo','r1','r2','r3','r4','r5','r6'].forEach(x=>$(x).value='');$('mType').value='スマスロ';$('mCeilingBenefit').value='AT確定';$('machineFormTitle').textContent='機種データを登録'}
+function editMachine(id){let m=db.machines.find(x=>x.id===id);if(!m)return;$('editId').value=m.id;$('mName').value=m.name;$('mType').value=m.type;$('mUnit').value=m.unit??'';$('mFirst').value=m.first??'';$('mCeiling').value=m.ceiling??'';$('mPayout').value=m.payout??'';$('mCeilingPayout').value=m.ceilingPayout??m.payout??'';$('mCeilingBenefit').value=m.ceilingBenefit||'AT確定';$('mBase').value=m.base??'';$('mMemo').value=m.memo||'';for(let i=1;i<=6;i++)$('r'+i).value=m.rates?.[i]??'';$('machineFormTitle').textContent='機種データを編集';window.scrollTo({top:0,behavior:'smooth'})}
 function deleteMachine(id){if(confirm('この機種データを削除しますか？')){db.machines=db.machines.filter(x=>x.id!==id);persist()}}
-function renderMachines(){let q=($('machineSearch')?.value||'').toLowerCase();let list=db.machines.filter(m=>m.name.toLowerCase().includes(q));$('machineList').innerHTML=list.length?list.map(m=>`<div class="item"><b>${esc(m.name)}</b> <span class="pill">${esc(m.type)}</span><div class="notice">天井：${m.ceiling??'未登録'}G ／ 初当たり：${m.first?'1/'+m.first:'未登録'} ／ コイン単価：${m.unit??'未登録'}円</div><div class="notice">出玉率：${Object.entries(m.rates||{}).map(([k,v])=>'設定'+k+' '+v+'%').join(' / ')||'未登録'}</div><div class="row"><button class="secondary" onclick="editMachine('${m.id}')">編集</button><button class="secondary danger" onclick="deleteMachine('${m.id}')">削除</button></div></div>`).join(''):'<p class="notice">機種データはまだありません。上のフォームから登録してください。</p>'}
-function loadCalcMachine(){let m=db.machines.find(x=>x.id===$('calcMachine').value);if(!m)return;$('cCeiling').value=m.ceiling??'';$('cBase').value=m.base??'';$('cPayout').value=m.payout??'';$('cFirst').value=m.first??'';$('calcRate').value=m.rates?.[$('calcSetting').value]??''}
+function renderMachines(){let q=($('machineSearch')?.value||'').toLowerCase();let list=db.machines.filter(m=>m.name.toLowerCase().includes(q));$('machineList').innerHTML=list.length?list.map(m=>`<div class="item"><b>${esc(m.name)}</b> <span class="pill">${esc(m.type)}</span><div class="notice">天井：${m.ceiling??'未登録'}G ／ 初当たり：${m.first?'1/'+m.first:'未登録'} ／ コイン単価：${m.unit??'未登録'}円</div><div class="notice">通常当選：${m.payout??'未登録'}枚 ／ 天井：${m.ceilingPayout??m.payout??'未登録'}枚 ／ 恩恵：${esc(m.ceilingBenefit||'未設定')}</div><div class="notice">出玉率：${Object.entries(m.rates||{}).map(([k,v])=>'設定'+k+' '+v+'%').join(' / ')||'未登録'}</div><div class="row"><button class="secondary" onclick="editMachine('${m.id}')">編集</button><button class="secondary danger" onclick="deleteMachine('${m.id}')">削除</button></div></div>`).join(''):'<p class="notice">機種データはまだありません。上のフォームから登録してください。</p>'}
+function loadCalcMachine(){let m=db.machines.find(x=>x.id===$('calcMachine').value);if(!m)return;$('cCeiling').value=m.ceiling??'';$('cBase').value=m.base??'';$('cNormalPayout').value=m.payout??'';$('cPayout').value=m.ceilingPayout??m.payout??'';$('cFirst').value=m.first??'';$('calcRate').value=m.rates?.[$('calcSetting').value]??''}
 $('calcSetting').addEventListener('change',loadCalcMachine);
 function calcCeiling(){let cur=+$('cCurrent').value||0,ceil=+$('cCeiling').value||0,base=+$('cBase').value||0,payout=+$('cPayout').value||0,coin=+$('cCoinValue').value||0,hit=+$('cHit').value||0;let remain=Math.max(0,ceil-cur);if(!ceil||!base||!coin){$('ceilingResult').textContent='天井・通常時ベース・1枚価値を入力してください。';return}
 let investment=remain/base*50*coin;let p=hit>0?1-Math.pow(1-hit/100,remain):null;let ret=p===null?null:p*payout*coin;
 $('ceilingResult').innerHTML=`<b>天井まで残り：</b>${remain.toLocaleString()}G<br><b>天井までの概算投資：</b>${yen(investment)}<br>${p===null?'当選確率を入力すると、確率加味の概算回収を表示します。':`<b>入力確率での当選確率：</b>${(p*100).toFixed(1)}%<br><b>確率加味の概算回収：</b>${yen(ret)}<br><b>単純差引：</b>${yen(ret-investment)}`}<br><span class="notice">※当選確率を一定と仮定した単純モデルです。</span>`}
 function simulateStartGames(){
- let ceil=Number($('cCeiling').value),base=Number($('cBase').value),payout=Number($('cPayout').value);
+ let ceil=Number($('cCeiling').value),base=Number($('cBase').value),normalPayout=Number($('cNormalPayout').value),ceilingPayout=Number($('cPayout').value);
  let first=Number($('cFirst').value),manual=Number($('cHit').value);
  let loan=Number($('simLoan').value),exchange=Number($('simExchange').value);
  let step=Number($('simStep').value),start=Math.max(0,Math.floor(Number($('simStart').value)||0));
  let out=$('startSimResult');
- if(!Number.isFinite(ceil)||ceil<=0||!Number.isFinite(base)||base<=0||!Number.isFinite(payout)||payout<=0){
-  out.textContent='天井ゲーム数・通常時ベース・平均獲得枚数を入力してください。';return;
+ if(!Number.isFinite(ceil)||ceil<=0||!Number.isFinite(base)||base<=0||!Number.isFinite(normalPayout)||normalPayout<=0||!Number.isFinite(ceilingPayout)||ceilingPayout<=0){
+  out.textContent='天井ゲーム数・通常時ベース・通常当選時と天井到達時の平均獲得枚数を入力してください。';return;
  }
  if(!Number.isFinite(loan)||loan<=0||!Number.isFinite(exchange)||exchange<=0){
   out.textContent='貸出時・交換時のコイン単価を正しく入力してください。';return;
@@ -150,23 +151,24 @@ function simulateStartGames(){
   const remain=ceil-g;
   // 天井ゲーム数そのものから打つ場合は、天井当選が確定している扱い
   const isCeilingStart=(g===ceil);
-  const hitProb=isCeilingStart?1:1-Math.pow(1-p,remain);
+  const normalHitProb=isCeilingStart?0:1-Math.pow(1-p,remain);
+  const ceilingHitProb=isCeilingStart?1:Math.pow(1-p,remain);
   const expectedGames=isCeilingStart?0:(1-Math.pow(1-p,remain))/p;
   const expectedInvestment=(expectedGames/base)*50*loan;
-  const expectedReturn=hitProb*payout*exchange;
+  const expectedReturn=(normalHitProb*normalPayout+ceilingHitProb*ceilingPayout)*exchange;
   const ev=expectedReturn-expectedInvestment;
-  rows.push({g,remain,hitProb,expectedInvestment,expectedReturn,ev});
+  rows.push({g,remain,normalHitProb,ceilingHitProb,expectedInvestment,expectedReturn,ev});
  }
  // 入力値が刻み幅で割り切れない場合も、天井ゲーム数の行を必ず表示
  if(!rows.length||rows[rows.length-1].g!==ceil){
-  rows.push({g:ceil,remain:0,hitProb:1,expectedInvestment:0,expectedReturn:payout*exchange,ev:payout*exchange});
+  rows.push({g:ceil,remain:0,normalHitProb:0,ceilingHitProb:1,expectedInvestment:0,expectedReturn:ceilingPayout*exchange,ev:ceilingPayout*exchange});
  }
  const positive=rows.find(r=>r.ev>=0);
  const basis=manual>0?`手動入力の1G当選確率 ${manual}%`:`初当たり分母 1/${fmt(first)}（1G当選確率 ${(p*100).toFixed(4)}%）`;
- let table='<div style="overflow-x:auto"><table><thead><tr><th>開始G</th><th>残りG</th><th>当選確率</th><th>期待投資</th><th>期待回収</th><th>期待値</th></tr></thead><tbody>';
- table+=rows.map(r=>`<tr><td>${fmt(r.g)}G</td><td>${fmt(r.remain)}G</td><td>${(r.hitProb*100).toFixed(1)}%</td><td>${fmt(r.expectedInvestment)}円</td><td>${fmt(r.expectedReturn)}円</td><td style="color:${r.ev>=0?'var(--accent)':'var(--danger)'}">${r.ev>=0?'+':''}${fmt(r.ev)}円</td></tr>`).join('');
+ let table='<div style="overflow-x:auto"><table><thead><tr><th>開始G</th><th>残りG</th><th>通常当選</th><th>天井到達</th><th>期待投資</th><th>期待回収</th><th>期待値</th></tr></thead><tbody>';
+ table+=rows.map(r=>`<tr><td>${fmt(r.g)}G</td><td>${fmt(r.remain)}G</td><td>${(r.normalHitProb*100).toFixed(1)}%</td><td>${(r.ceilingHitProb*100).toFixed(1)}%</td><td>${fmt(r.expectedInvestment)}円</td><td>${fmt(r.expectedReturn)}円</td><td style="color:${r.ev>=0?'var(--accent)':'var(--danger)'}">${r.ev>=0?'+':''}${fmt(r.ev)}円</td></tr>`).join('');
  table+='</tbody></table></div>';
- out.innerHTML=`<b>計算条件：</b>${basis}<br><b>貸出：</b>${loan}円/枚　<b>交換：</b>${exchange}円/枚<br><b>期待値プラスの最も浅い開始位置：</b>${positive?fmt(positive.g)+'G':'該当なし（見送り目安）'}<br><br>${table}<p class="notice">※各ゲームの当選確率が一定で独立していると仮定した簡易モデルです。モード移行、ゾーン、CZ、前兆、天井短縮、リセット恩恵、天井到達時の特殊恩恵、持ちメダルや現金投資の比率は反映していません。実戦判断では機種固有の解析情報と照合してください。</p>`;
+ out.innerHTML=`<b>計算条件：</b>${basis}<br><b>通常当選時：</b>${fmt(normalPayout)}枚　<b>天井到達時：</b>${fmt(ceilingPayout)}枚<br><b>貸出：</b>${loan}円/枚　<b>交換：</b>${exchange}円/枚<br><b>期待値プラスの最も浅い開始位置：</b>${positive?fmt(positive.g)+'G':'該当なし（見送り目安）'}<br><br>${table}<p class="notice">※各ゲームの当選確率が一定で独立していると仮定した簡易モデルです。モード移行、ゾーン、CZ、前兆、天井短縮、リセット恩恵、当選後の状態差、持ちメダルや現金投資の比率は反映していません。通常当選確率と天井到達確率を分け、登録した各平均獲得枚数で期待回収を加重計算しています。実戦判断では機種固有の解析情報と照合してください。</p>`;
 }
 function calcSetting(){let rate=+$('calcRate').value||0,games=+$('calcGames').value||0,coins=+$('calcCoinsPerGame').value||0;if(!rate||!games){$('settingResult').textContent='出玉率と総ゲーム数を入力してください。';return}let diff=games*coins*(rate/100-1);$('settingResult').innerHTML=`理論差枚：約 <b>${Math.round(diff).toLocaleString()}枚</b><br>（出玉率 ${rate}%・${games.toLocaleString()}G・投入 ${coins}枚/G）`}
 function saveSession(){let s={id:String(Date.now()),date:$('sDate').value,store:$('sStore').value,machine:$('sMachine').value,in:+$('sIn').value||0,out:+$('sOut').value||0,hours:+$('sHours').value||0,games:+$('sGames').value||0,memo:$('sMemo').value};db.sessions.unshift(s);['sStore','sMachine','sIn','sOut','sHours','sGames','sMemo'].forEach(x=>$(x).value='');persist();alert('実戦記録を保存しました')}
