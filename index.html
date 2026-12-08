@@ -234,6 +234,16 @@ th{color:var(--muted)}
   <div id="startSimResult" class="notice" style="margin-top:12px"></div>
  </div>
 
+<div class="card">
+ <h2>機種別期待値ランキング</h2>
+ <p class="notice">
+  登録済み機種の比較開始Gを使い、期待値が高い順に表示します。
+  貸出・交換単価は上のシミュレーション設定を共通で使用します。
+ </p>
+ <button class="action" onclick="rankMachinesEV()">機種別ランキングを計算</button>
+ <div id="machineRankResult" class="notice" style="margin-top:12px"></div>
+</div>
+ 
  <div class="card">
   <h2>v3.4追加① モード別期待値</h2>
   <p class="notice">機種データに登録したモードごとの当選率・平均獲得枚数・到達までの消化ゲーム数を使って概算します。</p>
@@ -1078,6 +1088,125 @@ function simulateStartGames() {
  `;
 }
 
+
+// ===== 機種別期待値ランキング =====
+function rankMachinesEV() {
+ const {loan,exchange}=getLoanExchange();
+ const out=$('machineRankResult');
+
+ if (loan<=0 || exchange<=0) {
+  out.textContent='貸出単価・交換単価を正しく入力してください。';
+  return;
+ }
+
+ const rows=[];
+ const skipped=[];
+
+ db.machines.forEach(m=>{
+  const startG=Number(m.rankStartG);
+  const ceiling=Number(m.ceiling);
+  const first=Number(m.first);
+  const base=Number(m.base);
+  const normalPayout=Number(m.payout);
+  const ceilingPayout=Number(m.ceilingPayout ?? m.payout);
+
+  if (
+   m.rankStartG===null ||
+   m.rankStartG===undefined ||
+   m.rankStartG==='' ||
+   !Number.isFinite(startG) ||
+   !Number.isFinite(ceiling) ||
+   !Number.isFinite(first) ||
+   !Number.isFinite(base) ||
+   !Number.isFinite(normalPayout) ||
+   !Number.isFinite(ceilingPayout) ||
+   startG<0 ||
+   startG>ceiling ||
+   ceiling<=0 ||
+   first<=0 ||
+   base<=0 ||
+   normalPayout<=0 ||
+   ceilingPayout<=0
+  ) {
+   skipped.push(m.name);
+   return;
+  }
+
+  const p=1/first;
+  const remain=ceiling-startG;
+  const isCeilingStart=(startG===ceiling);
+
+  const normalHitProb=isCeilingStart
+   ? 0
+   : 1-Math.pow(1-p,remain);
+
+  const ceilingHitProb=isCeilingStart
+   ? 1
+   : Math.pow(1-p,remain);
+
+  const expectedGames=isCeilingStart
+   ? 0
+   : normalHitProb/p;
+
+  const expectedInvestment=
+   (expectedGames/base)*50*loan;
+
+  const expectedReturn=(
+   normalHitProb*normalPayout+
+   ceilingHitProb*ceilingPayout
+  )*exchange;
+
+  const ev=expectedReturn-expectedInvestment;
+
+  rows.push({
+   name:m.name,
+   type:m.type || '',
+   startG,
+   expectedInvestment,
+   expectedReturn,
+   ev
+  });
+ });
+
+ if (!rows.length) {
+  out.textContent='ランキング対象の機種がありません。比較開始G・天井・初当たり分母・通常時ベース・平均獲得枚数を確認してください。';
+  return;
+ }
+
+ rows.sort((a,b)=>b.ev-a.ev);
+
+ const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+
+ out.innerHTML=`
+  <b>比較条件</b><br>
+  貸出：${loan}円/枚 ／ 交換：${exchange}円/枚
+  ${rows.map((x,i)=>`
+   <div class="item">
+    <b>${i+1}位：${esc(x.name)}</b>
+    <div class="notice">
+     ${esc(x.type)} ／ 開始 ${fmt(x.startG)}G
+    </div>
+    <div class="notice">
+     期待投資：${fmt(x.expectedInvestment)}円<br>
+     期待回収：${fmt(x.expectedReturn)}円
+    </div>
+    <div class="result" style="color:${x.ev>=0?'var(--accent)':'var(--danger)'}">
+     期待値：${x.ev>=0?'+':''}${fmt(x.ev)}円
+    </div>
+   </div>
+  `).join('')}
+  <p class="notice">
+   ランキング対象外：${skipped.length}機種<br>
+   ${skipped.length ? skipped.map(x=>esc(x)).join('、') : 'なし'}
+  </p>
+  <p class="notice">
+   ※初当たり確率が一定と仮定した簡易計算です。
+   モード・ゾーン・リセット恩恵は含みません。
+  </p>
+ `;
+}
+
+ 
 // ===== 設定別理論差枚 =====
 
 function calcSetting() {
