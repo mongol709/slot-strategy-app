@@ -106,10 +106,13 @@ th{color:var(--muted)}
    </div>
   </div>
 
-  <div class="row">
-   <div><label>通常時初当たり確率（分母）</label><input id="mFirst" type="number" placeholder="例：299"></div>
-   <div><label>天井ゲーム数</label><input id="mCeiling" type="number" placeholder="例：999"></div>
-  </div>
+   <div class="row">
+    <div><label>通常時初当たり確率（分母）</label><input id="mFirst" type="number" placeholder="例：299"></div>
+    <div><label>天井ゲーム数</label><input id="mCeiling" type="number" placeholder="例：999"></div>
+   </div>
+   <label>ランキング比較開始G</label>
+   <input id="mRankStartG" type="number" min="0" placeholder="例：300">
+   <p class="notice">機種別期待値ランキングで比較する打ち始めゲーム数です。未入力でも従来の計算機能は利用できます。</p>
 
   <div class="row">
    <div><label>通常当選時の平均獲得枚数</label><input id="mPayout" type="number" placeholder="例：300"></div>
@@ -510,6 +513,7 @@ function saveMachine() {
   unit:num('mUnit'),
   first:num('mFirst'),
   ceiling:num('mCeiling'),
+  rankStartG:num('mRankStartG'),
   payout:num('mPayout'),
   ceilingPayout:num('mCeilingPayout'),
   ceilingBenefit:$('mCeilingBenefit').value,
@@ -536,7 +540,7 @@ function saveMachine() {
 
 function clearMachineForm() {
  [
-  'editId','mName','mUnit','mFirst','mCeiling',
+'editId','mName','mUnit','mFirst','mCeiling','mRankStartG',
   'mPayout','mCeilingPayout','mBase','mMemo',
   'r1','r2','r3','r4','r5','r6',
   'mModes','mZones','mResetBenefits'
@@ -557,6 +561,7 @@ function editMachine(id) {
  $('mUnit').value=m.unit ?? '';
  $('mFirst').value=m.first ?? '';
  $('mCeiling').value=m.ceiling ?? '';
+ $('mRankStartG').value=m.rankStartG ?? '';
  $('mPayout').value=m.payout ?? '';
  $('mCeilingPayout').value=m.ceilingPayout ?? m.payout ?? '';
  $('mCeilingBenefit').value=m.ceilingBenefit || 'AT確定';
