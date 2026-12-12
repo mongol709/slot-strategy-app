@@ -339,6 +339,21 @@ th{color:var(--muted)}
    <div><label>総ゲーム数</label><input id="sGames" type="number"></div>
   </div>
 
+  <div class="row">
+   <div>
+    <label>理論期待値（円）</label>
+    <input id="sExpectedEV" type="number" step="1" placeholder="任意">
+   </div>
+   <div>
+    <label>投入コイン（枚）</label>
+    <input id="sCoinIn" type="number" step="1" min="0" placeholder="任意">
+   </div>
+  </div>
+  <div>
+   <label>回収コイン（枚）</label>
+   <input id="sCoinOut" type="number" step="1" min="0" placeholder="任意">
+  </div>
+  
   <label>メモ</label>
   <textarea id="sMemo"></textarea>
 
@@ -1237,17 +1252,22 @@ function saveSession() {
   machine:$('sMachine').value,
   in:Number($('sIn').value)||0,
   out:Number($('sOut').value)||0,
-  hours:Number($('sHours').value)||0,
-  games:Number($('sGames').value)||0,
-  memo:$('sMemo').value
+   hours:Number($('sHours').value)||0,
+   games:Number($('sGames').value)||0,
+   expectedEV:$('sExpectedEV').value==='' ? null : Number($('sExpectedEV').value),
+   coinIn:$('sCoinIn').value==='' ? null : Number($('sCoinIn').value),
+   coinOut:$('sCoinOut').value==='' ? null : Number($('sCoinOut').value),
+   memo:$('sMemo').value
  };
 
  db.sessions.unshift(s);
 
- [
-  'sStore','sMachine','sIn','sOut',
-  'sHours','sGames','sMemo'
- ].forEach(id=>$(id).value='');
+  [
+   'sStore','sMachine','sIn','sOut',
+   'sHours','sGames',
+   'sExpectedEV','sCoinIn','sCoinOut',
+   'sMemo'
+  ].forEach(id=>$(id).value='');
 
  persist();
  alert('実戦記録を保存しました');
@@ -1262,24 +1282,64 @@ function deleteSession(id) {
 
 function renderSessions() {
  $('sessionList').innerHTML=db.sessions.length
- ? db.sessions.map(s=>`
+ ? db.sessions.map(s=>{
+  const profit=Number(s.out||0)-Number(s.in||0);
+  const hasEV=s.expectedEV!==null &&
+   s.expectedEV!==undefined &&
+   s.expectedEV!=='';
+
+  const hasCoins=
+   s.coinIn!==null &&
+   s.coinIn!==undefined &&
+   s.coinOut!==null &&
+   s.coinOut!==undefined &&
+   Number(s.coinIn)>0;
+
+  const coinRate=hasCoins
+   ? Number(s.coinOut)/Number(s.coinIn)*100
+   : null;
+
+  return `
   <div class="item">
    <b>${esc(s.date||'日付未設定')}｜${esc(s.machine||'機種未設定')}</b>
+
    <div class="notice">
     ${esc(s.store||'店舗未設定')} ／
     投資 ${yen(s.in)} ／ 回収 ${yen(s.out)}
    </div>
-   <b style="color:${s.out-s.in>=0?'var(--accent)':'var(--danger)'}">
-    ${s.out-s.in>=0?'+':''}${yen(s.out-s.in)}
+
+   <b style="color:${profit>=0?'var(--accent)':'var(--danger)'}">
+    ${profit>=0?'+':''}${yen(profit)}
    </b>
+
    <div class="notice">
-    ${s.games||0}G・${s.hours||0}時間 ${esc(s.memo||'')}
+    ${s.games||0}G・${s.hours||0}時間
    </div>
+
+   <div class="notice">
+    理論期待値：
+    ${hasEV?yen(s.expectedEV):'未登録'}
+    ${hasEV?`<br>実績差（実収支－理論期待値）：${yen(profit-Number(s.expectedEV))}`:''}
+   </div>
+
+   <div class="notice">
+    ${hasCoins
+     ? `投入コイン：${Number(s.coinIn).toLocaleString('ja-JP')}枚<br>
+        回収コイン：${Number(s.coinOut).toLocaleString('ja-JP')}枚<br>
+        投入比回収率：${coinRate.toFixed(1)}%`
+     : 'コイン投入・回収データ：未登録'}
+   </div>
+
+   <div class="notice">
+    ${esc(s.memo||'')}
+   </div>
+
    <button class="secondary danger" onclick="deleteSession('${esc(s.id)}')">
     削除
    </button>
   </div>
- `).join('')
+ `;
+ }).join('')
  : '<p class="notice">実戦記録はまだありません。</p>';
 }
 
