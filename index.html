@@ -361,6 +361,11 @@ th{color:var(--muted)}
  </div>
 
  <div class="card">
+  <h2>実践収支集計</h2>
+  <div id="sessionSummary"></div>
+ </div>
+
+ <div class="card">
   <h2>実戦履歴</h2>
   <div id="sessionList"></div>
  </div>
@@ -1270,6 +1275,7 @@ function saveSession() {
   ].forEach(id=>$(id).value='');
 
  persist();
+ renderSessions();
  alert('実戦記録を保存しました');
 }
 
@@ -1278,8 +1284,69 @@ function deleteSession(id) {
 
  db.sessions=db.sessions.filter(x=>String(x.id)!==String(id));
  persist();
+ renderSessions();
 }
 
+// ===== 実践収支集計 =====
+
+function renderSessionSummary() {
+ const totalIn=db.sessions.reduce(
+  (sum,s)=>sum+Number(s.in||0),0
+ );
+ const totalOut=db.sessions.reduce(
+  (sum,s)=>sum+Number(s.out||0),0
+ );
+ const profit=totalOut-totalIn;
+ const recovery=totalIn>0
+  ? totalOut/totalIn*100
+  : 0;
+
+ // 理論期待値が登録されている記録だけを集計
+ const evSessions=db.sessions.filter(s=>
+  s.expectedEV!==null &&
+  s.expectedEV!==undefined &&
+  s.expectedEV!=='' &&
+  Number.isFinite(Number(s.expectedEV))
+ );
+
+ const totalExpectedEV=evSessions.reduce(
+  (sum,s)=>sum+Number(s.expectedEV),0
+ );
+
+ const actualProfitForEV=evSessions.reduce(
+  (sum,s)=>sum+Number(s.out||0)-Number(s.in||0),0
+ );
+
+ const evDifference=actualProfitForEV-totalExpectedEV;
+
+ $('sessionSummary').innerHTML=`
+  <div class="item">
+   <b>実践収支集計</b>
+   <div class="notice">
+    総投資額：${yen(totalIn)}<br>
+    総回収額：${yen(totalOut)}
+   </div>
+
+   <b style="color:${profit>=0?'var(--accent)':'var(--danger)'}">
+    総収支：${profit>=0?'+':''}${yen(profit)}
+   </b>
+
+   <div class="notice">
+    現金回収率：${recovery.toFixed(1)}%
+   </div>
+
+   <div class="notice">
+    <b>理論期待値と実績の比較</b><br>
+    対象記録：${evSessions.length}件<br>
+    理論期待値合計：${yen(totalExpectedEV)}<br>
+    対象記録の実収支：${yen(actualProfitForEV)}<br>
+    理論との差：${evDifference>=0?'+':''}${yen(evDifference)}
+   </div>
+  </div>
+ `;
+}
+
+ 
 function renderSessions() {
  $('sessionList').innerHTML=db.sessions.length
  ? db.sessions.map(s=>{
@@ -1341,6 +1408,8 @@ function renderSessions() {
  `;
  }).join('')
  : '<p class="notice">実戦記録はまだありません。</p>';
+
+  renderSessionSummary();
 }
 
 // ===== 全画面更新 =====
