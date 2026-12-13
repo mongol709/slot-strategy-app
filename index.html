@@ -1093,8 +1093,29 @@ function simulateStartGames() {
   });
  }
 
- const positive=rows.find(r=>r.ev>=0);
 
+// ===== v3.7 比較結果の分析 =====
+const normalRows=rows.filter(r=>r.g<ceil);
+
+const positive=normalRows.find(r=>r.ev>=0);
+
+const bestEV=normalRows.length
+ ? normalRows.reduce((best,r)=>r.ev>best.ev?r:best)
+ : rows[0];
+
+const lowestInvestment=normalRows.length
+ ? normalRows.reduce(
+    (best,r)=>r.expectedInvestment<best.expectedInvestment?r:best
+   )
+ : rows[0];
+
+const highestInvestment=normalRows.length
+ ? normalRows.reduce(
+    (best,r)=>r.expectedInvestment>best.expectedInvestment?r:best
+   )
+ : rows[0];
+
+ 
  const basis=manual>0
   ? `手動入力の1G当選確率 ${manual}%`
   : `初当たり分母 1/${fmt(first)}`;
@@ -1134,9 +1155,24 @@ function simulateStartGames() {
   <b>天井到達時：</b>${fmt(ceilingPayout)}枚<br>
   <b>貸出：</b>${loan}円/枚　
   <b>交換：</b>${exchange}円/枚<br>
-  <b>期待値プラスの最も浅い開始位置：</b>
-  ${positive ? fmt(positive.g)+'G' : '該当なし（見送り目安）'}
-  <br><br>
+<b>期待値プラスの最も浅い開始位置：</b>
+${positive ? fmt(positive.g)+'G' : '該当なし（見送り目安）'}
+<br>
+
+<b>最高期待値：</b>
+${fmt(bestEV.g)}G開始 ／
+${bestEV.ev>=0?'+':''}${fmt(bestEV.ev)}円
+<br>
+
+<b>最小期待投資：</b>
+${fmt(lowestInvestment.g)}G開始 ／
+${fmt(lowestInvestment.expectedInvestment)}円
+<br>
+
+<b>最大期待投資：</b>
+${fmt(highestInvestment.g)}G開始 ／
+${fmt(highestInvestment.expectedInvestment)}円
+<br><br>
   ${table}
   <p class="notice">
    ※各ゲームの当選確率が一定で独立していると仮定した簡易モデルです。
