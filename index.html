@@ -1244,6 +1244,7 @@ function rankMachinesEV() {
   const expectedInvestment=
    (expectedGames/base)*50*loan;
 
+
   const expectedReturn=(
    normalHitProb*normalPayout+
    ceilingHitProb*ceilingPayout
@@ -1251,15 +1252,26 @@ function rankMachinesEV() {
 
   const ev=expectedReturn-expectedInvestment;
 
+  // 天井まで当選しなかった場合の追加投資目安
+  const ceilingInvestment=
+   ((ceiling-startG)/base)*50*loan;
+
+  // 投資効率
+  const evRate=expectedInvestment>0
+   ? (ev/expectedInvestment)*100
+   : 0;
+
   rows.push({
    name:m.name,
    type:m.type || '',
    startG,
    expectedInvestment,
    expectedReturn,
+   ceilingInvestment,
+   evRate,
    ev
   });
- });
+
 
  if (!rows.length) {
   out.textContent='ランキング対象の機種がありません。比較開始G・天井・初当たり分母・通常時ベース・平均獲得枚数を確認してください。';
@@ -1279,10 +1291,14 @@ function rankMachinesEV() {
     <div class="notice">
      ${esc(x.type)} ／ 開始 ${fmt(x.startG)}G
     </div>
-    <div class="notice">
-     期待投資：${fmt(x.expectedInvestment)}円<br>
-     期待回収：${fmt(x.expectedReturn)}円
-    </div>
+
+<div class="notice">
+ 期待投資：${fmt(x.expectedInvestment)}円<br>
+ 期待回収：${fmt(x.expectedReturn)}円<br>
+ 天井までの追加投資目安：${fmt(x.ceilingInvestment)}円<br>
+ 投資効率：${x.evRate.toFixed(1)}%
+</div>
+
     <div class="result" style="color:${x.ev>=0?'var(--accent)':'var(--danger)'}">
      期待値：${x.ev>=0?'+':''}${fmt(x.ev)}円
     </div>
