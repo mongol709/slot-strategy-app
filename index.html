@@ -144,9 +144,9 @@ th{color:var(--muted)}
 
   <div class="card" style="margin-top:16px;background:var(--panel2)">
    <h3>v3.4追加① モード別期待値データ</h3>
-   <p class="notice">1行につき1つのモードを登録します。項目は「モード名,当選率%,平均獲得枚数,到達までの消化G」です。</p>
+   <p class="notice">1行につき1つのモードを登録します。項目は「モード名,通常時100Gあたりの移行率%,モード滞在中の当選率%,当選時平均獲得枚数,モード内平均消化G」の5項目です。旧形式の4項目も読み込み可能です。</p>
    <label>モード情報</label>
-   <textarea id="mModes" placeholder="例：天国,80,300,30&#10;例：通常B,40,500,100"></textarea>
+   <textarea id="mModes" placeholder="例：天国,30,80,300,30"></textarea>
   </div>
 
   <div class="card" style="margin-top:12px;background:var(--panel2)">
@@ -519,15 +519,32 @@ function parseLines(id, type) {
 
  return raw.split(/\r?\n/).map(line => {
   const a = line.split(',').map(v => v.trim());
-  if (type === 'mode') {
-   if (a.length < 4 || !a[0]) return null;
-   return {
-    name:a[0],
-    probability:Number(a[1]) || 0,
-    payout:Number(a[2]) || 0,
-    games:Number(a[3]) || 0
-   };
-  }
+
+if (type === 'mode') {
+ if (!a[0]) return null;
+
+ // 新形式：5項目
+ if (a.length >= 5) {
+  return {
+   name:a[0],
+   transitionProbability:Number(a[1]) || 0,
+   probability:Number(a[2]) || 0,
+   payout:Number(a[3]) || 0,
+   games:Number(a[4]) || 0
+  };
+ }
+
+ // 旧形式：4項目
+ if (a.length < 4) return null;
+
+ return {
+  name:a[0],
+  probability:Number(a[1]) || 0,
+  payout:Number(a[2]) || 0,
+  games:Number(a[3]) || 0
+ };
+}
+
   if (type === 'zone') {
    if (a.length < 6 || !a[0]) return null;
    return {
@@ -571,9 +588,25 @@ if (type === 'cz') {
 function formatLines(items, type) {
  if (!Array.isArray(items)) return '';
  return items.map(x => {
-  if (type === 'mode') {
-   return [x.name,x.probability,x.payout,x.games].join(',');
-  }
+if (type === 'mode') {
+ if (x.transitionProbability !== undefined) {
+  return [
+   x.name,
+   x.transitionProbability,
+   x.probability,
+   x.payout,
+   x.games
+  ].join(',');
+ }
+
+ // 旧形式4項目を維持
+ return [
+  x.name,
+  x.probability,
+  x.payout,
+  x.games
+ ].join(',');
+}
   if (type === 'zone') {
    return [x.name,x.start,x.end,x.probability,x.payout,x.games].join(',');
   }
@@ -830,25 +863,63 @@ function calcModeEV() {
  }
 
  const {loan,exchange}=getLoanExchange();
- const probability=Math.max(0,Math.min(100,Number(x.probability)))/100;
- const payout=Number(x.payout) || 0;
- const games=Number(x.games) || 0;
 
- const investment=(games/(Number(m.base)||1))*50*loan;
- const expectedReturn=probability*payout*exchange;
- const ev=expectedReturn-investment;
+const transitionProbability=Math.max(
+  0,
+  Math.min(100,Number(x.transitionProbability)||0)
+)/100;
+ 
+if (transitionProbability<=0) {
+ result.textContent='モード移行率を1%以上で入力してください。';
+ return;
+}
+ 
+const probability=Math.max(
+  0,
+  Math.min(100,Number(x.probability)||0)
+)/100;
 
- showResult('modeResult',`
+const payout=Number(x.payout)||0;
+const games=Number(x.games)||0;
+const base=Number(m.base)||1;
+
+// 通常時100Gごとの移行抽選と仮定
+const transitionGames=transitionProbability>0
+ ? 100/transitionProbability
+ : 0;
+
+// 移行までの投資＋モード内の投資
+const investment=(
+ (transitionGames+games)/base
+)*50*loan;
+
+const expectedReturn=probability*payout*exchange;
+const ev=expectedReturn-investment;
+
+
+showResult('modeResult',`
   <b>${esc(x.name)}</b><br>
-  当選率：${(probability*100).toFixed(1)}%<br>
-  平均獲得枚数：${payout}枚<br>
-  到達までの消化：${games}G<br>
-  概算投資：${money(investment)}<br>
-  確率加味の期待回収：${money(expectedReturn)}<br>
+  通常時100Gあたりのモード移行率：
+  ${(transitionProbability*100).toFixed(1)}%<br>
+  移行までの推定通常時ゲーム数：
+  ${Math.round(transitionGames)}G<br>
+  モード滞在中の当選率：
+  ${(probability*100).toFixed(1)}%<br>
+  当選時平均獲得枚数：
+  ${payout}枚<br>
+  モード内平均消化：
+  ${games}G<br>
+  概算投資：
+  ${money(investment)}<br>
+  確率加味の期待回収：
+  ${money(expectedReturn)}<br>
   <div class="result" style="color:${ev>=0?'var(--accent)':'var(--danger)'}">
    期待値：${ev>=0?'+':''}${money(ev)}
   </div>
-  <span class="notice">※登録した当選率・平均獲得枚数・消化ゲーム数を使った簡易計算です。</span>
+  <span class="notice">
+   ※通常時100Gごとに移行抽選があると仮定した簡易計算です。
+   実際の機種のモード移行仕様とは異なる場合があります。
+  </span>
  `);
 }
 
