@@ -49,7 +49,7 @@ th{color:var(--muted)}
 <body>
 <header>
 <h1>スロット戦略アプリ</h1>
-<div class="sub">Version 3.5 ｜ モード・ゾーン・リセット恩恵・条件別期待値・機種別ランキング・実践収支分析に対応</div>
+<div class="sub">Version 3.6 ｜ 月間・月別・年間収支集計・機種別収支ランキング・月間目標管理に対応</div>
 </header>
 
 <nav>
@@ -365,6 +365,38 @@ th{color:var(--muted)}
   <div id="sessionSummary"></div>
  </div>
 
+<div class="card">
+ <h2>月間収支目標</h2>
+ <label>月間目標収支（円）</label>
+ <input id="monthlyGoal" type="number" min="0" step="1000" placeholder="例：30000">
+ <button class="action" onclick="saveMonthlyGoal()">目標を保存</button>
+ <div id="monthlyGoalResult" class="notice"></div>
+</div>
+
+<div class="card">
+ <h2>月別収支一覧</h2>
+ <p class="notice">
+  実戦記録を月ごとに集計します。
+ </p>
+ <div id="monthlyStats"></div>
+</div>
+
+<div class="card">
+ <h2>年間収支・月別推移</h2>
+ <p class="notice">
+  年ごとの投資・回収・収支と、各月の収支を表示します。
+ </p>
+ <div id="yearlyStats"></div>
+</div>
+
+<div class="card">
+ <h2>機種別収支ランキング</h2>
+ <p class="notice">
+  実戦記録を機種ごとに集計し、総収支の高い順に表示します。
+ </p>
+ <div id="machineStats"></div>
+</div>
+
  <div class="card">
   <h2>実戦履歴</h2>
   <div id="sessionList"></div>
@@ -400,22 +432,24 @@ th{color:var(--muted)}
 const KEY = 'slotStrategyV3';
 
 /* v3.3以前の保存データを引き継ぐ */
+
 function loadDatabase(){
  try{
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
 
   return {
    machines:Array.isArray(saved.machines) ? saved.machines : [],
-   sessions:Array.isArray(saved.sessions) ? saved.sessions : []
+   sessions:Array.isArray(saved.sessions) ? saved.sessions : [],
+   monthlyGoal:Number(saved.monthlyGoal)||0
   };
  }catch(e){
-  return {machines:[],sessions:[]};
+  return {
+   machines:[],
+   sessions:[],
+   monthlyGoal:0
+  };
  }
 }
-
-let db = loadDatabase();
-
-const $ = id => document.getElementById(id);
 
 function persist(){
  localStorage.setItem(KEY,JSON.stringify(db));
@@ -1287,6 +1321,261 @@ function deleteSession(id) {
  renderSessions();
 }
 
+// ===== v3.6 月間収支目標 =====
+function saveMonthlyGoal(){
+ const goal=Number($('monthlyGoal').value);
+
+ if(!Number.isFinite(goal) || goal<0){
+  alert('目標金額を正しく入力してください。');
+  return;
+ }
+
+ db.monthlyGoal=goal;
+ persist();
+ renderMonthlyGoal();
+
+ alert('月間収支目標を保存しました。');
+}
+
+function renderMonthlyGoal(){
+ const input=$('monthlyGoal');
+ const result=$('monthlyGoalResult');
+
+ if(!input || !result) return;
+
+ const goal=Number(db.monthlyGoal)||0;
+ input.value=goal;
+
+ const now=new Date();
+ const year=now.getFullYear();
+ const month=now.getMonth();
+
+ const sessions=db.sessions.filter(s=>{
+  if(!s.date) return false;
+  const d=new Date(s.date+'T00:00:00');
+  return !isNaN(d.getTime()) &&
+   d.getFullYear()===year &&
+   d.getMonth()===month;
+ });
+
+ const profit=sessions.reduce(
+  (sum,s)=>sum+Number(s.out||0)-Number(s.in||0),0
+ );
+
+ const rate=goal>0 ? profit/goal*100 : 0;
+ const remaining=Math.max(0,goal-profit);
+
+ result.innerHTML=`
+  対象：${year}年${month+1}月<br>
+  実績収支：${yen(profit)}<br>
+  目標：${yen(goal)}<br>
+  達成率：${goal>0?rate.toFixed(1)+'%':'目標未設定'}<br>
+  ${goal>0?'目標まで：'+yen(remaining):'目標金額を設定してください。'}
+ `;
+}
+
+// ===== v3.6 月別収支集計 =====
+function renderMonthlyStats(){
+ const result=$('monthlyStats');
+ if(!result) return;
+
+ const monthly={};
+
+ db.sessions.forEach(s=>{
+  if(!s.date) return;
+
+  const d=new Date(s.date+'T00:00:00');
+  if(isNaN(d.getTime())) return;
+
+  const key=
+   d.getFullYear()+'-'+
+   String(d.getMonth()+1).padStart(2,'0');
+
+  if(!monthly[key]){
+   monthly[key]={
+    count:0,
+    investment:0,
+    recovery:0
+   };
+  }
+
+  monthly[key].count++;
+  monthly[key].investment+=Number(s.in)||0;
+  monthly[key].recovery+=Number(s.out)||0;
+ });
+
+ const keys=Object.keys(monthly).sort().reverse();
+
+ result.innerHTML=keys.length
+  ? keys.map(key=>{
+     const m=monthly[key];
+     const profit=m.recovery-m.investment;
+     const rate=m.investment>0
+      ? m.recovery/m.investment*100
+      : 0;
+
+     return `
+      <div class="item">
+       <b>${key.replace('-','年')}月</b>
+       <div class="notice">
+        実戦回数：${m.count}回<br>
+        投資：${yen(m.investment)}<br>
+        回収：${yen(m.recovery)}<br>
+        現金回収率：${rate.toFixed(1)}%
+       </div>
+       <b style="color:${profit>=0?'var(--accent)':'var(--danger)'}">
+        収支：${profit>=0?'+':''}${yen(profit)}
+       </b>
+      </div>
+     `;
+    }).join('')
+  : '<p class="notice">月別の実戦記録はまだありません。</p>';
+}
+
+// ===== v3.6 年間収支集計 =====
+function renderYearlyStats(){
+ const result=$('yearlyStats');
+ if(!result) return;
+
+ const yearly={};
+
+ db.sessions.forEach(s=>{
+  if(!s.date) return;
+
+  const d=new Date(s.date+'T00:00:00');
+  if(isNaN(d.getTime())) return;
+
+  const year=String(d.getFullYear());
+
+  if(!yearly[year]){
+   yearly[year]={
+    count:0,
+    investment:0,
+    recovery:0,
+    months:{}
+   };
+  }
+
+  const m=d.getMonth()+1;
+  yearly[year].count++;
+  yearly[year].investment+=Number(s.in)||0;
+  yearly[year].recovery+=Number(s.out)||0;
+
+  if(!yearly[year].months[m]){
+   yearly[year].months[m]={
+    investment:0,
+    recovery:0
+   };
+  }
+
+  yearly[year].months[m].investment+=Number(s.in)||0;
+  yearly[year].months[m].recovery+=Number(s.out)||0;
+ });
+
+ const years=Object.keys(yearly).sort().reverse();
+
+ result.innerHTML=years.length
+  ? years.map(year=>{
+     const y=yearly[year];
+     const profit=y.recovery-y.investment;
+     const rate=y.investment>0
+      ? y.recovery/y.investment*100
+      : 0;
+
+     const monthRows=Object.keys(y.months)
+      .map(Number).sort((a,b)=>a-b)
+      .map(m=>{
+       const x=y.months[m];
+       const p=x.recovery-x.investment;
+
+       return `${m}月：${p>=0?'+':''}${yen(p)}`;
+      }).join('<br>');
+
+     return `
+      <div class="item">
+       <b>${year}年 年間実績</b>
+       <div class="notice">
+        実戦回数：${y.count}回<br>
+        投資：${yen(y.investment)}<br>
+        回収：${yen(y.recovery)}<br>
+        現金回収率：${rate.toFixed(1)}%
+       </div>
+       <b style="color:${profit>=0?'var(--accent)':'var(--danger)'}">
+        年間収支：${profit>=0?'+':''}${yen(profit)}
+       </b>
+       <div class="notice">
+        <b>月別収支</b><br>${monthRows}
+       </div>
+      </div>
+     `;
+    }).join('')
+  : '<p class="notice">年間の実戦記録はまだありません。</p>';
+}
+
+ // ===== v3.6 機種別収支ランキング =====
+function renderMachineStats(){
+ const result=$('machineStats');
+ if(!result) return;
+
+ const stats={};
+
+ db.sessions.forEach(s=>{
+  const name=String(s.machine||'機種未設定').trim()||'機種未設定';
+
+  if(!stats[name]){
+   stats[name]={
+    count:0,
+    wins:0,
+    investment:0,
+    recovery:0
+   };
+  }
+
+  const x=stats[name];
+  const inv=Number(s.in)||0;
+  const out=Number(s.out)||0;
+
+  x.count++;
+  x.investment+=inv;
+  x.recovery+=out;
+
+  if(out-inv>0) x.wins++;
+ });
+
+ const rows=Object.entries(stats).map(([name,x])=>{
+  const profit=x.recovery-x.investment;
+
+  return {
+   name,
+   ...x,
+   profit,
+   winRate:x.count>0?x.wins/x.count*100:0,
+   recoveryRate:x.investment>0
+    ?x.recovery/x.investment*100
+    :0
+  };
+ }).sort((a,b)=>b.profit-a.profit);
+
+ result.innerHTML=rows.length
+  ? rows.map((x,i)=>`
+    <div class="item">
+     <b>${i+1}位：${esc(x.name)}</b>
+     <div class="notice">
+      実戦回数：${x.count}回<br>
+      勝ち数：${x.wins}回<br>
+      勝率：${x.winRate.toFixed(1)}%<br>
+      総投資額：${yen(x.investment)}<br>
+      総回収額：${yen(x.recovery)}<br>
+      現金回収率：${x.recoveryRate.toFixed(1)}%
+     </div>
+     <b style="color:${x.profit>=0?'var(--accent)':'var(--danger)'}">
+      総収支：${x.profit>=0?'+':''}${yen(x.profit)}
+     </b>
+    </div>
+   `).join('')
+  : '<p class="notice">機種別の実戦記録はまだありません。</p>';
+}
+
 // ===== 実践収支集計 =====
 
 function renderSessionSummary() {
@@ -1445,6 +1734,10 @@ function renderAll() {
  renderMachines();
  renderSessions();
  updateExtraSelectors();
+ renderMonthlyGoal();
+ renderMonthlyStats();
+ renderYearlyStats();
+ renderMachineStats();
 }
 
 // ===== バックアップ =====
@@ -1501,15 +1794,18 @@ function importData() {
    }
 
    // 古いバックアップの機種データも維持しながら読み込む
-   db={
-    machines:data.machines.map(m=>({
-     ...m,
-     modes:Array.isArray(m.modes)?m.modes:[],
-     zones:Array.isArray(m.zones)?m.zones:[],
-     resetBenefits:Array.isArray(m.resetBenefits)?m.resetBenefits:[]
-    })),
-    sessions:data.sessions
-   };
+
+db={
+ machines:data.machines.map(m=>({
+  ...m,
+  modes:Array.isArray(m.modes)?m.modes:[],
+  zones:Array.isArray(m.zones)?m.zones:[],
+  resetBenefits:Array.isArray(m.resetBenefits)?m.resetBenefits:[]
+ })),
+ sessions:data.sessions,
+ monthlyGoal:Number(data.monthlyGoal)||0
+};
+   
 
    persist();
    alert('バックアップを復元しました');
