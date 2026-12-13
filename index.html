@@ -163,6 +163,18 @@ th{color:var(--muted)}
    <textarea id="mResetBenefits" placeholder="例：リセット天井短縮,50,400,100&#10;例：朝一高確,30,200,30"></textarea>
   </div>
 
+
+  <div class="card" style="margin-top:12px;background:var(--panel2)">
+ <h3>v3.8追加① CZデータ</h3>
+ <p class="notice">
+  1行につき1つのCZ情報を登録します。
+  項目は「CZ名,通常時100Gあたりの突入率%,成功率%,成功時平均獲得枚数,失敗時平均獲得枚数,CZ中の消費枚数」です。
+ </p>
+ <label>CZ情報</label>
+ <textarea id="mCZs" placeholder="例：チャンスゾーンA,30,40,500,50,30&#10;例：チャンスゾーンB,20,50,700,100,40"></textarea>
+</div>
+
+
   <button class="action" onclick="saveMachine()">機種データを保存</button>
   <button class="secondary" onclick="clearMachineForm()">入力をクリア</button>
  </div>
@@ -527,6 +539,7 @@ function parseLines(id, type) {
     games:Number(a[5]) || 0
    };
   }
+
   if (type === 'reset') {
    if (a.length < 4 || !a[0]) return null;
    return {
@@ -536,9 +549,24 @@ function parseLines(id, type) {
     games:Number(a[3]) || 0
    };
   }
+
+if (type === 'cz') {
+ if (a.length < 6 || !a[0]) return null;
+ return {
+  name:a[0],
+  probability:Number(a[1]) || 0,
+  successRate:Number(a[2]) || 0,
+  payout:Number(a[3]) || 0,
+  failPayout:Number(a[4]) || 0,
+  cost:Number(a[5]) || 0
+ };
+}
+
   return null;
+
  }).filter(Boolean);
 }
+
 
 function formatLines(items, type) {
  if (!Array.isArray(items)) return '';
@@ -549,9 +577,22 @@ function formatLines(items, type) {
   if (type === 'zone') {
    return [x.name,x.start,x.end,x.probability,x.payout,x.games].join(',');
   }
+
+if (type === 'cz') {
+ return [
+  x.name,
+  x.probability,
+  x.successRate,
+  x.payout,
+  x.failPayout,
+  x.cost
+ ].join(',');
+}
+
   return [x.name,x.probability,x.payout,x.games].join(',');
  }).join('\n');
 }
+
 
 // ===== 機種データ =====
 
@@ -587,9 +628,12 @@ function saveMachine() {
   base:num('mBase'),
   memo:$('mMemo').value,
   rates,
+
   modes:parseLines('mModes','mode'),
   zones:parseLines('mZones','zone'),
-  resetBenefits:parseLines('mResetBenefits','reset')
+  resetBenefits:parseLines('mResetBenefits','reset'),
+  czs:parseLines('mCZs','cz')
+
  };
 
  const index = db.machines.findIndex(x => String(x.id) === String(id));
@@ -642,7 +686,7 @@ function editMachine(id) {
  $('mModes').value=formatLines(m.modes,'mode');
  $('mZones').value=formatLines(m.zones,'zone');
  $('mResetBenefits').value=formatLines(m.resetBenefits,'reset');
-
+ $('mCZs').value=formatLines(m.czs,'cz');
  $('machineFormTitle').textContent='機種データを編集';
 
  document.querySelector('[data-tab="machines"]').click();
@@ -1181,7 +1225,74 @@ ${fmt(highestInvestment.expectedInvestment)}円
  `;
 }
 
+// ===== v3.8 CZ期待値計算 =====
+function calculateCZEV(machine) {
+ const czs = Array.isArray(machine.czs)
+  ? machine.czs
+  : [];
 
+ if (!czs.length) {
+  return null;
+ }
+
+ const {loan,exchange} = getLoanExchange();
+
+ if (loan<=0 || exchange<=0) {
+  return null;
+ }
+
+ let totalProbability=0;
+ let totalEV=0;
+ let totalSuccess=0;
+ let totalCost=0;
+
+ czs.forEach(cz=>{
+  const probability=Number(cz.probability)||0;
+  const successRate=(Number(cz.successRate)||0)/100;
+  const payout=Number(cz.payout)||0;
+  const failPayout=Number(cz.failPayout)||0;
+  const cost=Number(cz.cost)||0;
+
+  if (
+   probability<=0 ||
+   probability>100 ||
+   successRate<0 ||
+   successRate>1
+  ) return;
+
+  totalProbability+=probability;
+
+  const expectedPayout=
+   successRate*payout+
+   (1-successRate)*failPayout;
+
+  const ev=
+   expectedPayout*exchange-
+   cost*loan;
+
+  totalEV+=probability/100*ev;
+  totalSuccess+=probability/100*successRate;
+  totalCost+=probability/100*cost*loan;
+ });
+ 
+if (totalProbability<=0 || totalProbability>100) {
+  return null;
+}
+ 
+ return {
+  probability:totalProbability,
+  successRate:totalProbability>0
+   ? totalSuccess/(totalProbability/100)*100
+   : 0,
+  expectedEV:totalProbability>0
+   ? totalEV/(totalProbability/100)
+   : 0,
+  expectedCost:totalProbability>0
+   ? totalCost/(totalProbability/100)
+   : 0
+ };
+}
+ 
 // ===== 機種別期待値ランキング =====
 function rankMachinesEV() {
  const {loan,exchange}=getLoanExchange();
@@ -1260,8 +1371,10 @@ function rankMachinesEV() {
   const evRate=expectedInvestment>0
    ? (ev/expectedInvestment)*100
    : 0;
-
-  rows.push({
+  // v3.8 CZ期待値
+  const czResult=calculateCZEV(m);
+  
+    rows.push({
    name:m.name,
    type:m.type || '',
    startG,
@@ -1269,7 +1382,11 @@ function rankMachinesEV() {
    expectedReturn,
    ceilingInvestment,
    evRate,
-   ev
+   ev,
+   czProbability:czResult ? czResult.probability : 0,
+   czSuccessRate:czResult ? czResult.successRate : 0,
+   czExpectedEV:czResult ? czResult.expectedEV : null,
+   czExpectedCost:czResult ? czResult.expectedCost : 0
   });
  });
 
@@ -1298,7 +1415,18 @@ function rankMachinesEV() {
  天井までの追加投資目安：${fmt(x.ceilingInvestment)}円<br>
  投資効率：${x.evRate.toFixed(1)}%
 </div>
-
+    ${x.czExpectedEV!==null ? `
+    <div class="notice">
+     <b>【CZ参考データ】</b><br>
+     通常時100Gあたりの突入率：${x.czProbability.toFixed(1)}%<br>
+     CZ成功率：${x.czSuccessRate.toFixed(1)}%<br>
+     CZ1回あたりの平均消費金額：${fmt(x.czExpectedCost)}円<br>
+     CZ1回あたりの参考期待収支：
+     <span style="color:${x.czExpectedEV>=0?'var(--accent)':'var(--danger)'}">
+      ${x.czExpectedEV>=0?'+':''}${fmt(x.czExpectedEV)}円
+     </span>
+    </div>
+    ` : ''}
     <div class="result" style="color:${x.ev>=0?'var(--accent)':'var(--danger)'}">
      期待値：${x.ev>=0?'+':''}${fmt(x.ev)}円
     </div>
