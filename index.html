@@ -451,7 +451,10 @@ function loadDatabase(){
  }
 }
 
-function persist(){
+ let db = loadDatabase();
+const $ = id => document.getElementById(id);
+
+ function persist(){
  localStorage.setItem(KEY,JSON.stringify(db));
  renderAll();
 }
