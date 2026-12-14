@@ -52,13 +52,16 @@ th{color:var(--muted)}
 <div class="sub">Version 3.6 ｜ 月間・月別・年間収支集計・機種別収支ランキング・月間目標管理に対応</div>
 </header>
 
+
 <nav>
 <button class="active" data-tab="home">ホーム</button>
 <button data-tab="machines">機種データ</button>
 <button data-tab="calc">期待値計算</button>
 <button data-tab="records">実戦記録</button>
+<button data-tab="total">総合シミュレーション</button>
 <button data-tab="backup">バックアップ</button>
 </nav>
+
 
 <section id="home" class="active">
  <div class="card">
@@ -412,6 +415,69 @@ th{color:var(--muted)}
  <div class="card">
   <h2>実戦履歴</h2>
   <div id="sessionList"></div>
+ </div>
+</section>
+
+<section id="total">
+ <div class="card">
+  <h2>総合期待値シミュレーション</h2>
+
+  <label>機種を選択</label>
+  <select id="totalMachine" onchange="updateTotalSelectors()">
+   <option value="">機種を選択してください</option>
+  </select>
+
+  <label>実戦開始条件</label>
+  <select id="totalStartType">
+   <option value="reset">朝一リセット</option>
+   <option value="normal">通常稼働中</option>
+  </select>
+
+  <label>現在ゲーム数</label>
+  <input id="totalCurrentG" type="number" min="0" value="0">
+
+  <label>現在のモード</label>
+  <select id="totalMode">
+   <option value="unknown">不明・複数パターン比較</option>
+   <option value="normal">通常モード</option>
+  </select>
+
+  <label>現在のゾーン</label>
+  <select id="totalZone">
+   <option value="unknown">不明・複数パターン比較</option>
+   <option value="outside">対象ゾーン外</option>
+  </select>
+
+  <label>リセット恩恵</label>
+  <select id="totalReset">
+   <option value="unknown">恩恵を選択してください</option>
+  </select>
+
+  <h3>条件別の発生確率</h3>
+
+  <label>選択したモードにいる確率（%）</label>
+  <input id="totalModeProb" type="number" min="0" max="100" value="100">
+
+  <label>選択したゾーンにいる確率（%）</label>
+  <input id="totalZoneProb" type="number" min="0" max="100" value="100">
+
+  <label>リセット恩恵の発生確率（%）</label>
+  <input id="totalResetProb" type="number" min="0" max="100" value="100">
+
+  <button class="action" onclick="calculateTotalEV()">
+   総合期待値を計算
+  </button>
+
+  <div id="totalResult" class="result">
+   機種と実戦条件を選択して計算してください。
+  </div>
+
+  <p class="notice">
+   朝一リセット・通常稼働中の両方に対応した総合期待値を計算します。
+  </p>
+  <p class="notice">
+   通常時・天井・モード・ゾーン・CZ・リセット恩恵を組み合わせて比較する機能です。
+  </p>
  </div>
 </section>
 
@@ -787,6 +853,12 @@ function getCalcMachine() {
  );
 }
 
+function getTotalMachine() {
+ return db.machines.find(
+  x => String(x.id) === String($('totalMachine').value)
+ );
+}
+
 function loadCalcMachine() {
  const m=getCalcMachine();
 
@@ -843,6 +915,61 @@ function updateExtraSelectors() {
    select.value=old;
   }
  });
+}
+
+// ===== 総合シミュレーション用の選択肢 =====
+
+function updateTotalSelectors() {
+ const id=$('totalMachine').value;
+
+ const m=db.machines.find(
+  x=>String(x.id)===String(id)
+ );
+
+ const modeSelect=$('totalMode');
+ const zoneSelect=$('totalZone');
+ const resetSelect=$('totalReset');
+
+ if (!modeSelect || !zoneSelect || !resetSelect) return;
+
+ const oldMode=modeSelect.value;
+ const oldZone=zoneSelect.value;
+ const oldReset=resetSelect.value;
+
+ modeSelect.innerHTML=`
+  <option value="unknown">不明・複数パターン比較</option>
+  <option value="normal">通常モード</option>
+  ${(m?.modes || []).map((x,i)=>
+   `<option value="mode:${i}">${esc(x.name)}</option>`
+  ).join('')}
+ `;
+
+ zoneSelect.innerHTML=`
+  <option value="unknown">不明・複数パターン比較</option>
+  <option value="outside">対象ゾーン外</option>
+  ${(m?.zones || []).map((x,i)=>
+   `<option value="zone:${i}">${esc(x.name)}</option>`
+  ).join('')}
+ `;
+
+ resetSelect.innerHTML=`
+  <option value="unknown">恩恵を選択してください</option>
+  ${(m?.resetBenefits || []).map((x,i)=>
+   `<option value="reset:${i}">${esc(x.name)}</option>`
+  ).join('')}
+ `;
+
+ if ([...modeSelect.options].some(x=>x.value===oldMode)) {
+  modeSelect.value=oldMode;
+ }
+
+ if ([...zoneSelect.options].some(x=>x.value===oldZone)) {
+  zoneSelect.value=oldZone;
+ }
+
+ if ([...resetSelect.options].some(x=>x.value===oldReset)) {
+  resetSelect.value=oldReset;
+ }
 }
 
 function calcModeEV() {
@@ -1566,6 +1693,116 @@ function rankMachinesEV() {
  `;
 }
 
+// ===== 総合期待値シミュレーション =====
+
+function calculateTotalEV() {
+ const m=getTotalMachine();
+ const result=$('totalResult');
+
+ if (!m) {
+  result.textContent='先に機種を選択してください。';
+  return;
+ }
+
+ const {loan,exchange}=getLoanExchange();
+
+ if (loan<=0 || exchange<=0) {
+  result.textContent='貸出単価・交換単価を確認してください。';
+  return;
+ }
+
+ const first=Number(m.first);
+ const ceiling=Number(m.ceiling);
+ const base=Number(m.base);
+ const normalPayout=Number(m.payout);
+ const ceilingPayout=Number(m.ceilingPayout ?? m.payout);
+
+ if (
+  first<=0 ||
+  ceiling<=0 ||
+  base<=0 ||
+  normalPayout<=0 ||
+  ceilingPayout<=0
+ ) {
+  result.textContent='機種データの初当たり確率・天井・ベース・平均獲得枚数を確認してください。';
+  return;
+ }
+
+ const startType=$('totalStartType').value;
+ const inputG=Math.max(
+  0,
+  Math.floor(Number($('totalCurrentG').value)||0)
+ );
+
+ // 朝一リセットは0G、通常稼働は入力Gから
+ const startG=startType==='reset' ? 0 : inputG;
+
+ if (startG>ceiling) {
+  result.textContent='現在ゲーム数が天井を超えています。';
+  return;
+ }
+
+ const p=1/first;
+ const remain=ceiling-startG;
+ const isCeilingStart=startG===ceiling;
+
+ const normalHitProb=isCeilingStart
+  ? 0
+  : 1-Math.pow(1-p,remain);
+
+ const ceilingHitProb=isCeilingStart
+  ? 1
+  : Math.pow(1-p,remain);
+
+ const expectedGames=isCeilingStart
+  ? 0
+  : normalHitProb/p;
+
+ const investment=
+  (expectedGames/base)*50*loan;
+
+ const expectedReturn=(
+  normalHitProb*normalPayout+
+  ceilingHitProb*ceilingPayout
+ )*exchange;
+
+ const ev=expectedReturn-investment;
+
+ const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+
+ result.innerHTML=`
+  <b>【${esc(m.name)}】基本期待値</b><br>
+  実戦条件：
+  ${startType==='reset'?'朝一リセット':'通常稼働中'}<br>
+  計算開始ゲーム数：${fmt(startG)}G<br>
+  天井までの残り：${fmt(remain)}G
+
+  <hr>
+
+  <b>当選確率</b><br>
+  通常当選確率：
+  ${(normalHitProb*100).toFixed(2)}%<br>
+  天井到達確率：
+  ${(ceilingHitProb*100).toFixed(2)}%<br>
+
+  <hr>
+
+  <b>収支予測</b><br>
+  平均消化ゲーム数：約${fmt(expectedGames)}G<br>
+  期待投資額：${fmt(investment)}円<br>
+  期待回収額：${fmt(expectedReturn)}円<br>
+
+  <div class="result" style="color:${ev>=0?'var(--accent)':'var(--danger)'}">
+   基本期待値：${ev>=0?'+':''}${fmt(ev)}円
+  </div>
+
+  <p class="notice">
+   ※初当たり確率が一定で、天井到達時は天井恩恵を獲得すると仮定した基本計算です。
+   モード・ゾーン・CZ・リセット恩恵は、まだ加算していません。
+  </p>
+ `;
+}
+
  
 // ===== 設定別理論差枚 =====
 
@@ -2037,6 +2274,20 @@ function renderAll() {
   `<option value="${esc(m.name)}">`
  ).join('');
 
+ const totalSelected=$('totalMachine').value;
+
+ $('totalMachine').innerHTML=
+  '<option value="">機種を選択してください</option>'+
+  db.machines.map(m=>
+   `<option value="${esc(m.id)}">${esc(m.name)}</option>`
+  ).join('');
+
+ if (db.machines.some(m=>String(m.id)===String(totalSelected))) {
+  $('totalMachine').value=totalSelected;
+ }
+ 
+ updateTotalSelectors();
+ 
  renderMachines();
  renderSessions();
  updateExtraSelectors();
