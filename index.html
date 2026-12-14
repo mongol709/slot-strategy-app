@@ -1057,13 +1057,13 @@ function calcResetEV() {
   <b>${esc(x.name)}</b><br>
   発生率：${(probability*100).toFixed(1)}%<br>
   平均獲得枚数：${payout}枚<br>
-  到達までの消化：${games}G<br>
+  判定までの消化ゲーム数：${games}G<br>
   概算投資：${money(investment)}<br>
   確率加味の期待回収：${money(expectedReturn)}<br>
   <div class="result" style="color:${ev>=0?'var(--accent)':'var(--danger)'}">
    期待値：${ev>=0?'+':''}${money(ev)}
   </div>
-  <span class="notice">※リセット恩恵の発生率を使った簡易計算です。</span>
+  <span class="notice">※恩恵の発生・非発生にかかわらず、登録ゲーム数まで消化すると仮定した簡易計算です。</span>
  `);
 }
 
