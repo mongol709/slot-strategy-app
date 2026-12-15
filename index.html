@@ -152,9 +152,14 @@ th{color:var(--muted)}
   項目は「モード名,通常時100Gあたりの移行率%,モード滞在中の当選率%,当選時平均獲得枚数,モード内平均消化G,初期滞在確率%」の6項目です。
   最後の初期滞在確率は省略できます。
  </p>
- <label>モード情報</label>
- <textarea id="mModes" placeholder="例：天国,30,80,300,30,20"></textarea>
+
+<label>モード情報</label>
+<p class="notice">
+  項目は「モード名,通常時100Gあたりの移行率%,モード滞在中の当選率%,当選時平均獲得枚数,モード内平均消化G,朝一リセット時の初期滞在確率%,通常稼働時の初期滞在確率%」です。
+</p>
+<textarea id="mModes" placeholder="例：天国,30,80,300,30,20,15"></textarea>
 </div>
+
 
 <div class="card" style="margin-top:12px;background:var(--panel2)">
  <h3>v3.4追加② ゾーン期待値データ</h3>
@@ -446,11 +451,13 @@ th{color:var(--muted)}
    <option value="">機種を選択してください</option>
   </select>
 
-  <label>実戦開始条件</label>
-  <select id="totalStartType">
-   <option value="reset">朝一リセット</option>
-   <option value="normal">通常稼働中</option>
-  </select>
+
+<label>実戦開始条件</label>
+<select id="totalStartType" onchange="updateTotalProbabilities()">
+ <option value="reset">朝一リセット</option>
+ <option value="normal">通常稼働中</option>
+</select>
+
 
   <label>現在ゲーム数</label>
   <input id="totalCurrentG" type="number" min="0" value="0">
@@ -610,7 +617,22 @@ function parseLines(id, type) {
 if (type === 'mode') {
  if (!a[0]) return null;
 
- // 新形式：6項目（滞在確率あり）
+ // 新形式：7項目
+ if (a.length >= 7) {
+  return {
+   name:a[0],
+   transitionProbability:Number(a[1]) || 0,
+   probability:Number(a[2]) || 0,
+   payout:Number(a[3]) || 0,
+   games:Number(a[4]) || 0,
+   resetStateProbability:a[5] === ''
+    ? null : Number(a[5]),
+   normalStateProbability:a[6] === ''
+    ? null : Number(a[6])
+  };
+ }
+
+ // 旧形式：6項目
  if (a.length >= 6) {
   return {
    name:a[0],
@@ -619,12 +641,11 @@ if (type === 'mode') {
    payout:Number(a[3]) || 0,
    games:Number(a[4]) || 0,
    stateProbability:a[5] === ''
-    ? null
-    : Number(a[5])
+    ? null : Number(a[5])
   };
  }
 
- // 従来の新形式：5項目
+ // 従来形式：5項目
  if (a.length >= 5) {
   return {
    name:a[0],
@@ -723,6 +744,7 @@ if (type === 'cz') {
 function formatLines(items, type) {
  if (!Array.isArray(items)) return '';
  return items.map(x => {
+
 if (type === 'mode') {
  const values = x.transitionProbability !== undefined
   ? [
@@ -739,7 +761,18 @@ if (type === 'mode') {
      x.games
     ];
 
+ // 新形式：リセット時・通常稼働時の確率
  if (
+  x.resetStateProbability !== undefined ||
+  x.normalStateProbability !== undefined
+ ) {
+  values.push(
+   x.resetStateProbability ?? '',
+   x.normalStateProbability ?? ''
+  );
+ }
+ // 旧形式：従来の滞在確率
+ else if (
   x.stateProbability !== undefined &&
   x.stateProbability !== null
  ) {
@@ -748,6 +781,7 @@ if (type === 'mode') {
 
  return values.join(',');
 }
+
 if (type === 'zone') {
  const values=[
   x.name,
@@ -1078,6 +1112,8 @@ function updateTotalSelectors() {
   renderTotalRelations();
  updateTotalProbabilities();
 }
+
+
 function updateTotalProbabilities() {
  const m=getTotalMachine();
 
@@ -1086,19 +1122,79 @@ function updateTotalProbabilities() {
  const modeValue=$('totalMode').value;
  const zoneValue=$('totalZone').value;
  const resetValue=$('totalReset').value;
+ const startType=$('totalStartType').value;
 
  const modeInput=$('totalModeProb');
  const zoneInput=$('totalZoneProb');
  const resetInput=$('totalResetProb');
 
- if (modeValue.startsWith('mode:')) {
+ const modes=Array.isArray(m.modes)
+  ? m.modes
+  : [];
+
+ // 開始条件に応じた各モードの確率を取得
+ const getStateProbability=x=>{
+  if (startType==='reset') {
+   return x.resetStateProbability ??
+    x.stateProbability ??
+    null;
+  }
+
+  return x.normalStateProbability ??
+   x.stateProbability ??
+   null;
+ };
+
+ const probabilities=modes.map(x=>{
+  const value=getStateProbability(x);
+
+  if (
+   value===null ||
+   value===undefined ||
+   value===''
+  ) return null;
+
+  const n=Number(value);
+
+  if (!Number.isFinite(n) || n<0 || n>100) {
+   return null;
+  }
+
+  return n;
+ });
+
+ const hasInvalidProbability=probabilities.some(
+  x=>x===null
+ );
+
+ const totalProbability=probabilities.reduce(
+  (sum,x)=>sum+(x ?? 0),
+  0
+ );
+
+ // 確率合計が100%を超えた場合は無効
+ const invalidTotal=totalProbability>100;
+
+ if (modeValue==='normal') {
+  if (hasInvalidProbability || invalidTotal) {
+   modeInput.value='';
+  } else {
+   modeInput.value=(
+    100-totalProbability
+   ).toFixed(1);
+  }
+ } else if (modeValue.startsWith('mode:')) {
   const index=Number(modeValue.split(':')[1]);
-  const x=m.modes?.[index];
-  modeInput.value=x?.stateProbability ?? '';
+
+  modeInput.value=
+   !invalidTotal && probabilities[index]!==null
+    ? probabilities[index]
+    : '';
  } else {
   modeInput.value='';
  }
 
+ // ゾーン確率
  if (zoneValue.startsWith('zone:')) {
   const index=Number(zoneValue.split(':')[1]);
   const x=m.zones?.[index];
@@ -1107,6 +1203,7 @@ function updateTotalProbabilities() {
   zoneInput.value='';
  }
 
+ // リセット恩恵確率
  if (resetValue.startsWith('reset:')) {
   const index=Number(resetValue.split(':')[1]);
   const x=m.resetBenefits?.[index];
@@ -1115,6 +1212,8 @@ function updateTotalProbabilities() {
   resetInput.value='';
  }
 }
+
+
 
 function renderTotalRelations() {
  const m=getTotalMachine();
@@ -1928,6 +2027,157 @@ function rankMachinesEV() {
  `;
 }
 
+function calculateCurrentModeEV(machine, modeIndex, loan, exchange) {
+ const mode=machine.modes?.[modeIndex];
+
+ if (!mode) {
+  return null;
+ }
+
+ const base=Number(machine.base);
+ const probability=Number(mode.probability);
+ const payout=Number(mode.payout);
+ const games=Number(mode.games);
+
+ if (
+  base<=0 ||
+  !Number.isFinite(probability) ||
+  probability<0 ||
+  probability>100 ||
+  payout<=0 ||
+  games<=0
+ ) {
+  return null;
+ }
+
+ const expectedInvestment=
+  (games/base)*50*loan;
+
+ const expectedReturn=
+  (probability/100)*payout*exchange;
+
+ return {
+  name:mode.name,
+  games,
+  probability,
+  expectedInvestment,
+  expectedReturn,
+  ev:expectedReturn-expectedInvestment
+ };
+}
+
+ 
+
+function calculateModePatternSummary(
+ machine,
+ startType,
+ loan,
+ exchange,
+ normalEV,
+ selectedModeValue,
+ selectedModeProbInput
+) {
+ const modes=Array.isArray(machine.modes)
+  ? machine.modes
+  : [];
+
+ if (!modes.length) {
+  return {
+   rows:[],
+   weightedEV:null,
+   message:'モードデータが登録されていません。'
+  };
+ }
+
+ const rows=[];
+ let totalProbability=0;
+ let weightedEV=0;
+
+ for (let i=0;i<modes.length;i++) {
+  const mode=modes[i];
+
+  let value=startType==='reset'
+   ? (mode.resetStateProbability ?? mode.stateProbability)
+   : (mode.normalStateProbability ?? mode.stateProbability);
+
+  // 画面で選択中のモードは手入力値を優先
+  if (selectedModeValue===`mode:${i}`) {
+   value=selectedModeProbInput;
+  }
+
+  if (value===null || value===undefined || value==='') {
+   return {
+    rows:[],
+    weightedEV:null,
+    message:`「${mode.name}」の初期滞在確率が未登録です。`
+   };
+  }
+
+  const probability=Number(value);
+
+  if (
+   !Number.isFinite(probability) ||
+   probability<0 ||
+   probability>100
+  ) {
+   return {
+    rows:[],
+    weightedEV:null,
+    message:`「${mode.name}」の確率は0〜100%で入力してください。`
+   };
+  }
+
+  const modeResult=calculateCurrentModeEV(
+   machine,
+   i,
+   loan,
+   exchange
+  );
+
+  if (!modeResult) {
+   return {
+    rows:[],
+    weightedEV:null,
+    message:`「${mode.name}」の期待値データを確認してください。`
+   };
+  }
+
+  totalProbability+=probability;
+
+  rows.push({
+   name:modeResult.name,
+   probability,
+   ev:modeResult.ev
+  });
+
+  weightedEV+=probability/100*modeResult.ev;
+ }
+
+ if (totalProbability>100) {
+  return {
+   rows:[],
+   weightedEV:null,
+   message='モード確率の合計が100%を超えています。'
+  };
+ }
+
+ const normalProbability=100-totalProbability;
+
+ rows.unshift({
+  name:'通常モード',
+  probability:normalProbability,
+  ev:normalEV
+ });
+
+ weightedEV+=normalProbability/100*normalEV;
+
+ return {
+  rows,
+  weightedEV,
+  message:''
+ };
+}
+
 // ===== 総合期待値シミュレーション =====
 
 function calculateTotalEV() {
@@ -1964,6 +2214,46 @@ function calculateTotalEV() {
  }
 
  const startType=$('totalStartType').value;
+ 
+ // モード初期滞在確率の合計チェック
+ const modes=Array.isArray(m.modes)
+  ? m.modes
+  : [];
+
+ const modeProbabilities=modes.map(x=>{
+  const value=startType==='reset'
+   ? (x.resetStateProbability ?? x.stateProbability)
+   : (x.normalStateProbability ?? x.stateProbability);
+
+  if (value===null || value===undefined || value==='') {
+   return null;
+  }
+
+  const n=Number(value);
+
+  if (!Number.isFinite(n) || n<0 || n>100) {
+   return -1;
+  }
+
+  return n;
+ });
+
+ if (modeProbabilities.includes(-1)) {
+  result.textContent='モード初期滞在確率は、それぞれ0〜100%で入力してください。';
+  return;
+ }
+
+ const registeredModeTotal=modeProbabilities.reduce(
+  (sum,x)=>sum+(x ?? 0),
+  0
+ );
+
+ if (registeredModeTotal>100) {
+  result.textContent=
+   `モード初期滞在確率の合計が${registeredModeTotal.toFixed(1)}%です。100%以下に修正してください。`;
+  return;
+ }
+
  const inputG=Math.max(
   0,
   Math.floor(Number($('totalCurrentG').value)||0)
@@ -1995,7 +2285,33 @@ function calculateTotalEV() {
 
  const investment=
   (expectedGames/base)*50*loan;
+ const modeValue=$('totalMode').value;
+ const modeProbInput=$('totalModeProb').value;
+ const modeProb=Number(modeProbInput);
 
+ let modeBonus=0;
+ let modeInfo='モード指定なし';
+
+ if (modeValue.startsWith('mode:')) {
+  const modeIndex=Number(modeValue.split(':')[1]);
+  const mode=m.modes?.[modeIndex];
+
+  if (!mode) {
+   result.textContent='選択したモードのデータを確認してください。';
+   return;
+  }
+
+  if (
+   modeProbInput==='' ||
+   !Number.isFinite(modeProb) ||
+   modeProb<0 ||
+   modeProb>100
+  ) {
+   modeInfo='初期滞在確率未登録（個別比較のみ）';
+  } else {
+   modeInfo=`初期滞在確率：${modeProb.toFixed(1)}%`;
+  }
+ }
  const resetValue=$('totalReset').value;
  const resetProbInput=$('totalResetProb').value;
  const resetProb=Number(resetProbInput);
@@ -2031,14 +2347,43 @@ function calculateTotalEV() {
   }
  }
 
- const expectedReturn=(
+  const baseExpectedReturn=(
   normalHitProb*normalPayout+
   ceilingHitProb*ceilingPayout
- )*exchange+resetBonus;
+ )*exchange;
 
- const ev=expectedReturn-investment;
+ const baseEV=baseExpectedReturn-investment;
+
+ const modeSummary=calculateModePatternSummary(
+  m,
+  startType,
+  loan,
+  exchange,
+  baseEV,
+  modeValue,
+  modeProbInput
+ );
+
+ const hasModeResult=
+  modeSummary.weightedEV!==null;
+
+ const finalEV=hasModeResult
+  ? modeSummary.weightedEV+resetBonus
+  : baseEV+resetBonus;
+
+ const expectedReturn=hasModeResult
+  ? investment+finalEV
+  : baseExpectedReturn+resetBonus;
 
  const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+
+ const modeRows=modeSummary.rows.map(x=>`
+  <div>
+   ${esc(x.name)}：
+   ${x.probability.toFixed(1)}% ／
+   期待値 ${x.ev>=0?'+':''}${fmt(x.ev)}円
+  </div>
+ `).join('');
 
  result.innerHTML=`
   <b>【${esc(m.name)}】基本期待値</b><br>
@@ -2053,28 +2398,42 @@ function calculateTotalEV() {
   通常当選確率：
   ${(normalHitProb*100).toFixed(2)}%<br>
   天井到達確率：
-  ${(ceilingHitProb*100).toFixed(2)}%<br>
+  ${(ceilingHitProb*100).toFixed(2)}%
 
   <hr>
 
   <b>収支予測</b><br>
   平均消化ゲーム数：約${fmt(expectedGames)}G<br>
   期待投資額：${fmt(investment)}円<br>
-  基本期待回収額：${fmt(expectedReturn-resetBonus)}円<br>
+  基本期待回収額：${fmt(baseExpectedReturn)}円<br>
   リセット恩恵の期待上乗せ：${fmt(resetBonus)}円<br>
-  期待回収額：${fmt(expectedReturn)}円<br>
+  期待回収額：${fmt(expectedReturn)}円
 
-  <div class="result" style="color:${ev>=0?'var(--accent)':'var(--danger)'}">
-   総合期待値：${ev>=0?'+':''}${fmt(ev)}円
+  <hr>
+
+  <b>【モード別期待値比較】</b><br>
+  ${hasModeResult ? `
+   ${modeRows}
+   <hr>
+   確率加重平均期待値：
+   ${modeSummary.weightedEV>=0?'+':''}${fmt(modeSummary.weightedEV)}円
+  ` : `
+   <span style="color:var(--danger)">
+    ${esc(modeSummary.message || 'モード確率が不足しているため、加重平均は計算できません。')}
+   </span>
+  `}
+
+  <div class="result" style="color:${finalEV>=0?'var(--accent)':'var(--danger)'}">
+   総合期待値：${finalEV>=0?'+':''}${fmt(finalEV)}円
   </div>
 
   <p class="notice">
-   ※初当たり確率が一定で、天井到達時は天井恩恵を獲得すると仮定した基本計算です。
-   モード・ゾーン・CZ・リセット恩恵は、まだ加算していません。
+   ※基本計算は初当たり確率が一定で、天井到達時は天井恩恵を獲得すると仮定しています。
+   リセット恩恵は加算済みです。モードは登録された初期滞在確率を使って比較します。
+   ゾーン・CZの期待値はまだ加算していません。
   </p>
  `;
 }
-
  
 // ===== 設定別理論差枚 =====
 
