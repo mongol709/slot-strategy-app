@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "slot-strategy-v3-6-2";
+const CACHE_NAME = "slot-strategy-v3-6-3";
 const FILES = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
