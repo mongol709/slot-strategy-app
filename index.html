@@ -1996,10 +1996,45 @@ function calculateTotalEV() {
  const investment=
   (expectedGames/base)*50*loan;
 
+ const resetValue=$('totalReset').value;
+ const resetProbInput=$('totalResetProb').value;
+ const resetProb=Number(resetProbInput);
+
+ if (
+  startType==='reset' &&
+  resetValue.startsWith('reset:') &&
+  (
+   resetProbInput==='' ||
+   !Number.isFinite(resetProb) ||
+   resetProb<0 ||
+   resetProb>100
+  )
+ ) {
+  result.textContent='リセット恩恵の発生確率を0〜100%で入力してください。';
+  return;
+ }
+
+ let resetBonus=0;
+
+ if (
+  startType==='reset' &&
+  resetValue.startsWith('reset:')
+ ) {
+  const index=Number(resetValue.split(':')[1]);
+  const reset=m.resetBenefits?.[index];
+
+  if (reset) {
+   resetBonus=
+    resetProb/100*
+    Number(reset.payout||0)*
+    exchange;
+  }
+ }
+
  const expectedReturn=(
   normalHitProb*normalPayout+
   ceilingHitProb*ceilingPayout
- )*exchange;
+ )*exchange+resetBonus;
 
  const ev=expectedReturn-investment;
 
@@ -2025,10 +2060,12 @@ function calculateTotalEV() {
   <b>収支予測</b><br>
   平均消化ゲーム数：約${fmt(expectedGames)}G<br>
   期待投資額：${fmt(investment)}円<br>
+  基本期待回収額：${fmt(expectedReturn-resetBonus)}円<br>
+  リセット恩恵の期待上乗せ：${fmt(resetBonus)}円<br>
   期待回収額：${fmt(expectedReturn)}円<br>
 
   <div class="result" style="color:${ev>=0?'var(--accent)':'var(--danger)'}">
-   基本期待値：${ev>=0?'+':''}${fmt(ev)}円
+   総合期待値：${ev>=0?'+':''}${fmt(ev)}円
   </div>
 
   <p class="notice">
