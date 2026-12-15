@@ -459,7 +459,9 @@ th{color:var(--muted)}
    <option value="unknown">不明・複数パターン比較</option>
    <option value="outside">対象ゾーン外</option>
   </select>
-
+  <div id="totalRelationInfo" class="notice">
+   モード・ゾーン関係データ：機種を選択してください。
+  </div>
   <label>リセット恩恵</label>
   <select id="totalReset">
    <option value="unknown">恩恵を選択してください</option>
@@ -1027,6 +1029,39 @@ function updateTotalSelectors() {
  if ([...resetSelect.options].some(x=>x.value===oldReset)) {
   resetSelect.value=oldReset;
  }
+
+ renderTotalRelations();
+}
+
+function renderTotalRelations() {
+ const m=getTotalMachine();
+ const result=$('totalRelationInfo');
+
+ if (!result) return;
+
+ if (!m) {
+  result.textContent='モード・ゾーン関係データ：機種を選択してください。';
+  return;
+ }
+
+ const relations=Array.isArray(m.modeZoneRelations)
+  ? m.modeZoneRelations
+  : [];
+
+ if (!relations.length) {
+  result.textContent='この機種にはモード・ゾーン関係データが登録されていません。';
+  return;
+ }
+
+ result.innerHTML=`
+  <b>【モード・ゾーン関係データ】</b><br>
+  ${relations.map(x=>`
+   ・${esc(x.modeName)} × ${esc(x.zoneName)}：${esc(x.relation)}
+   ${x.probability!==null && x.probability!==undefined
+    ? `（${Number(x.probability)}%）`
+    : '（確率未登録）'}
+  `).join('<br>')}
+ `;
 }
 
 function calcModeEV() {
