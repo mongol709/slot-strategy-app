@@ -1033,6 +1033,7 @@ function updateTotalSelectors() {
  renderTotalRelations();
 }
 
+
 function renderTotalRelations() {
  const m=getTotalMachine();
  const result=$('totalRelationInfo');
@@ -1053,16 +1054,76 @@ function renderTotalRelations() {
   return;
  }
 
+ const issues=[];
+ const seen=new Map();
+
+ relations.forEach((x,i)=>{
+  const pair=String(x.modeName)+'|'+String(x.zoneName);
+  const probability=x.probability;
+  const relation=x.relation;
+
+  if (
+   probability===null ||
+   probability===undefined ||
+   probability===''
+  ) {
+   if (relation!=='未確認') {
+    issues.push(
+     `${x.modeName} × ${x.zoneName}：確率が未登録です。`
+    );
+   }
+  } else if (
+   !Number.isFinite(Number(probability)) ||
+   Number(probability)<0 ||
+   Number(probability)>100
+  ) {
+   issues.push(
+    `${x.modeName} × ${x.zoneName}：確率が範囲外です。`
+   );
+  }
+
+  if (seen.has(pair)) {
+   const previous=seen.get(pair);
+
+   if (previous.relation!==relation) {
+    issues.push(
+     `${x.modeName} × ${x.zoneName}：関係が矛盾して登録されています。`
+    );
+   } else {
+    issues.push(
+     `${x.modeName} × ${x.zoneName}：重複登録されています。`
+    );
+   }
+  } else {
+   seen.set(pair,{relation});
+  }
+
+  if (relation==='未確認') {
+   issues.push(
+    `${x.modeName} × ${x.zoneName}：関係が未確認のため計算対象外です。`
+   );
+  }
+ });
+
  result.innerHTML=`
   <b>【モード・ゾーン関係データ】</b><br>
   ${relations.map(x=>`
-   ・${esc(x.modeName)} × ${esc(x.zoneName)}：${esc(x.relation)}
+   ・${esc(x.modeName)} × ${esc(x.zoneName)}：
+   ${esc(x.relation)}
    ${x.probability!==null && x.probability!==undefined
     ? `（${Number(x.probability)}%）`
     : '（確率未登録）'}
   `).join('<br>')}
+
+  <hr>
+  <b>【データ整合性チェック】</b><br>
+  ${issues.length
+   ? issues.map(x=>`<span style="color:var(--danger)">⚠ ${esc(x)}</span>`).join('<br>')
+   : '<span style="color:var(--accent)">✓ 登録データに明らかな重複・矛盾はありません。</span>'
+  }
  `;
 }
+
 
 function calcModeEV() {
  const m=getCalcMachine();
