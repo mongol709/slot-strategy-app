@@ -145,20 +145,27 @@ th{color:var(--muted)}
    <div><label>設定6</label><input id="r6" type="number" step="0.1" placeholder="114.9"></div>
   </div>
 
-  <div class="card" style="margin-top:16px;background:var(--panel2)">
-   <h3>v3.4追加① モード別期待値データ</h3>
-   <p class="notice">1行につき1つのモードを登録します。項目は「モード名,通常時100Gあたりの移行率%,モード滞在中の当選率%,当選時平均獲得枚数,モード内平均消化G」の5項目です。旧形式の4項目も読み込み可能です。</p>
-   <label>モード情報</label>
-   <textarea id="mModes" placeholder="例：天国,30,80,300,30"></textarea>
-  </div>
+<div class="card" style="margin-top:16px;background:var(--panel2)">
+ <h3>v3.4追加① モード別期待値データ</h3>
+ <p class="notice">
+  1行につき1つのモードを登録します。
+  項目は「モード名,通常時100Gあたりの移行率%,モード滞在中の当選率%,当選時平均獲得枚数,モード内平均消化G,初期滞在確率%」の6項目です。
+  最後の初期滞在確率は省略できます。
+ </p>
+ <label>モード情報</label>
+ <textarea id="mModes" placeholder="例：天国,30,80,300,30,20"></textarea>
+</div>
 
-  <div class="card" style="margin-top:12px;background:var(--panel2)">
-   <h3>v3.4追加② ゾーン期待値データ</h3>
-   <p class="notice">1行につき1つのゾーンを登録します。項目は「ゾーン名,開始G,終了G,当選率%,平均獲得枚数,追加消化G」です。</p>
-   <label>ゾーン情報</label>
-   <textarea id="mZones" placeholder="例：ゾーンA,200,250,25,300,50&#10;例：ゾーンB,400,450,35,400,50"></textarea>
-  </div>
-
+<div class="card" style="margin-top:12px;background:var(--panel2)">
+ <h3>v3.4追加② ゾーン期待値データ</h3>
+ <p class="notice">
+  1行につき1つのゾーンを登録します。
+  項目は「ゾーン名,開始G,終了G,当選率%,平均獲得枚数,追加消化G,初期滞在確率%」の7項目です。
+  最後の初期滞在確率は省略できます。
+ </p>
+ <label>ゾーン情報</label>
+ <textarea id="mZones" placeholder="例：ゾーンA,200,250,25,300,50,15&#10;例：ゾーンB,400,450,35,400,50,10"></textarea>
+</div>
   <div class="card" style="margin-top:12px;background:var(--panel2)">
    <h3>モード・ゾーン関係データ</h3>
    <p class="notice">
@@ -449,13 +456,13 @@ th{color:var(--muted)}
   <input id="totalCurrentG" type="number" min="0" value="0">
 
   <label>現在のモード</label>
-  <select id="totalMode">
+  <select id="totalMode" onchange="updateTotalProbabilities()">
    <option value="unknown">不明・複数パターン比較</option>
    <option value="normal">通常モード</option>
   </select>
 
   <label>現在のゾーン</label>
-  <select id="totalZone">
+  <select id="totalZone" onchange="updateTotalProbabilities()">
    <option value="unknown">不明・複数パターン比較</option>
    <option value="outside">対象ゾーン外</option>
   </select>
@@ -463,20 +470,20 @@ th{color:var(--muted)}
    モード・ゾーン関係データ：機種を選択してください。
   </div>
   <label>リセット恩恵</label>
-  <select id="totalReset">
+  <select id="totalReset" onchange="updateTotalProbabilities()">
    <option value="unknown">恩恵を選択してください</option>
   </select>
 
   <h3>条件別の発生確率</h3>
 
   <label>選択したモードにいる確率（%）</label>
-  <input id="totalModeProb" type="number" min="0" max="100" value="100">
+  <input id="totalModeProb" type="number" min="0" max="100" value="">
 
   <label>選択したゾーンにいる確率（%）</label>
-  <input id="totalZoneProb" type="number" min="0" max="100" value="100">
+  <input id="totalZoneProb" type="number" min="0" max="100" value="">
 
   <label>リセット恩恵の発生確率（%）</label>
-  <input id="totalResetProb" type="number" min="0" max="100" value="100">
+  <input id="totalResetProb" type="number" min="0" max="100" value="">
 
   <button class="action" onclick="calculateTotalEV()">
    総合期待値を計算
@@ -603,7 +610,21 @@ function parseLines(id, type) {
 if (type === 'mode') {
  if (!a[0]) return null;
 
- // 新形式：5項目
+ // 新形式：6項目（滞在確率あり）
+ if (a.length >= 6) {
+  return {
+   name:a[0],
+   transitionProbability:Number(a[1]) || 0,
+   probability:Number(a[2]) || 0,
+   payout:Number(a[3]) || 0,
+   games:Number(a[4]) || 0,
+   stateProbability:a[5] === ''
+    ? null
+    : Number(a[5])
+  };
+ }
+
+ // 従来の新形式：5項目
  if (a.length >= 5) {
   return {
    name:a[0],
@@ -625,18 +646,21 @@ if (type === 'mode') {
  };
 }
 
-  if (type === 'zone') {
-   if (a.length < 6 || !a[0]) return null;
-   return {
-    name:a[0],
-    start:Number(a[1]) || 0,
-    end:Number(a[2]) || 0,
-    probability:Number(a[3]) || 0,
-    payout:Number(a[4]) || 0,
-    games:Number(a[5]) || 0
-   };
-  }
+if (type === 'zone') {
+ if (a.length < 6 || !a[0]) return null;
 
+ return {
+  name:a[0],
+  start:Number(a[1]) || 0,
+  end:Number(a[2]) || 0,
+  probability:Number(a[3]) || 0,
+  payout:Number(a[4]) || 0,
+  games:Number(a[5]) || 0,
+  stateProbability:a.length >= 7 && a[6] !== ''
+   ? Number(a[6])
+   : null
+ };
+}
   if (type === 'reset') {
    if (a.length < 4 || !a[0]) return null;
    return {
@@ -700,28 +724,49 @@ function formatLines(items, type) {
  if (!Array.isArray(items)) return '';
  return items.map(x => {
 if (type === 'mode') {
- if (x.transitionProbability !== undefined) {
-  return [
-   x.name,
-   x.transitionProbability,
-   x.probability,
-   x.payout,
-   x.games
-  ].join(',');
+ const values = x.transitionProbability !== undefined
+  ? [
+     x.name,
+     x.transitionProbability,
+     x.probability,
+     x.payout,
+     x.games
+    ]
+  : [
+     x.name,
+     x.probability,
+     x.payout,
+     x.games
+    ];
+
+ if (
+  x.stateProbability !== undefined &&
+  x.stateProbability !== null
+ ) {
+  values.push(x.stateProbability);
  }
 
- // 旧形式4項目を維持
- return [
+ return values.join(',');
+}
+if (type === 'zone') {
+ const values=[
   x.name,
+  x.start,
+  x.end,
   x.probability,
   x.payout,
   x.games
- ].join(',');
-}
-  if (type === 'zone') {
-   return [x.name,x.start,x.end,x.probability,x.payout,x.games].join(',');
-  }
+ ];
 
+ if (
+  x.stateProbability !== undefined &&
+  x.stateProbability !== null
+ ) {
+  values.push(x.stateProbability);
+ }
+
+ return values.join(',');
+}
 if (type === 'cz') {
  return [
   x.name,
@@ -1030,9 +1075,46 @@ function updateTotalSelectors() {
   resetSelect.value=oldReset;
  }
 
- renderTotalRelations();
+  renderTotalRelations();
+ updateTotalProbabilities();
 }
+function updateTotalProbabilities() {
+ const m=getTotalMachine();
 
+ if (!m) return;
+
+ const modeValue=$('totalMode').value;
+ const zoneValue=$('totalZone').value;
+ const resetValue=$('totalReset').value;
+
+ const modeInput=$('totalModeProb');
+ const zoneInput=$('totalZoneProb');
+ const resetInput=$('totalResetProb');
+
+ if (modeValue.startsWith('mode:')) {
+  const index=Number(modeValue.split(':')[1]);
+  const x=m.modes?.[index];
+  modeInput.value=x?.stateProbability ?? '';
+ } else {
+  modeInput.value='';
+ }
+
+ if (zoneValue.startsWith('zone:')) {
+  const index=Number(zoneValue.split(':')[1]);
+  const x=m.zones?.[index];
+  zoneInput.value=x?.stateProbability ?? '';
+ } else {
+  zoneInput.value='';
+ }
+
+ if (resetValue.startsWith('reset:')) {
+  const index=Number(resetValue.split(':')[1]);
+  const x=m.resetBenefits?.[index];
+  resetInput.value=x?.probability ?? '';
+ } else {
+  resetInput.value='';
+ }
+}
 
 function renderTotalRelations() {
  const m=getTotalMachine();
