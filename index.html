@@ -2067,6 +2067,76 @@ function calculateCurrentModeEV(machine, modeIndex, loan, exchange) {
 }
 
  
+function calculateCurrentZoneEV(
+ machine,
+ zoneIndex,
+ currentG,
+ loan,
+ exchange
+) {
+ const zone=machine.zones?.[zoneIndex];
+
+ if (!zone) return null;
+
+ const base=Number(machine.base);
+ const start=Number(zone.start);
+ const end=Number(zone.end);
+ const probability=Number(zone.probability);
+ const payout=Number(zone.payout);
+ const games=Number(zone.games);
+
+ if (
+  base<=0 ||
+  end<=start ||
+  !Number.isFinite(probability) ||
+  probability<=0 ||
+  probability>100 ||
+  payout<=0 ||
+  games<=0 ||
+  currentG>end
+ ) {
+  return null;
+ }
+
+ const totalZoneGames=end-start;
+
+ const remainingGames=Math.max(
+  0,
+  end-Math.max(currentG,start)
+ );
+
+ const remainingRate=currentG<=start
+  ? probability/100
+  : 1-Math.pow(
+     1-probability/100,
+     remainingGames/totalZoneGames
+    );
+
+ const gamesToZone=Math.max(0,start-currentG);
+
+ const investmentGames=gamesToZone+
+  (currentG<start
+   ? games
+   : Math.min(games,remainingGames)
+  );
+
+ const expectedInvestment=
+  (investmentGames/base)*50*loan;
+
+ const expectedReturn=
+  remainingRate*payout*exchange;
+
+ return {
+  name:zone.name,
+  start,
+  end,
+  stateProbability:zone.stateProbability,
+  expectedInvestment,
+  expectedReturn,
+  ev:expectedReturn-expectedInvestment
+ };
+}
+
 
 function calculateModePatternSummary(
  machine,
@@ -2174,6 +2244,209 @@ function calculateModePatternSummary(
  return {
   rows,
   weightedEV,
+  message:''
+ };
+}
+
+
+function calculateModeZoneSummary(
+ machine,
+ modeSummary,
+ baseEV,
+ zoneIndex,
+ zoneProbability,
+ currentG,
+ loan,
+ exchange
+) {
+ if (
+  !modeSummary ||
+  modeSummary.weightedEV===null
+ ) {
+  return {
+   weightedEV:null,
+   rows:[],
+   message:'モード確率が不足しているため、連動計算できません。'
+  };
+ }
+
+ const zone=machine.zones?.[zoneIndex];
+
+ if (!zone) {
+  return {
+   weightedEV:null,
+   rows:[],
+   message:'選択したゾーンを確認してください。'
+  };
+ }
+
+ const zoneResult=calculateCurrentZoneEV(
+  machine,
+  zoneIndex,
+  currentG,
+  loan,
+  exchange
+ );
+
+ if (!zoneResult) {
+  return {
+   weightedEV:null,
+   rows:[],
+   message:'ゾーン期待値を計算できません。ゾーンデータを確認してください。'
+  };
+ }
+
+ const zoneProb=Number(zoneProbability);
+
+ if (
+  !Number.isFinite(zoneProb) ||
+  zoneProb<0 ||
+  zoneProb>100
+ ) {
+  return {
+   weightedEV:null,
+   rows:[],
+   message:'ゾーン滞在確率は0〜100%で入力してください。'
+  };
+ }
+
+ const relations=Array.isArray(machine.modeZoneRelations)
+  ? machine.modeZoneRelations
+  : [];
+
+ const rows=[];
+ let totalJointProbability=0;
+ let weightedEV=0;
+ let hasUnknown=false;
+
+ for (const modeRow of modeSummary.rows) {
+  const relationName=
+   modeRow.name==='通常モード'
+    ? '通常'
+    : modeRow.name;
+
+  const relation=relations.find(x=>
+   x.modeName===relationName &&
+   x.zoneName===zone.name
+  );
+
+  if (
+   !relation ||
+   relation.relation==='未確認' ||
+   relation.relation==='条件付き'
+  ) {
+   hasUnknown=true;
+
+   rows.push({
+    name:relationName,
+    modeProbability:modeRow.probability,
+    relation:relation
+     ? relation.relation
+     : '未登録',
+    ev:modeRow.ev
+   });
+
+   continue;
+  }
+
+  let jointProbability=0;
+
+  if (relation.relation==='同時成立') {
+   if (
+    relation.probability===null ||
+    relation.probability===undefined ||
+    relation.probability===''
+   ) {
+    hasUnknown=true;
+
+    rows.push({
+     name:relationName,
+     modeProbability:modeRow.probability,
+     relation:'同時成立・確率未登録',
+     ev:modeRow.ev
+    });
+
+    continue;
+   }
+
+   jointProbability=Number(relation.probability);
+  } else if (relation.relation!=='排他') {
+   hasUnknown=true;
+
+   rows.push({
+    name:relationName,
+    modeProbability:modeRow.probability,
+    relation:'不明',
+    ev:modeRow.ev
+   });
+
+   continue;
+  }
+
+  if (
+   !Number.isFinite(jointProbability) ||
+   jointProbability<0 ||
+   jointProbability>modeRow.probability ||
+   jointProbability>zoneProb
+  ) {
+   return {
+    weightedEV:null,
+    rows,
+    message:`「${relationName} × ${zone.name}」の同時成立確率が個別確率を超えています。`
+   };
+  }
+
+  const modeOnlyProbability=
+   modeRow.probability-jointProbability;
+
+  const bothEV=
+   modeRow.ev+zoneResult.ev-baseEV;
+
+  weightedEV+=
+   modeOnlyProbability/100*modeRow.ev+
+   jointProbability/100*bothEV;
+
+  totalJointProbability+=jointProbability;
+
+  rows.push({
+   name:relationName,
+   modeProbability:modeRow.probability,
+   jointProbability,
+   modeOnlyProbability,
+   relation:relation.relation,
+   ev:modeRow.ev,
+   bothEV
+  });
+ }
+
+ if (hasUnknown) {
+  return {
+   weightedEV:null,
+   rows,
+   zoneEV:zoneResult.ev,
+   zoneName:zone.name,
+   totalJointProbability,
+   message:'未登録または未確認の関係があるため、総合加重平均は計算できません。登録済みの組み合わせは個別比較できます。'
+  };
+ }
+
+ if (
+  Math.abs(totalJointProbability-zoneProb)>0.11
+ ) {
+  return {
+   weightedEV:null,
+   rows,
+   message:
+    `同時成立確率の合計${totalJointProbability.toFixed(1)}%と、ゾーン滞在確率${zoneProb.toFixed(1)}%が一致しません。`
+  };
+ }
+
+ return {
+  weightedEV,
+  rows,
+  zoneEV:zoneResult.ev,
+  zoneName:zone.name,
+  totalJointProbability,
   message:''
  };
 }
@@ -2288,7 +2561,9 @@ function calculateTotalEV() {
  const modeValue=$('totalMode').value;
  const modeProbInput=$('totalModeProb').value;
  const modeProb=Number(modeProbInput);
-
+const zoneValue=$('totalZone').value;
+const zoneProbInput=$('totalZoneProb').value;
+const zoneProb=Number(zoneProbInput);
  let modeBonus=0;
  let modeInfo='モード指定なし';
 
@@ -2364,14 +2639,39 @@ function calculateTotalEV() {
   modeProbInput
  );
 
- const hasModeResult=
-  modeSummary.weightedEV!==null;
+let zoneSummary=null;
 
- const finalEV=hasModeResult
+if (zoneValue.startsWith('zone:')) {
+ const zoneIndex=Number(zoneValue.split(':')[1]);
+
+ zoneSummary=calculateModeZoneSummary(
+  m,
+  modeSummary,
+  baseEV,
+  zoneIndex,
+  zoneProbInput,
+  startG,
+  loan,
+  exchange
+ );
+}
+
+const hasZoneResult=
+ zoneSummary!==null &&
+ zoneSummary.weightedEV!==null;
+
+const hasModeResult=
+ modeSummary.weightedEV!==null;
+
+const finalEV=hasZoneResult
+ ? zoneSummary.weightedEV+resetBonus
+ : hasModeResult
   ? modeSummary.weightedEV+resetBonus
   : baseEV+resetBonus;
 
- const expectedReturn=hasModeResult
+const expectedReturn=hasZoneResult
+ ? investment+finalEV
+ : hasModeResult
   ? investment+finalEV
   : baseExpectedReturn+resetBonus;
 
@@ -2384,6 +2684,21 @@ function calculateTotalEV() {
    期待値 ${x.ev>=0?'+':''}${fmt(x.ev)}円
   </div>
  `).join('');
+ const zoneRows=zoneSummary
+ ? zoneSummary.rows.map(x=>`
+  <div>
+   ${esc(x.name)}：
+   ${esc(x.relation)} ／
+   モード確率 ${x.modeProbability.toFixed(1)}%
+   ${x.jointProbability!==undefined
+    ? `／ 同時成立 ${x.jointProbability.toFixed(1)}%
+       ／ モードのみ ${x.modeOnlyProbability.toFixed(1)}%
+       ／ 連動期待値 ${x.bothEV>=0?'+':''}${fmt(x.bothEV)}円`
+    : `／ モード期待値 ${x.ev>=0?'+':''}${fmt(x.ev)}円`
+   }
+  </div>
+ `).join('')
+ : '';
 
  result.innerHTML=`
   <b>【${esc(m.name)}】基本期待値</b><br>
@@ -2422,7 +2737,21 @@ function calculateTotalEV() {
     ${esc(modeSummary.message || 'モード確率が不足しているため、加重平均は計算できません。')}
    </span>
   `}
-
+  ${zoneSummary ? `
+   <hr>
+   <b>【モード・ゾーン連動期待値】</b><br>
+   対象ゾーン：${esc(zoneSummary.zoneName || '')}<br>
+   ${zoneRows}
+   ${zoneSummary.weightedEV!==null ? `
+    <hr>
+    ゾーン連動・確率加重平均：
+    ${zoneSummary.weightedEV>=0?'+':''}${fmt(zoneSummary.weightedEV)}円
+   ` : `
+    <p style="color:var(--danger)">
+     ${esc(zoneSummary.message || '関係データが不足しているため、連動計算できません。')}
+    </p>
+   `}
+  ` : ''}
   <div class="result" style="color:${finalEV>=0?'var(--accent)':'var(--danger)'}">
    総合期待値：${finalEV>=0?'+':''}${fmt(finalEV)}円
   </div>
@@ -2430,7 +2759,7 @@ function calculateTotalEV() {
   <p class="notice">
    ※基本計算は初当たり確率が一定で、天井到達時は天井恩恵を獲得すると仮定しています。
    リセット恩恵は加算済みです。モードは登録された初期滞在確率を使って比較します。
-   ゾーン・CZの期待値はまだ加算していません。
+   ゾーンはモードとの関係データと滞在確率が揃った場合に連動計算します。不足時はモード別期待値を表示します。CZの期待値はまだ加算していません。
   </p>
  `;
 }
