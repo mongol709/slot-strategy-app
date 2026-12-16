@@ -173,14 +173,15 @@ th{color:var(--muted)}
 </div>
   <div class="card" style="margin-top:12px;background:var(--panel2)">
    <h3>モード・ゾーン関係データ</h3>
-   <p class="notice">
-    1行につき1つの関係を登録します。
-    項目は「モード名,ゾーン名,関係」です。
-    関係は「同時成立・条件付き・排他・未確認」から選びます。
-   </p>
-   <label>モード・ゾーン関係</label>
-   <textarea id="mModeZoneRelations"
-    placeholder="例：天国,ゾーンA,同時成立&#10;例：通常,ゾーンB,排他"></textarea>
+<p class="notice">
+ 1行につき1つの関係を登録します。<br>
+ 項目は「モード名,ゾーン名,関係,同時成立確率%,同時成立時の当選率%,平均獲得枚数,平均消化G」です。<br>
+ 関係は「同時成立・条件付き・排他・未確認」から選びます。<br>
+ 同時成立時の数値は、実機データがある場合に登録してください。
+</p>
+<label>モード・ゾーン関係</label>
+<textarea id="mModeZoneRelations"
+ placeholder="例：テスト天国,テストゾーン,同時成立,6,70,400,40&#10;例：通常,テストゾーン,排他"></textarea>
   </div>
 
   <div class="card" style="margin-top:12px;background:var(--panel2)">
@@ -706,38 +707,69 @@ if (type === 'cz') {
 
 
 
-  if (type === 'relation') {
-   if (a.length < 3 || !a[0] || !a[1]) return null;
+if (type === 'relation') {
+ if (a.length < 3 || !a[0] || !a[1]) return null;
 
-   const allowed = [
-    '同時成立',
-    '条件付き',
-    '排他',
-    '未確認'
-   ];
+ const allowed = [
+  '同時成立',
+  '条件付き',
+  '排他',
+  '未確認'
+ ];
 
-   if (!allowed.includes(a[2])) return null;
+ if (!allowed.includes(a[2])) return null;
 
-   let probability=null;
+ const probability=
+  a.length >= 4 && a[3] !== ''
+   ? Number(a[3])
+   : null;
 
-   if (a.length >= 4 && a[3] !== '') {
-    probability=Number(a[3]);
+ const successRate=
+  a.length >= 5 && a[4] !== ''
+   ? Number(a[4])
+   : null;
 
-    if (
-     !Number.isFinite(probability) ||
-     probability<0 ||
-     probability>100
-    ) return null;
-   }
+ const payout=
+  a.length >= 6 && a[5] !== ''
+   ? Number(a[5])
+   : null;
 
-   return {
-    modeName:a[0],
-    zoneName:a[1],
-    relation:a[2],
-    probability
-   };
-  }
- }).filter(Boolean);
+ const games=
+  a.length >= 7 && a[6] !== ''
+   ? Number(a[6])
+   : null;
+
+ if (
+  probability!==null &&
+  (!Number.isFinite(probability) ||
+   probability<0 || probability>100)
+ ) return null;
+
+ if (
+  successRate!==null &&
+  (!Number.isFinite(successRate) ||
+   successRate<0 || successRate>100)
+ ) return null;
+
+ if (
+  payout!==null &&
+  (!Number.isFinite(payout) || payout<0)
+ ) return null;
+
+ if (
+  games!==null &&
+  (!Number.isFinite(games) || games<0)
+ ) return null;
+
+ return {
+  modeName:a[0],
+  zoneName:a[1],
+  relation:a[2],
+  probability,
+  successRate,
+  payout,
+  games
+ };
 }
 
 
@@ -818,8 +850,20 @@ if (type === 'relation') {
   x.relation
  ];
 
- if (x.probability !== null && x.probability !== undefined) {
-  values.push(x.probability);
+ const extraValues=[
+  x.probability,
+  x.successRate,
+  x.payout,
+  x.games
+ ];
+
+ if (extraValues.some(v=>v!==null && v!==undefined && v!=='')) {
+  values.push(
+   x.probability ?? '',
+   x.successRate ?? '',
+   x.payout ?? '',
+   x.games ?? ''
+  );
  }
 
  return values.join(',');
@@ -2248,7 +2292,47 @@ function calculateModePatternSummary(
  };
 }
 
+function calculateModeZoneEV(
+ machine,
+ relation,
+ loan,
+ exchange
+) {
+ if (!relation) return null;
 
+ const base=Number(machine.base);
+ const successRate=Number(relation.successRate);
+ const payout=Number(relation.payout);
+ const games=Number(relation.games);
+
+ if (
+  !Number.isFinite(base) ||
+  base<=0 ||
+  !Number.isFinite(loan) ||
+  loan<=0 ||
+  !Number.isFinite(exchange) ||
+  exchange<=0 ||
+  !Number.isFinite(successRate) ||
+  successRate<0 ||
+  successRate>100 ||
+  !Number.isFinite(payout) ||
+  payout<=0 ||
+  !Number.isFinite(games) ||
+  games<=0
+) return null;
+
+ const expectedInvestment=
+  (games/base)*50*loan;
+
+ const expectedReturn=
+  (successRate/100)*payout*exchange;
+
+ return {
+  expectedInvestment,
+  expectedReturn,
+  ev:expectedReturn-expectedInvestment
+ };
+}
 
 function calculateModeZoneSummary(
  machine,
@@ -2347,8 +2431,7 @@ function calculateModeZoneSummary(
    x.zoneName===zone.name
   );
 
-  const bothEV=
-   modeRow.ev+zoneResult.ev-baseEV;
+let bothEV=modeRow.ev;
 
   let jointProbability=null;
   let relationLabel='未登録';
@@ -2382,7 +2465,29 @@ function calculateModeZoneSummary(
    isFlexible=true;
    relationLabel='不明';
   }
+  const simultaneousEV=
+   calculateModeZoneEV(
+    machine,
+    relation,
+    loan,
+    exchange
+   );
 
+  if (
+   relation &&
+   relation.relation!=='排他'
+  ) {
+   if (!simultaneousEV) {
+    return {
+     weightedEV:null,
+     rows,
+     scenarios:[],
+     message:`「${relationName} × ${zone.name}」の同時成立時データ（当選率・平均獲得枚数・平均消化G）が不足しています。`
+    };
+   }
+
+   bothEV=simultaneousEV.ev;
+  }
   if (!isFlexible) {
    if (
     !Number.isFinite(jointProbability) ||
