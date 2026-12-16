@@ -2945,9 +2945,60 @@ const expectedReturn=hasZoneResult
    `).join('')}
   </div>
  `).join('')
+: '';
+
+const scenarioValues=
+ zoneSummary?.scenarios || [];
+
+const scenarioJudgment=(()=>{
+ if (!scenarioValues.length) return null;
+
+ const values=scenarioValues.map(
+  s=>Number(s.weightedEV)
+ );
+
+ if (!values.every(Number.isFinite)) return null;
+
+ const minEV=Math.min(...values);
+ const maxEV=Math.max(...values);
+
+ let label='判断保留';
+ let reason='シナリオによって期待値の評価が分かれています。';
+
+ if (minEV>0) {
+  label='期待値候補';
+  reason='3シナリオすべてでプラス期待値です。';
+ } else if (maxEV<0) {
+  label='見送り候補';
+  reason='3シナリオすべてでマイナス期待値です。';
+ }
+
+ return {
+  label,
+  reason,
+  minEV,
+  maxEV,
+  range:maxEV-minEV
+ };
+})();
+
+const judgmentRows=scenarioJudgment
+ ? `
+  <hr>
+  <b>【期待値の不確実性判定】</b><br>
+  判定：
+  <b>${scenarioJudgment.label}</b><br>
+  ${esc(scenarioJudgment.reason)}<br>
+  最高期待値：
+  ${scenarioJudgment.maxEV>=0?'+':''}${fmt(scenarioJudgment.maxEV)}円<br>
+  最低期待値：
+  ${scenarioJudgment.minEV>=0?'+':''}${fmt(scenarioJudgment.minEV)}円<br>
+  シナリオ間の差：
+  ${fmt(scenarioJudgment.range)}円
+ `
  : '';
 
- result.innerHTML=`
+result.innerHTML=`
   <b>【${esc(m.name)}】基本期待値</b><br>
   実戦条件：
   ${startType==='reset'?'朝一リセット':'通常稼働中'}<br>
@@ -2990,6 +3041,7 @@ const expectedReturn=hasZoneResult
    対象ゾーン：${esc(zoneSummary.zoneName || '')}<br>
 ${zoneRows}
 ${scenarioRows}
+${judgmentRows}
 ${zoneSummary.weightedEV!==null ? `
     <hr>
     ゾーン連動・確率加重平均：
