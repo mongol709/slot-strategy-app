@@ -1027,7 +1027,57 @@ function deleteMachine(id) {
  db.machines=db.machines.filter(x => String(x.id) !== String(id));
  persist();
 }
+function getSourceDateStatus(updatedAt) {
+ const match=String(updatedAt || '').match(
+  /^(\d{4})-(\d{2})-(\d{2})$/
+ );
 
+ if (!match) {
+  return {
+   label:'日付確認',
+   days:null
+  };
+ }
+
+ const year=Number(match[1]);
+ const month=Number(match[2]);
+ const day=Number(match[3]);
+
+ const updated=new Date(Date.UTC(year,month-1,day));
+
+ if (
+  updated.getUTCFullYear()!==year ||
+  updated.getUTCMonth()!==month-1 ||
+  updated.getUTCDate()!==day
+ ) {
+  return {label:'日付確認',days:null};
+ }
+
+ const now=new Date();
+ const today=Date.UTC(
+  now.getFullYear(),
+  now.getMonth(),
+  now.getDate()
+ );
+
+ const days=Math.floor(
+  (today-updated.getTime())/86400000
+ );
+
+ if (days<0) {
+  return {label:'日付確認',days};
+ }
+
+ if (days<=90) {
+  return {label:'新しい',days};
+ }
+
+ if (days<=180) {
+  return {label:'更新確認推奨',days};
+ }
+
+ return {label:'更新警告',days};
+}
 function renderMachines() {
  const q=($('machineSearch')?.value || '').toLowerCase();
 
@@ -1066,14 +1116,23 @@ function renderMachines() {
    </div>
    <div class="notice">
     <b>【データ出典・信頼性】</b><br>
-    ${(m.dataSources || []).map(x=>`
-     <div style="margin-top:6px">
-      ${esc(x.category)}：${esc(x.name)}<br>
-      出典：${esc(x.source)}<br>
-      更新日：${esc(x.updatedAt)} ／
-      信頼性：${esc(x.reliability)}
-     </div>
-    `).join('') || '出典情報は未登録です。'}
+(m.dataSources || []).map(x=>{
+     const status=getSourceDateStatus(x.updatedAt);
+     return `
+      <div style="margin-top:6px">
+       ${esc(x.category)}：${esc(x.name)}<br>
+       出典：${esc(x.source)}<br>
+       更新日：${esc(x.updatedAt)} ／
+       信頼性：${esc(x.reliability)}<br>
+       更新状態：
+       <b>${esc(status.label)}</b>
+       ／
+       ${status.days===null || status.days<0
+        ? '経過日数不明'
+        : '更新から'+status.days+'日'}
+      </div>
+     `;
+    }).join('') || '出典情報は未登録です。'
    </div>
    <div class="row">
     <button class="secondary" onclick="editMachine('${esc(m.id)}')">編集</button>
