@@ -2839,26 +2839,6 @@ const expectedReturn=hasZoneResult
   </div>
  `).join('')
  : '';
-const scenarioRows=zoneSummary?.scenarios?.length
- ? zoneSummary.scenarios.map(s=>`
-  <div class="notice" style="margin-top:8px">
-   <b>${esc(s.name)}</b><br>
-   期待値：
-   <b style="color:${s.weightedEV>=0?'var(--accent)':'var(--danger)'}">
-    ${s.weightedEV>=0?'+':''}${fmt(s.weightedEV)}円
-   </b>
-   <hr>
-   ${s.details.map(x=>`
-    <div>
-     ${esc(x.name)}：
-     モードのみ ${x.modeOnlyProbability.toFixed(1)}%
-     ／ 同時成立 ${x.jointProbability.toFixed(1)}%
-    </div>
-   `).join('')}
-  </div>
- `).join('')
- : '';
-
 
  result.innerHTML=`
   <b>【${esc(m.name)}】基本期待値</b><br>
