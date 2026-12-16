@@ -2946,8 +2946,56 @@ const expectedReturn=hasZoneResult
   </div>
  `).join('')
 : '';
+const relationData=
+ Array.isArray(m.modeZoneRelations)
+  ? m.modeZoneRelations.filter(
+     x=>x.zoneName===zoneSummary?.zoneName
+    )
+  : [];
 
-const scenarioValues=
+const relationTotal=modeSummary.rows.length;
+
+const unknownRelations=relationData.filter(
+ x=>x.relation==='未確認' ||
+    x.relation==='条件付き'
+).length;
+
+const registeredRelations=relationData.length;
+
+const unregisteredRelations=
+ Math.max(0,relationTotal-registeredRelations);
+
+const uncertainCount=
+ unknownRelations+unregisteredRelations;
+ 
+const relationConfidence=(()=>{
+ if (relationTotal===0) {
+  return {
+   label:'低',
+   reason:'モード・ゾーン関係データが未登録です。'
+  };
+ }
+
+ if (uncertainCount===0) {
+  return {
+   label:'高',
+   reason:'登録された関係データに未確認・条件付きがありません。'
+  };
+ }
+
+ if (uncertainCount>=relationTotal) {
+  return {
+   label:'低',
+   reason:'関係データの大半が未確認または未登録です。'
+  };
+ }
+
+ return {
+  label:'中',
+  reason:'未確認または未登録の関係データがあります。'
+ };
+})();
+ const scenarioValues=
  zoneSummary?.scenarios || [];
 
 const scenarioJudgment=(()=>{
@@ -2997,7 +3045,15 @@ const judgmentRows=scenarioJudgment
   ${fmt(scenarioJudgment.range)}円
  `
  : '';
-
+const confidenceRows=`
+ <hr>
+ <b>【データ信頼度】</b><br>
+ 信頼度：
+ <b>${relationConfidence.label}</b><br>
+ ${esc(relationConfidence.reason)}<br>
+ 登録関係データ：${registeredRelations}件<br>
+ 未確認・条件付き・未登録：${uncertainCount}件
+`;
 result.innerHTML=`
   <b>【${esc(m.name)}】基本期待値</b><br>
   実戦条件：
@@ -3042,6 +3098,7 @@ result.innerHTML=`
 ${zoneRows}
 ${scenarioRows}
 ${judgmentRows}
+${confidenceRows}
 ${zoneSummary.weightedEV!==null ? `
     <hr>
     ゾーン連動・確率加重平均：
