@@ -1116,7 +1116,7 @@ function renderMachines() {
    </div>
    <div class="notice">
     <b>【データ出典・信頼性】</b><br>
-(m.dataSources || []).map(x=>{
+${(m.dataSources || []).map(x=>{
      const status=getSourceDateStatus(x.updatedAt);
      return `
       <div style="margin-top:6px">
@@ -1132,7 +1132,7 @@ function renderMachines() {
         : '更新から'+status.days+'日'}
       </div>
      `;
-    }).join('') || '出典情報は未登録です。'
+        }).join('') || '出典情報は未登録です。'}
    </div>
    <div class="row">
     <button class="secondary" onclick="editMachine('${esc(m.id)}')">編集</button>
