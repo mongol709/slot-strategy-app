@@ -183,7 +183,17 @@ th{color:var(--muted)}
 <textarea id="mModeZoneRelations"
  placeholder="例：テスト天国,テストゾーン,同時成立,6,70,400,40&#10;例：通常,テストゾーン,排他"></textarea>
   </div>
-
+<div class="card" style="margin-top:12px;background:var(--panel2)">
+ <h3>データ出典・信頼性管理</h3>
+ <p class="notice">
+  1行につき1つのデータ情報を登録します。
+  項目は「データ区分,データ名,出典,更新日,信頼性」です。
+  信頼性は「高・中・低」から選びます。
+ </p>
+ <label>データ出典・更新情報</label>
+ <textarea id="mDataSources"
+  placeholder="例：モード,テスト天国,メーカー公式,2026-12-16,高&#10;例：ゾーン,テストゾーン,解析サイト,2026-12-16,中"></textarea>
+</div>
   <div class="card" style="margin-top:12px;background:var(--panel2)">
    <h3>v3.4追加③ リセット恩恵データ</h3>
    <p class="notice">1行につき1つのリセット恩恵を登録します。項目は「恩恵名,発生率%,平均獲得枚数,到達までの消化G」です。</p>
@@ -705,7 +715,31 @@ if (type === 'cz') {
  };
 }
 
+if (type === 'source') {
+ if (
+  a.length < 5 ||
+  !a[0] ||
+  !a[1] ||
+  !a[2] ||
+  !a[3]
+ ) return null;
 
+ const reliability=['高','中','低'];
+
+ if (!reliability.includes(a[4])) return null;
+
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(a[3])) {
+  return null;
+ }
+
+ return {
+  category:a[0],
+  name:a[1],
+  source:a[2],
+  updatedAt:a[3],
+  reliability:a[4]
+ };
+}
 
 if (type === 'relation') {
  if (a.length < 3 || !a[0] || !a[1]) return null;
@@ -870,6 +904,15 @@ if (type === 'relation') {
 
  return values.join(',');
 }
+  if (type === 'source') {
+ return [
+  x.category,
+  x.name,
+  x.source,
+  x.updatedAt,
+  x.reliability
+ ].join(',');
+}
   return [x.name,x.probability,x.payout,x.games].join(',');
  }).join('\n');
 }
@@ -913,6 +956,7 @@ function saveMachine() {
   modes:parseLines('mModes','mode'),
   zones:parseLines('mZones','zone'),
   modeZoneRelations:parseLines('mModeZoneRelations','relation'),
+  dataSources:parseLines('mDataSources','source'),
   resetBenefits:parseLines('mResetBenefits','reset'),
   czs:parseLines('mCZs','cz')
 
@@ -968,6 +1012,7 @@ function editMachine(id) {
  $('mModes').value=formatLines(m.modes,'mode');
  $('mZones').value=formatLines(m.zones,'zone');
  $('mModeZoneRelations').value=formatLines(m.modeZoneRelations,'relation');
+ $('mDataSources').value=formatLines(m.dataSources,'source');
  $('mResetBenefits').value=formatLines(m.resetBenefits,'reset');
  $('mCZs').value=formatLines(m.czs,'cz');
  $('machineFormTitle').textContent='機種データを編集';
@@ -1019,7 +1064,17 @@ function renderMachines() {
      .map(([k,v]) => '設定'+k+' '+v+'%')
      .join(' / ') || '未登録'}
    </div>
-
+   <div class="notice">
+    <b>【データ出典・信頼性】</b><br>
+    ${(m.dataSources || []).map(x=>`
+     <div style="margin-top:6px">
+      ${esc(x.category)}：${esc(x.name)}<br>
+      出典：${esc(x.source)}<br>
+      更新日：${esc(x.updatedAt)} ／
+      信頼性：${esc(x.reliability)}
+     </div>
+    `).join('') || '出典情報は未登録です。'}
+   </div>
    <div class="row">
     <button class="secondary" onclick="editMachine('${esc(m.id)}')">編集</button>
     <button class="secondary danger" onclick="deleteMachine('${esc(m.id)}')">削除</button>
