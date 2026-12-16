@@ -2249,6 +2249,7 @@ function calculateModePatternSummary(
 }
 
 
+
 function calculateModeZoneSummary(
  machine,
  modeSummary,
@@ -2266,6 +2267,7 @@ function calculateModeZoneSummary(
   return {
    weightedEV:null,
    rows:[],
+   scenarios:[],
    message:'モード確率が不足しているため、連動計算できません。'
   };
  }
@@ -2276,6 +2278,7 @@ function calculateModeZoneSummary(
   return {
    weightedEV:null,
    rows:[],
+   scenarios:[],
    message:'選択したゾーンを確認してください。'
   };
  }
@@ -2292,7 +2295,21 @@ function calculateModeZoneSummary(
   return {
    weightedEV:null,
    rows:[],
+   scenarios:[],
    message:'ゾーン期待値を計算できません。ゾーンデータを確認してください。'
+  };
+ }
+
+ if (
+  zoneProbability==='' ||
+  zoneProbability===null ||
+  zoneProbability===undefined
+ ) {
+  return {
+   weightedEV:null,
+   rows:[],
+   scenarios:[],
+   message:'ゾーン滞在確率を入力してください。'
   };
  }
 
@@ -2306,6 +2323,7 @@ function calculateModeZoneSummary(
   return {
    weightedEV:null,
    rows:[],
+   scenarios:[],
    message:'ゾーン滞在確率は0〜100%で入力してください。'
   };
  }
@@ -2315,9 +2333,8 @@ function calculateModeZoneSummary(
   : [];
 
  const rows=[];
- let totalJointProbability=0;
- let weightedEV=0;
- let hasUnknown=false;
+ const flexible=[];
+ let fixedJointTotal=0;
 
  for (const modeRow of modeSummary.rows) {
   const relationName=
@@ -2330,126 +2347,229 @@ function calculateModeZoneSummary(
    x.zoneName===zone.name
   );
 
+  const bothEV=
+   modeRow.ev+zoneResult.ev-baseEV;
+
+  let jointProbability=null;
+  let relationLabel='未登録';
+  let isFlexible=false;
+
   if (
    !relation ||
    relation.relation==='未確認' ||
    relation.relation==='条件付き'
   ) {
-   hasUnknown=true;
-
-   rows.push({
-    name:relationName,
-    modeProbability:modeRow.probability,
-    relation:relation
-     ? relation.relation
-     : '未登録',
-    ev:modeRow.ev
-   });
-
-   continue;
-  }
-
-  let jointProbability=0;
-
-  if (relation.relation==='同時成立') {
+   isFlexible=true;
+   relationLabel=relation
+    ? relation.relation
+    : '未登録';
+  } else if (relation.relation==='排他') {
+   jointProbability=0;
+   relationLabel='排他';
+  } else if (relation.relation==='同時成立') {
    if (
     relation.probability===null ||
     relation.probability===undefined ||
     relation.probability===''
    ) {
-    hasUnknown=true;
+    isFlexible=true;
+    relationLabel='同時成立・確率未登録';
+   } else {
+    jointProbability=Number(relation.probability);
+    relationLabel='同時成立';
+   }
+  } else {
+   isFlexible=true;
+   relationLabel='不明';
+  }
 
-    rows.push({
-     name:relationName,
-     modeProbability:modeRow.probability,
-     relation:'同時成立・確率未登録',
-     ev:modeRow.ev
-    });
-
-    continue;
+  if (!isFlexible) {
+   if (
+    !Number.isFinite(jointProbability) ||
+    jointProbability<0 ||
+    jointProbability>modeRow.probability ||
+    jointProbability>zoneProb
+   ) {
+    return {
+     weightedEV:null,
+     rows,
+     scenarios:[],
+     message:`「${relationName} × ${zone.name}」の同時成立確率が個別確率を超えています。`
+    };
    }
 
-   jointProbability=Number(relation.probability);
-  } else if (relation.relation!=='排他') {
-   hasUnknown=true;
-
-   rows.push({
-    name:relationName,
-    modeProbability:modeRow.probability,
-    relation:'不明',
-    ev:modeRow.ev
-   });
-
-   continue;
+   fixedJointTotal+=jointProbability;
   }
 
-  if (
-   !Number.isFinite(jointProbability) ||
-   jointProbability<0 ||
-   jointProbability>modeRow.probability ||
-   jointProbability>zoneProb
-  ) {
-   return {
-    weightedEV:null,
-    rows,
-    message:`「${relationName} × ${zone.name}」の同時成立確率が個別確率を超えています。`
-   };
-  }
-
-  const modeOnlyProbability=
-   modeRow.probability-jointProbability;
-
-  const bothEV=
-   modeRow.ev+zoneResult.ev-baseEV;
-
-  weightedEV+=
-   modeOnlyProbability/100*modeRow.ev+
-   jointProbability/100*bothEV;
-
-  totalJointProbability+=jointProbability;
-
-  rows.push({
+  const row={
    name:relationName,
    modeProbability:modeRow.probability,
-   jointProbability,
-   modeOnlyProbability,
-   relation:relation.relation,
+   relation:relationLabel,
    ev:modeRow.ev,
-   bothEV
-  });
+   bothEV,
+   flexible:isFlexible
+  };
+
+  if (!isFlexible) {
+   row.jointProbability=jointProbability;
+   row.modeOnlyProbability=
+    modeRow.probability-jointProbability;
+  }
+
+  rows.push(row);
+
+  if (isFlexible) {
+   flexible.push({
+    index:rows.length-1,
+    capacity:modeRow.probability,
+    uplift:bothEV-modeRow.ev
+   });
+  }
  }
 
- if (hasUnknown) {
-  return {
-   weightedEV:null,
-   rows,
-   zoneEV:zoneResult.ev,
-   zoneName:zone.name,
-   totalJointProbability,
-   message:'未登録または未確認の関係があるため、総合加重平均は計算できません。登録済みの組み合わせは個別比較できます。'
-  };
- }
+ const remainingZoneProbability=
+  zoneProb-fixedJointTotal;
 
  if (
-  Math.abs(totalJointProbability-zoneProb)>0.11
+  remainingZoneProbability<-0.11 ||
+  remainingZoneProbability>
+   flexible.reduce((sum,x)=>sum+x.capacity,0)+0.11
  ) {
   return {
    weightedEV:null,
    rows,
-   message:
-    `同時成立確率の合計${totalJointProbability.toFixed(1)}%と、ゾーン滞在確率${zoneProb.toFixed(1)}%が一致しません。`
+   scenarios:[],
+   message:'登録済みの関係とゾーン滞在確率が一致しません。関係データを確認してください。'
   };
  }
 
+ if (!flexible.length) {
+  if (
+   Math.abs(remainingZoneProbability)>0.11
+  ) {
+   return {
+    weightedEV:null,
+    rows,
+    scenarios:[],
+    message:`同時成立確率の合計${fixedJointTotal.toFixed(1)}%と、ゾーン滞在確率${zoneProb.toFixed(1)}%が一致しません。`
+   };
+  }
+
+  const weightedEV=rows.reduce(
+   (sum,x)=>
+    sum+
+    (
+     x.modeOnlyProbability*x.ev+
+     x.jointProbability*x.bothEV
+    )/100,
+   0
+  );
+
+  return {
+   weightedEV,
+   rows,
+   scenarios:[],
+   zoneEV:zoneResult.ev,
+   zoneName:zone.name,
+   message:'登録データに基づく計算です。'
+  };
+ }
+
+ const buildScenario=(name,type)=>{
+  const allocations=rows.map(x=>
+   x.jointProbability ?? 0
+  );
+
+  let remaining=remainingZoneProbability;
+
+  if (type==='中立') {
+   const totalCapacity=flexible.reduce(
+    (sum,x)=>sum+x.capacity,
+    0
+   );
+
+   flexible.forEach(x=>{
+    allocations[x.index]=
+     totalCapacity>0
+      ? remainingZoneProbability*
+        x.capacity/totalCapacity
+      : 0;
+   });
+  } else {
+   const sorted=[...flexible].sort((a,b)=>
+    type==='高期待値'
+     ? b.uplift-a.uplift
+     : a.uplift-b.uplift
+   );
+
+   sorted.forEach(x=>{
+    const allocation=Math.min(
+     x.capacity,
+     Math.max(0,remaining)
+    );
+
+    allocations[x.index]=allocation;
+    remaining-=allocation;
+   });
+  }
+
+  const details=rows.map((x,i)=>{
+   const joint=allocations[i];
+
+   return {
+    name:x.name,
+    relation:x.relation,
+    modeProbability:x.modeProbability,
+    jointProbability:joint,
+    modeOnlyProbability:
+     x.modeProbability-joint,
+    ev:x.ev,
+    bothEV:x.bothEV
+   };
+  });
+
+  const weightedEV=details.reduce(
+   (sum,x)=>
+    sum+
+    (
+     x.modeOnlyProbability*x.ev+
+     x.jointProbability*x.bothEV
+    )/100,
+   0
+  );
+
+  return {
+   name,
+   weightedEV,
+   details
+  };
+ };
+
+ const scenarios=[
+  buildScenario(
+   '中立シナリオ（確率比例配分）',
+   '中立'
+  ),
+  buildScenario(
+   '高期待値シナリオ',
+   '高期待値'
+  ),
+  buildScenario(
+   '低期待値シナリオ',
+   '低期待値'
+  )
+ ];
+
  return {
-  weightedEV,
+  weightedEV:null,
   rows,
+  scenarios,
   zoneEV:zoneResult.ev,
   zoneName:zone.name,
-  totalJointProbability,
-  message:''
+  message:'未確認の関係を仮定別に配分した比較値です。実際の確率を保証するものではありません。'
  };
 }
+
 
 // ===== 総合期待値シミュレーション =====
 
@@ -2700,6 +2820,46 @@ const expectedReturn=hasZoneResult
  `).join('')
  : '';
 
+ const scenarioRows=zoneSummary?.scenarios?.length
+ ? zoneSummary.scenarios.map(s=>`
+  <div class="notice" style="margin-top:8px">
+   <b>${esc(s.name)}</b><br>
+   期待値：
+   <b style="color:${s.weightedEV>=0?'var(--accent)':'var(--danger)'}">
+    ${s.weightedEV>=0?'+':''}${fmt(s.weightedEV)}円
+   </b>
+   <hr>
+   ${s.details.map(x=>`
+    <div>
+     ${esc(x.name)}：
+     モードのみ ${x.modeOnlyProbability.toFixed(1)}%
+     ／ 同時成立 ${x.jointProbability.toFixed(1)}%
+    </div>
+   `).join('')}
+  </div>
+ `).join('')
+ : '';
+const scenarioRows=zoneSummary?.scenarios?.length
+ ? zoneSummary.scenarios.map(s=>`
+  <div class="notice" style="margin-top:8px">
+   <b>${esc(s.name)}</b><br>
+   期待値：
+   <b style="color:${s.weightedEV>=0?'var(--accent)':'var(--danger)'}">
+    ${s.weightedEV>=0?'+':''}${fmt(s.weightedEV)}円
+   </b>
+   <hr>
+   ${s.details.map(x=>`
+    <div>
+     ${esc(x.name)}：
+     モードのみ ${x.modeOnlyProbability.toFixed(1)}%
+     ／ 同時成立 ${x.jointProbability.toFixed(1)}%
+    </div>
+   `).join('')}
+  </div>
+ `).join('')
+ : '';
+
+
  result.innerHTML=`
   <b>【${esc(m.name)}】基本期待値</b><br>
   実戦条件：
@@ -2741,8 +2901,9 @@ const expectedReturn=hasZoneResult
    <hr>
    <b>【モード・ゾーン連動期待値】</b><br>
    対象ゾーン：${esc(zoneSummary.zoneName || '')}<br>
-   ${zoneRows}
-   ${zoneSummary.weightedEV!==null ? `
+${zoneRows}
+${scenarioRows}
+${zoneSummary.weightedEV!==null ? `
     <hr>
     ゾーン連動・確率加重平均：
     ${zoneSummary.weightedEV>=0?'+':''}${fmt(zoneSummary.weightedEV)}円
