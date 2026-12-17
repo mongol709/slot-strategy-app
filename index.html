@@ -1024,7 +1024,7 @@ const name = nameElement.value.trim();
 
 const id = $('editId').value || String(Date.now());
 alert('① ID取得完了');
-
+alert('db=' + typeof db + ' / machines=' + typeof db.machines + ' / 配列=' + Array.isArray(db.machines));
 const old = db.machines.find(x => String(x.id) === String(id));
 alert('② 機種検索完了');
  const rates = {};
