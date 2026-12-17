@@ -596,7 +596,9 @@ th{color:var(--muted)}
    ======================================== */
 
 const KEY = 'slotStrategyV3';
-
+function $(id) {
+ return document.getElementById(id);
+}
 /* v3.3以前の保存データを引き継ぐ */
 
 function loadDatabase(){
