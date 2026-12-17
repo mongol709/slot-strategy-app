@@ -1022,9 +1022,11 @@ const name = nameElement.value.trim();
   return;
  }
 
- const id = $('editId').value || String(Date.now());
- const old = db.machines.find(x => String(x.id) === String(id));
-alert('mName要素：' + $('mName'));
+const id = $('editId').value || String(Date.now());
+alert('① ID取得完了');
+
+const old = db.machines.find(x => String(x.id) === String(id));
+alert('② 機種検索完了');
  const rates = {};
  for (let i=1;i<=6;i++) {
   const v = $('r'+i).value;
