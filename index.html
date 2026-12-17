@@ -58,6 +58,7 @@ th{color:var(--muted)}
 <button data-tab="machines">機種データ</button>
 <button data-tab="calc">期待値計算</button>
 <button data-tab="records">実戦記録</button>
+<button data-tab="setting">設定判別</button>
 <button data-tab="total">総合シミュレーション</button>
 <button data-tab="backup">バックアップ</button>
 </nav>
@@ -466,7 +467,41 @@ th{color:var(--muted)}
   <div id="sessionList"></div>
  </div>
 </section>
+<section id="setting">
+ <div class="card">
+  <h2>設定判別・実戦データ入力</h2>
 
+  <p class="notice">
+   機種ごとの設定1〜6の判別要素を使って、
+   実戦データを記録する画面です。
+  </p>
+
+  <label>実戦日</label>
+  <input id="settingDate" type="date">
+
+  <label>店舗</label>
+  <input id="settingStore" placeholder="店舗名">
+
+  <label>機種</label>
+  <select id="settingMachine" onchange="renderSettingIndicators()">
+   <option value="">機種を選択してください</option>
+  </select>
+
+  <label>総消化ゲーム数</label>
+  <input id="settingGames" type="number" min="0" placeholder="例：3000">
+
+  <div id="settingIndicatorInputs"></div>
+
+  <button class="action" onclick="saveSettingSession()">
+   設定判別データを保存
+  </button>
+ </div>
+
+ <div class="card">
+  <h2>設定判別・実戦履歴</h2>
+  <div id="settingSessionList"></div>
+ </div>
+</section>
 <section id="total">
  <div class="card">
   <h2>総合期待値シミュレーション</h2>
@@ -571,20 +606,18 @@ function loadDatabase(){
   return {
    machines:Array.isArray(saved.machines) ? saved.machines : [],
    sessions:Array.isArray(saved.sessions) ? saved.sessions : [],
+   settingSessions:Array.isArray(saved.settingSessions) ? saved.settingSessions : [],
    monthlyGoal:Number(saved.monthlyGoal)||0
   };
  }catch(e){
   return {
    machines:[],
    sessions:[],
+   settingSessions:[],
    monthlyGoal:0
   };
  }
 }
-
- let db = loadDatabase();
-const $ = id => document.getElementById(id);
-
  function persist(){
  localStorage.setItem(KEY,JSON.stringify(db));
  renderAll();
@@ -3437,6 +3470,123 @@ function saveSession() {
  alert('実戦記録を保存しました');
 }
 
+function saveSettingSession() {
+ const machineId=$('settingMachine').value;
+
+ const machine=db.machines.find(
+  m=>String(m.id)===String(machineId)
+ );
+
+ if (!machine) {
+  alert('機種を選択してください。');
+  return;
+ }
+
+ const date=$('settingDate').value;
+ const games=Number($('settingGames').value);
+
+ if (!date) {
+  alert('実戦日を入力してください。');
+  return;
+ }
+
+ if (!Number.isFinite(games) || games<=0) {
+  alert('総消化ゲーム数を入力してください。');
+  return;
+ }
+
+ const indicators=Array.isArray(machine.settingIndicators)
+  ? machine.settingIndicators
+  : [];
+
+ const actualData=[];
+
+ for (let i=0;i<indicators.length;i++) {
+  const x=indicators[i];
+
+  if (x.method==='分母') {
+   const input=$('settingIndicator_'+i+'_count');
+
+   if (!input || input.value==='') {
+    alert('「'+x.name+'」の成立回数を入力してください。');
+    return;
+   }
+
+   const count=Number(input.value);
+
+   if (!Number.isInteger(count) || count<0) {
+    alert('「'+x.name+'」の成立回数を確認してください。');
+    return;
+   }
+
+   actualData.push({
+    name:x.name,
+    method:x.method,
+    values:[...x.values],
+    count
+   });
+
+  } else {
+   const successInput=$('settingIndicator_'+i+'_success');
+   const totalInput=$('settingIndicator_'+i+'_total');
+
+   if (
+    !successInput ||
+    !totalInput ||
+    successInput.value==='' ||
+    totalInput.value===''
+   ) {
+    alert('「'+x.name+'」の成功回数と挑戦回数を入力してください。');
+    return;
+   }
+
+   const success=Number(successInput.value);
+   const total=Number(totalInput.value);
+
+   if (
+    !Number.isInteger(success) ||
+    !Number.isInteger(total) ||
+    success<0 ||
+    total<=0 ||
+    success>total
+   ) {
+    alert('「'+x.name+'」の成功回数・挑戦回数を確認してください。');
+    return;
+   }
+
+   actualData.push({
+    name:x.name,
+    method:x.method,
+    values:[...x.values],
+    success,
+    total
+   });
+  }
+ }
+
+ const s={
+  id:String(Date.now()),
+  date,
+  store:$('settingStore').value,
+  machineId:String(machine.id),
+  machineName:machine.name,
+  games,
+  indicators:actualData
+ };
+
+ db.settingSessions.unshift(s);
+
+ persist();
+renderSettingSessions();
+ $('settingGames').value='';
+
+ $('settingIndicatorInputs')
+  .querySelectorAll('input')
+  .forEach(input=>input.value='');
+
+ alert('設定判別データを保存しました');
+}
+
 function deleteSession(id) {
  if (!confirm('この実戦記録を削除しますか？')) return;
 
@@ -3759,6 +3909,45 @@ function renderSessionSummary() {
  `;
 }
 
+function renderSettingSessions() {
+ const list=$('settingSessionList');
+ const sessions=Array.isArray(db.settingSessions)
+  ? db.settingSessions
+  : [];
+
+ if (!sessions.length) {
+  list.innerHTML='<p class="notice">設定判別の実戦履歴はまだありません。</p>';
+  return;
+ }
+
+ list.innerHTML=sessions.map(s=>`
+  <div class="item">
+   <b>
+    ${esc(s.date||'日付未設定')}｜
+    ${esc(s.machineName||'機種未設定')}
+   </b>
+
+   <div class="notice">
+    ${esc(s.store||'店舗未設定')} ／
+    総消化 ${Number(s.games)||0}G
+   </div>
+
+   <b>【判別要素の実績】</b>
+
+   ${(s.indicators||[]).map(x=>`
+    <div class="notice" style="margin-top:6px">
+     <b>${esc(x.name)}</b><br>
+     ${
+      x.method==='分母'
+       ? '成立回数：'+Number(x.count)+'回'
+       : '成功：'+Number(x.success)+'回 ／ 挑戦：'+Number(x.total)+'回 ／ 成功率：'+(Number(x.total)>0?(Number(x.success)/Number(x.total)*100).toFixed(1):'0.0')+'%'
+     }
+    </div>
+   `).join('')}
+  </div>
+ `).join('');
+}
+
  
 function renderSessions() {
  $('sessionList').innerHTML=db.sessions.length
@@ -3824,7 +4013,58 @@ function renderSessions() {
 
   renderSessionSummary();
 }
+function renderSettingIndicators() {
+ const machineId=$('settingMachine').value;
+ const machine=db.machines.find(
+  m=>String(m.id)===String(machineId)
+ );
 
+ const result=$('settingIndicatorInputs');
+
+ if (!machine) {
+  result.innerHTML='<p class="notice">機種を選択してください。</p>';
+  return;
+ }
+
+ const indicators=Array.isArray(machine.settingIndicators)
+  ? machine.settingIndicators
+  : [];
+
+ if (!indicators.length) {
+  result.innerHTML='<p class="notice">この機種には設定判別データが登録されていません。</p>';
+  return;
+ }
+
+ result.innerHTML=indicators.map((x,i)=>{
+  if (x.method==='分母') {
+   return `
+    <div class="card" style="margin-top:10px;background:var(--panel2)">
+     <b>${esc(x.name)}</b>
+     <p class="notice">実戦中の成立回数を入力してください。</p>
+     <label>成立回数</label>
+     <input type="number" min="0" step="1"
+      id="settingIndicator_${i}_count"
+      placeholder="例：85">
+    </div>
+   `;
+  }
+
+  return `
+   <div class="card" style="margin-top:10px;background:var(--panel2)">
+    <b>${esc(x.name)}</b>
+    <p class="notice">成功回数と挑戦回数を入力してください。</p>
+    <label>成功回数</label>
+    <input type="number" min="0" step="1"
+     id="settingIndicator_${i}_success"
+     placeholder="例：12">
+    <label>挑戦回数</label>
+    <input type="number" min="0" step="1"
+     id="settingIndicator_${i}_total"
+     placeholder="例：30">
+   </div>
+  `;
+ }).join('');
+}
 // ===== 全画面更新 =====
 
 function renderAll() {
@@ -3866,11 +4106,22 @@ function renderAll() {
  if (db.machines.some(m=>String(m.id)===String(totalSelected))) {
   $('totalMachine').value=totalSelected;
  }
- 
+  const settingSelected=$('settingMachine').value;
+
+ $('settingMachine').innerHTML=
+  '<option value="">機種を選択してください</option>'+
+  db.machines.map(m=>
+   `<option value="${esc(m.id)}">${esc(m.name)}</option>`
+  ).join('');
+
+ if (db.machines.some(m=>String(m.id)===String(settingSelected))) {
+  $('settingMachine').value=settingSelected;
+ }
  updateTotalSelectors();
  
  renderMachines();
  renderSessions();
+ renderSettingSessions();
  updateExtraSelectors();
  renderMonthlyGoal();
  renderMonthlyStats();
