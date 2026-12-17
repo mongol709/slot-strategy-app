@@ -1013,7 +1013,9 @@ if (type === 'relation') {
 
 function saveMachine() {
  alert('saveMachineが実行されました');
- const name = $('mName').value.trim();
+ const nameElement = $('mName');
+alert('入力欄の取得結果：' + nameElement);
+const name = nameElement.value.trim();
 
  if (!name) {
   alert('機種名を入力してください');
