@@ -3109,6 +3109,69 @@ const relationConfidence=(()=>{
   reason:'未確認または未登録の関係データがあります。'
  };
 })();
+ const sourceData=Array.isArray(m.dataSources)
+ ? m.dataSources
+ : [];
+
+const sourceEvaluations=sourceData.map(x=>{
+ const dateStatus=getSourceDateStatus(x.updatedAt);
+
+ let level=0;
+
+ if (
+  x.reliability==='高' &&
+  dateStatus.days!==null &&
+  dateStatus.days>=0 &&
+  dateStatus.days<=90
+ ) {
+  level=2;
+ } else if (
+  x.reliability==='中' &&
+  dateStatus.days!==null &&
+  dateStatus.days>=0 &&
+  dateStatus.days<=180
+ ) {
+  level=1;
+ } else if (
+  x.reliability==='高' &&
+  dateStatus.days!==null &&
+  dateStatus.days>90 &&
+  dateStatus.days<=180
+ ) {
+  level=1;
+ }
+
+ return {
+  name:x.name,
+  reliability:x.reliability,
+  status:dateStatus.label,
+  level
+ };
+});
+
+const sourceLevel=sourceEvaluations.length
+ ? Math.min(...sourceEvaluations.map(x=>x.level))
+ : 0;
+
+const confidenceLevel={
+ 高:2,
+ 中:1,
+ 低:0
+};
+
+const overallLevel=Math.min(
+ confidenceLevel[relationConfidence.label] ?? 0,
+ sourceLevel
+);
+
+const overallConfidence={
+ label:overallLevel===2?'高':overallLevel===1?'中':'低',
+ reason:overallLevel===2
+  ? '関係データと出典データの両方が良好です。'
+  : overallLevel===1
+   ? '一部のデータに更新確認または信頼性の確認が必要です。'
+   : '出典情報または関係データに不足・注意事項があります。'
+};
  const scenarioValues=
  zoneSummary?.scenarios || [];
 
@@ -3161,12 +3224,28 @@ const judgmentRows=scenarioJudgment
  : '';
 const confidenceRows=`
  <hr>
- <b>【データ信頼度】</b><br>
+ <b>【総合データ信頼度】</b><br>
  信頼度：
- <b>${relationConfidence.label}</b><br>
- ${esc(relationConfidence.reason)}<br>
+ <b>${overallConfidence.label}</b><br>
+ ${esc(overallConfidence.reason)}<br>
+
+ 【関係データ】<br>
+ 関係データの信頼度：
+ ${relationConfidence.label}<br>
  登録関係データ：${registeredRelations}件<br>
  未確認・条件付き・未登録：${uncertainCount}件
+
+ <hr>
+
+ 【出典データ】<br>
+ 登録出典数：${sourceEvaluations.length}件<br>
+ ${sourceEvaluations.map(x=>`
+  <div style="margin-top:6px">
+   ${esc(x.name)}<br>
+   信頼性：${esc(x.reliability)} ／
+   更新状態：${esc(x.status)}
+  </div>
+ `).join('') || '出典情報は未登録です。'}
 `;
 result.innerHTML=`
   <b>【${esc(m.name)}】基本期待値</b><br>
