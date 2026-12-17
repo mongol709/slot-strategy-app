@@ -4133,28 +4133,53 @@ function renderAll() {
 
 // ===== バックアップ =====
 
-function exportData() {
- const backup={
-  version:3,
-  exportedAt:new Date().toISOString(),
-  data:db
+
+async function exportData() {
+ const backup = {
+  version: 3,
+  exportedAt: new Date().toISOString(),
+  data: db
  };
 
- const blob=new Blob(
-  [JSON.stringify(backup,null,2)],
+ const json = JSON.stringify(backup, null, 2);
+ const file = new File(
+  [json],
+  'slot_strategy_backup.json',
   {type:'application/json'}
  );
 
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
+ if (
+  navigator.canShare &&
+  navigator.canShare({files:[file]}) &&
+  navigator.share
+ ) {
+  try {
+   await navigator.share({
+    files:[file],
+    title:'スロット戦略アプリのバックアップ'
+   });
+   return;
+  } catch(e) {
+   if (e.name === 'AbortError') return;
+   alert('共有に失敗しました。もう一度お試しください。');
+   return;
+  }
+ }
 
- a.href=url;
- a.download='slot_strategy_backup.json';
+ const blob = new Blob(
+  [json],
+  {type:'application/json'}
+ );
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+
+ a.href = url;
+ a.download = 'slot_strategy_backup.json';
  document.body.appendChild(a);
  a.click();
  a.remove();
 
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function importData() {
