@@ -1022,7 +1022,7 @@ function saveMachine() {
 
  const id = $('editId').value || String(Date.now());
  const old = db.machines.find(x => String(x.id) === String(id));
-
+alert('機種名の確認を通過しました');
  const rates = {};
  for (let i=1;i<=6;i++) {
   const v = $('r'+i).value;
