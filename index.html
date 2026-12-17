@@ -620,6 +620,9 @@ function loadDatabase(){
   };
  }
 }
+ 
+ let db = loadDatabase();
+ 
  function persist(){
  localStorage.setItem(KEY,JSON.stringify(db));
  renderAll();
@@ -1012,21 +1015,15 @@ if (type === 'relation') {
 // ===== 機種データ =====
 
 function saveMachine() {
- alert('saveMachineが実行されました');
- const nameElement = $('mName');
-alert('入力欄の取得結果：' + nameElement);
-const name = nameElement.value.trim();
+ const name = $('mName').value.trim();
 
  if (!name) {
   alert('機種名を入力してください');
   return;
  }
 
-const id = $('editId').value || String(Date.now());
-alert('① ID取得完了');
-alert('db=' + typeof db + ' / machines=' + typeof db.machines + ' / 配列=' + Array.isArray(db.machines));
-const old = db.machines.find(x => String(x.id) === String(id));
-alert('② 機種検索完了');
+ const id = $('editId').value || String(Date.now());
+ const old = db.machines.find(x => String(x.id) === String(id));
  const rates = {};
  for (let i=1;i<=6;i++) {
   const v = $('r'+i).value;
