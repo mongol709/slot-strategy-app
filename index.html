@@ -4004,6 +4004,33 @@ function calculateSettingEstimate(session) {
 }
 
 
+function deleteSettingSession(index) {
+ const sessions=Array.isArray(db.settingSessions)
+  ? db.settingSessions
+  : [];
+
+ if (
+  !Number.isInteger(index) ||
+  index<0 ||
+  index>=sessions.length
+ ) return;
+
+ const session=sessions[index];
+
+ const message=
+  (session.date || '日付未設定')+' ／ '+
+  (session.machineName || '機種未設定')+
+  ' の実戦履歴を削除しますか？';
+
+ if (!confirm(message)) return;
+
+ db.settingSessions.splice(index,1);
+
+ persist();
+
+ alert('設定判別の実戦履歴を削除しました。');
+}
+
 function renderSettingSessions() {
  const list=$('settingSessionList');
  const sessions=Array.isArray(db.settingSessions)
@@ -4044,7 +4071,12 @@ function renderSettingSessions() {
     onclick="renderSettingEstimate(${i})">
     設定推測を実行
    </button>
-
+   
+<button class="action"
+ style="background:var(--danger)"
+ onclick="deleteSettingSession(${i})">
+ この実戦履歴を削除
+</button>
    <div id="settingEstimate_${i}"></div>
   </div>
  `).join('');
