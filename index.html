@@ -4136,8 +4136,8 @@ function renderAll() {
 // ===== バックアップ =====
 
 
+
 async function exportData() {
-  alert('exportDataが実行されました');
  const backup = {
   version: 3,
   exportedAt: new Date().toISOString(),
@@ -4164,8 +4164,6 @@ async function exportData() {
    return;
   } catch(e) {
    if (e.name === 'AbortError') return;
-   alert('共有に失敗しました。もう一度お試しください。');
-   return;
   }
  }
 
@@ -4182,8 +4180,9 @@ async function exportData() {
  a.click();
  a.remove();
 
- setTimeout(() => URL.revokeObjectURL(url), 1000);
+ setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+
 
 function importData() {
  const file=$('importFile').files[0];
