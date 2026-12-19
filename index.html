@@ -496,6 +496,60 @@ th{color:var(--muted)}
    設定判別データを保存
   </button>
  </div>
+ 
+<div class="card" style="margin-top:12px">
+ <h2>設定判別データ・収集候補</h2>
+
+ <p class="notice">
+  収集した設定判別データを一時登録します。
+  内容を確認・修正してから機種データへ反映します。
+ </p>
+
+ <label>対象機種</label>
+ <select id="settingCandidateMachine">
+  <option value="">機種を選択してください</option>
+ </select>
+
+ <label>判別項目名</label>
+ <input id="settingCandidateName"
+  placeholder="例：小役A">
+
+ <label>判別方式</label>
+ <select id="settingCandidateMethod">
+  <option value="分母">分母</option>
+  <option value="割合">割合</option>
+ </select>
+
+ <label>設定1〜6の数値（カンマ区切り）</label>
+ <input id="settingCandidateValues"
+  placeholder="例：35,34,33,32,31,30">
+
+ <label>情報の出典・提供元</label>
+ <input id="settingCandidateSource"
+  placeholder="例：メーカー公式サイト">
+
+ <label>出典URL</label>
+ <input id="settingCandidateUrl"
+  type="url"
+  placeholder="https://">
+
+ <label>情報の更新日</label>
+ <input id="settingCandidateUpdatedAt" type="date">
+
+ <label>情報の信頼性</label>
+ <select id="settingCandidateReliability">
+  <option value="高">高</option>
+  <option value="中" selected>中</option>
+  <option value="低">低</option>
+ </select>
+
+ <button class="action" onclick="saveSettingCandidate()">
+  収集候補として保存
+ </button>
+
+ <div id="settingCandidateList"></div>
+</div>
+
 
  <div class="card">
   <h2>設定判別・実戦履歴</h2>
@@ -601,6 +655,7 @@ function $(id) {
 }
 /* v3.3以前の保存データを引き継ぐ */
 
+
 function loadDatabase(){
  try{
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -609,6 +664,9 @@ function loadDatabase(){
    machines:Array.isArray(saved.machines) ? saved.machines : [],
    sessions:Array.isArray(saved.sessions) ? saved.sessions : [],
    settingSessions:Array.isArray(saved.settingSessions) ? saved.settingSessions : [],
+   settingDataCandidates:Array.isArray(saved.settingDataCandidates)
+    ? saved.settingDataCandidates
+    : [],
    monthlyGoal:Number(saved.monthlyGoal)||0
   };
  }catch(e){
@@ -616,12 +674,14 @@ function loadDatabase(){
    machines:[],
    sessions:[],
    settingSessions:[],
+   settingDataCandidates:[],
    monthlyGoal:0
   };
  }
 }
- 
- let db = loadDatabase();
+
+let db = loadDatabase();
+
  
  function persist(){
  localStorage.setItem(KEY,JSON.stringify(db));
@@ -4070,6 +4130,126 @@ function deleteSettingSession(index) {
  alert('設定判別の実戦履歴を削除しました。');
 }
 
+function saveSettingCandidate() {
+ const machineId=$('settingCandidateMachine').value;
+ const machine=db.machines.find(
+  m=>String(m.id)===String(machineId)
+ );
+
+ if (!machine) {
+  alert('対象機種を選択してください。');
+  return;
+ }
+
+ const name=$('settingCandidateName').value.trim();
+ const method=$('settingCandidateMethod').value;
+ const rawValues=$('settingCandidateValues').value;
+ const source=$('settingCandidateSource').value.trim();
+ const url=$('settingCandidateUrl').value.trim();
+ const updatedAt=$('settingCandidateUpdatedAt').value;
+ const reliability=$('settingCandidateReliability').value;
+
+ if (!name || !source || !updatedAt || !rawValues.trim()) {
+  alert('判別項目名・数値・出典・更新日を入力してください。');
+  return;
+ }
+
+ const values=rawValues.split(',').map(x=>x.trim());
+
+ if (values.length!==6 || values.some(x=>x==='')) {
+  alert('設定1〜6の数値を6個、カンマ区切りで入力してください。');
+  return;
+ }
+
+ const numbers=values.map(Number);
+
+ if (numbers.some(x=>!Number.isFinite(x))) {
+  alert('数値を正しく入力してください。');
+  return;
+ }
+
+ if (method==='分母' && numbers.some(x=>x<=0)) {
+  alert('分母はすべて0より大きい数値にしてください。');
+  return;
+ }
+
+ if (method==='割合' && numbers.some(x=>x<0 || x>100)) {
+  alert('割合は0〜100の範囲で入力してください。');
+  return;
+ }
+
+ if (url) {
+  try {
+   const parsed=new URL(url);
+   if (!['http:','https:'].includes(parsed.protocol)) {
+    throw new Error();
+   }
+  } catch(e) {
+   alert('出典URLを正しく入力してください。');
+   return;
+  }
+ }
+
+ db.settingDataCandidates.unshift({
+  id:String(Date.now()),
+  machineId:String(machine.id),
+  machineName:machine.name,
+  name,
+  method,
+  values:numbers,
+  source,
+  url,
+  updatedAt,
+  reliability,
+  status:'未確認',
+  collectedAt:new Date().toISOString()
+ });
+
+ persist();
+
+ alert('収集候補を保存しました。');
+}
+
+function renderSettingCandidates() {
+ const list=$('settingCandidateList');
+
+ const candidates=Array.isArray(db.settingDataCandidates)
+  ? db.settingDataCandidates
+  : [];
+
+ if (!candidates.length) {
+  list.innerHTML=
+   '<p class="notice">収集候補はまだ登録されていません。</p>';
+  return;
+ }
+
+ list.innerHTML=`
+  <hr>
+  <h3>【登録済み収集候補】</h3>
+  ${candidates.map((x,i)=>`
+   <div class="item" style="margin-top:10px">
+    <b>${esc(x.machineName)} ／ ${esc(x.name)}</b>
+
+    <div class="notice">
+     判別方式：${esc(x.method)}<br>
+     ${x.values.map((v,n)=>
+      '設定'+(n+1)+'：'+
+      (x.method==='分母'?'1/'+v:v+'%')
+     ).join(' ／ ')}
+    </div>
+
+    <div class="notice">
+     出典：${esc(x.source)}<br>
+     更新日：${esc(x.updatedAt)}<br>
+     信頼性：${esc(x.reliability)}<br>
+     状態：${esc(x.status)}
+     ${x.url ? `<br><a href="${esc(x.url)}" target="_blank" rel="noopener">出典を開く</a>` : ''}
+    </div>
+   </div>
+  `).join('')}
+ `;
+}
+
 function renderSettingSessions() {
  const list=$('settingSessionList');
  const sessions=Array.isArray(db.settingSessions)
@@ -4373,11 +4553,25 @@ function renderAll() {
  if (db.machines.some(m=>String(m.id)===String(settingSelected))) {
   $('settingMachine').value=settingSelected;
  }
+ 
+ const candidateSelected=$('settingCandidateMachine').value;
+
+ $('settingCandidateMachine').innerHTML=
+  '<option value="">機種を選択してください</option>'+
+  db.machines.map(m=>
+   `<option value="${esc(m.id)}">${esc(m.name)}</option>`
+  ).join('');
+
+ if (db.machines.some(m=>String(m.id)===String(candidateSelected))) {
+  $('settingCandidateMachine').value=candidateSelected;
+ }
+
  updateTotalSelectors();
  
  renderMachines();
  renderSessions();
  renderSettingSessions();
+ renderSettingCandidates();
  updateExtraSelectors();
  renderMonthlyGoal();
  renderMonthlyStats();
