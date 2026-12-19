@@ -1,0 +1,18 @@
+.github/workflows/sao2-source-check.yml
+
+name: SAO2 公開情報接続テスト
+
+on:
+  workflow_dispatch:
+
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 接続テスト
+        run: |
+          echo "SAO2 source check started"
+          curl -I --max-time 15 https://www.sammy.co.jp/
+          echo "SAO2 source check finished"
+
