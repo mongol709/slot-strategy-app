@@ -4130,6 +4130,7 @@ function deleteSettingSession(index) {
  alert('設定判別の実戦履歴を削除しました。');
 }
 
+
 function saveSettingCandidate() {
  const machineId=$('settingCandidateMachine').value;
  const machine=db.machines.find(
@@ -4190,8 +4191,10 @@ function saveSettingCandidate() {
   }
  }
 
- db.settingDataCandidates.unshift({
-  id:String(Date.now()),
+ const editingId=db.settingCandidateEditingId;
+
+ const candidate={
+  id:editingId || String(Date.now()),
   machineId:String(machine.id),
   machineName:machine.name,
   name,
@@ -4203,11 +4206,93 @@ function saveSettingCandidate() {
   reliability,
   status:'未確認',
   collectedAt:new Date().toISOString()
- });
+ };
+
+ if (editingId) {
+  const index=db.settingDataCandidates.findIndex(
+   x=>String(x.id)===String(editingId)
+  );
+
+  if (index<0) {
+   alert('編集対象が見つかりません。');
+   return;
+  }
+
+  db.settingDataCandidates[index]=candidate;
+  delete db.settingCandidateEditingId;
+ } else {
+  db.settingDataCandidates.unshift(candidate);
+ }
 
  persist();
 
- alert('収集候補を保存しました。');
+ alert(editingId
+  ? '収集候補を修正しました。'
+  : '収集候補を保存しました。'
+ );
+}
+
+
+function editSettingCandidate(index) {
+ const candidates=Array.isArray(db.settingDataCandidates)
+  ? db.settingDataCandidates
+  : [];
+
+ const x=candidates[index];
+
+ if (!x) return;
+
+ $('settingCandidateMachine').value=String(x.machineId);
+ $('settingCandidateName').value=x.name || '';
+ $('settingCandidateMethod').value=x.method || '分母';
+ $('settingCandidateValues').value=(x.values || []).join(',');
+ $('settingCandidateSource').value=x.source || '';
+ $('settingCandidateUrl').value=x.url || '';
+ $('settingCandidateUpdatedAt').value=x.updatedAt || '';
+ $('settingCandidateReliability').value=x.reliability || '中';
+
+ x.status='修正中';
+ db.settingCandidateEditingId=x.id;
+
+ persist();
+
+ $('settingCandidateName').scrollIntoView({
+  behavior:'smooth',
+  block:'center'
+ });
+}
+
+function deleteSettingCandidate(index) {
+ const candidates=Array.isArray(db.settingDataCandidates)
+  ? db.settingDataCandidates
+  : [];
+
+ if (
+  !Number.isInteger(index) ||
+  index<0 ||
+  index>=candidates.length
+ ) return;
+
+ const candidate=candidates[index];
+
+ const message=
+  candidate.machineName+' ／ '+candidate.name+
+  ' の収集候補を削除しますか？';
+
+ if (!confirm(message)) return;
+
+ if (
+  String(db.settingCandidateEditingId)===
+  String(candidate.id)
+ ) {
+  delete db.settingCandidateEditingId;
+ }
+
+ db.settingDataCandidates.splice(index,1);
+
+ persist();
+
+ alert('収集候補を削除しました。');
 }
 
 function renderSettingCandidates() {
@@ -4245,10 +4330,22 @@ function renderSettingCandidates() {
      状態：${esc(x.status)}
      ${x.url ? `<br><a href="${esc(x.url)}" target="_blank" rel="noopener">出典を開く</a>` : ''}
     </div>
+
+    <button class="action"
+     onclick="editSettingCandidate(${i})">
+     編集
+    </button>
+
+    <button class="action"
+     style="background:var(--danger)"
+     onclick="deleteSettingCandidate(${i})">
+     削除
+    </button>
    </div>
   `).join('')}
  `;
 }
+
 
 function renderSettingSessions() {
  const list=$('settingSessionList');
