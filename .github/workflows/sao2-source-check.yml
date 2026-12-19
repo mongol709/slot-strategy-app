@@ -2,7 +2,7 @@
 
 name: SAO2 公開情報接続テスト
 
-on:
+"on":
   workflow_dispatch:
 
 jobs:
