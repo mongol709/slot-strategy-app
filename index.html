@@ -4233,6 +4233,71 @@ function saveSettingCandidate() {
 }
 
 
+function approveSettingCandidate(index) {
+ const candidates=Array.isArray(db.settingDataCandidates)
+  ? db.settingDataCandidates
+  : [];
+
+ const candidate=candidates[index];
+
+ if (!candidate) {
+  alert('収集候補が見つかりません。');
+  return;
+ }
+
+ if (candidate.status==='修正中') {
+  alert('編集中の候補は保存してから承認してください。');
+  return;
+ }
+
+ const machine=db.machines.find(
+  m=>String(m.id)===String(candidate.machineId)
+ );
+
+ if (!machine) {
+  alert('対象機種が見つかりません。');
+  return;
+ }
+
+ const indicators=Array.isArray(machine.settingIndicators)
+  ? machine.settingIndicators
+  : [];
+
+ const existingIndex=indicators.findIndex(
+  x=>x.name===candidate.name
+ );
+
+ if (existingIndex>=0) {
+  const overwrite=confirm(
+   '同じ判別項目名が機種データに登録されています。\n'+
+   '既存データを上書きしますか？'
+  );
+
+  if (!overwrite) return;
+
+  indicators[existingIndex]={
+   name:candidate.name,
+   method:candidate.method,
+   values:[...candidate.values]
+  };
+ } else {
+  indicators.push({
+   name:candidate.name,
+   method:candidate.method,
+   values:[...candidate.values]
+  });
+ }
+
+ machine.settingIndicators=indicators;
+
+ candidate.status='承認済み';
+ candidate.approvedAt=new Date().toISOString();
+
+ persist();
+
+ alert('承認しました。機種データに登録しました。');
+}
+
 function editSettingCandidate(index) {
  const candidates=Array.isArray(db.settingDataCandidates)
   ? db.settingDataCandidates
@@ -4335,6 +4400,12 @@ function renderSettingCandidates() {
      onclick="editSettingCandidate(${i})">
      編集
     </button>
+
+<button class="action"
+ style="background:var(--accent)"
+ onclick="approveSettingCandidate(${i})">
+ 承認して機種データへ登録
+</button>
 
     <button class="action"
      style="background:var(--danger)"
