@@ -1,4 +1,5 @@
-name: SAO2 機種情報画像抽出テスト
+
+name: SAO2 基本情報OCRテスト
 
 on:
   workflow_dispatch:
@@ -8,34 +9,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 機種情報ページの画像を抽出
+      - name: 無料OCR環境の準備
         run: |
-          URL="https://www.daitogiken.com/contents/product/slot/sao2/info.html"
-          curl -L -sS --max-time 30 "$URL" -o /tmp/sao2-info.html
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-jpn
 
-          python3 - <<'PY'
-          from html.parser import HTMLParser
-          from urllib.parse import urljoin
+      - name: 基本情報画像の取得
+        run: |
+          URL="https://www.daitogiken.com/contents/product/slot/sao2/img/info/info9_basic.jpg"
+          curl -L -sS --max-time 30 "$URL" -o /tmp/sao2-basic.jpg
 
-          BASE = "https://www.daitogiken.com/contents/product/slot/sao2/info.html"
+          echo "画像取得サイズ:"
+          wc -c < /tmp/sao2-basic.jpg
 
-          class ImageParser(HTMLParser):
-              def handle_starttag(self, tag, attrs):
-                  if tag != "img":
-                      return
-                  data = dict(attrs)
-                  src = data.get("src", "")
-                  alt = data.get("alt", "")
-                  if src:
-                      print("画像URL:", urljoin(BASE, src))
-                      print("説明:", alt or "説明なし")
-                      print("---")
+      - name: 日本語OCRで文字を読み取る
+        run: |
+          echo "===== SAO2 基本情報 OCR結果 ====="
+          tesseract /tmp/sao2-basic.jpg stdout -l jpn+eng --psm 6
 
-          parser = ImageParser()
-          with open("/tmp/sao2-info.html", encoding="utf-8") as f:
-              parser.feed(f.read())
-
-          print("機種情報画像抽出終了")
-          PY
-
-          rm -f /tmp/sao2-info.html
+          echo "===== OCR終了 ====="
+          rm -f /tmp/sao2-basic.jpg
