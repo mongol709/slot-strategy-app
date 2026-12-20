@@ -1,5 +1,5 @@
 
-name: SAO2 基本情報OCRテスト
+name: SAO2 基本情報OCR精度改善テスト
 
 on:
   workflow_dispatch:
@@ -9,23 +9,45 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 無料OCR環境の準備
+      - name: OCR環境の準備
         run: |
           sudo apt-get update
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-jpn
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-jpn python3-pil
 
       - name: 基本情報画像の取得
         run: |
           URL="https://www.daitogiken.com/contents/product/slot/sao2/img/info/info9_basic.jpg"
           curl -L -sS --max-time 30 "$URL" -o /tmp/sao2-basic.jpg
 
-          echo "画像取得サイズ:"
-          wc -c < /tmp/sao2-basic.jpg
-
-      - name: 日本語OCRで文字を読み取る
+      - name: 画像を4分割して拡大
         run: |
-          echo "===== SAO2 基本情報 OCR結果 ====="
-          tesseract /tmp/sao2-basic.jpg stdout -l jpn+eng --psm 6
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
 
-          echo "===== OCR終了 ====="
-          rm -f /tmp/sao2-basic.jpg
+          img = Image.open("/tmp/sao2-basic.jpg").convert("L")
+          w, h = img.size
+
+          print("元画像サイズ:", w, "x", h)
+
+          for i in range(4):
+              y1 = max(0, int(h * i / 4) - int(h * 0.02))
+              y2 = min(h, int(h * (i + 1) / 4) + int(h * 0.02))
+
+              part = img.crop((0, y1, w, y2))
+              part = ImageOps.autocontrast(part)
+              part = part.resize((w * 2, part.height * 2))
+
+              part.save(f"/tmp/sao2-part-{i+1}.png")
+              print("分割画像", i + 1, ":", part.size)
+          PY
+
+      - name: 分割画像を日本語OCRで読み取る
+        run: |
+          for i in 1 2 3 4
+          do
+            echo "===== OCR 分割画像 $i ====="
+            tesseract "/tmp/sao2-part-$i.png" stdout -l jpn+eng --psm 11
+          done
+
+          echo "===== OCR精度改善テスト終了 ====="
+          rm -f /tmp/sao2-basic.jpg /tmp/sao2-part-*.png
