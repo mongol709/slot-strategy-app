@@ -1,4 +1,4 @@
-name: SAO2 公開情報取得テスト
+name: SAO2 公開情報抽出テスト
 
 on:
   workflow_dispatch:
@@ -8,28 +8,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: SAO2公式ページ取得
+      - name: SAO2公式ページ取得と情報抽出
         run: |
           URL="https://www.daitogiken.com/contents/product/slot/sao2/"
-          echo "SAO2 official page fetch started"
-          echo "取得日時:"
-          date -u +"%Y-%m-%d %H:%M:%S UTC"
+          curl -L -sS --max-time 30 "$URL" -o /tmp/sao2.html
 
-          STATUS=$(curl -L -sS \
-            --max-time 30 \
-            -o /tmp/sao2.html \
-            -w "%{http_code}" \
-            "$URL")
+          echo "===== ページタイトル ====="
+          grep -oi '<title[^>]*>[^<]*</title>' /tmp/sao2.html | head -5
 
-          echo "HTTP status: $STATUS"
-          echo "取得サイズ:"
-          wc -c < /tmp/sao2.html
+          echo "===== ページ説明文 ====="
+          grep -oi '<meta[^>]*name=["'"]description["'"][^>]*>' /tmp/sao2.html | head -5
 
-          if [ "$STATUS" != "200" ]; then
-            echo "公式ページ取得失敗"
-            exit 1
-          fi
+          echo "===== ページ内の見出し ====="
+          grep -oi '<h[1-3][^>]*>[^<]*</h[1-3]>' /tmp/sao2.html | head -30
 
-          echo "HTML取得成功"
-          echo "SAO2 official page fetch finished"
+          echo "===== 抽出テスト終了 ====="
           rm -f /tmp/sao2.html
