@@ -1,4 +1,4 @@
-name: SAO2 公式画像情報抽出テスト
+name: SAO2 公式リンク情報抽出テスト
 
 on:
   workflow_dispatch:
@@ -8,31 +8,33 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 公式ページの画像情報を抽出
+      - name: 公式ページのリンク先を抽出
         run: |
           URL="https://www.daitogiken.com/contents/product/slot/sao2/"
           curl -L -sS --max-time 30 "$URL" -o /tmp/sao2.html
 
           python3 - <<'PY'
           from html.parser import HTMLParser
+          from urllib.parse import urljoin
 
-          class ImageParser(HTMLParser):
+          BASE = "https://www.daitogiken.com/contents/product/slot/sao2/"
+
+          class LinkParser(HTMLParser):
               def handle_starttag(self, tag, attrs):
-                  if tag != "img":
+                  if tag != "a":
                       return
                   data = dict(attrs)
-                  src = data.get("src", "")
-                  alt = data.get("alt", "")
-                  if src:
-                      print("画像URL:", src)
-                      print("説明文:", alt or "説明なし")
+                  href = data.get("href", "")
+                  if href:
+                      print("リンク先:", urljoin(BASE, href))
+                      print("画像:", data.get("title", ""))
                       print("---")
 
-          parser = ImageParser()
+          parser = LinkParser()
           with open("/tmp/sao2.html", encoding="utf-8") as f:
               parser.feed(f.read())
 
-          print("画像情報抽出終了")
+          print("リンク情報抽出終了")
           PY
 
           rm -f /tmp/sao2.html
