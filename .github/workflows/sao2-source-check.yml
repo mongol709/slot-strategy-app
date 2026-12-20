@@ -1,5 +1,5 @@
 
-name: SAO2 基本情報OCR精度改善テスト
+name: SAO2 スペック表OCRテスト
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
           URL="https://www.daitogiken.com/contents/product/slot/sao2/img/info/info9_basic.jpg"
           curl -L -sS --max-time 30 "$URL" -o /tmp/sao2-basic.jpg
 
-      - name: 画像を4分割して拡大
+      - name: スペック表を左右に切り抜く
         run: |
           python3 - <<'PY'
           from PIL import Image, ImageOps
@@ -29,25 +29,27 @@ jobs:
 
           print("元画像サイズ:", w, "x", h)
 
-          for i in range(4):
-              y1 = max(0, int(h * i / 4) - int(h * 0.02))
-              y2 = min(h, int(h * (i + 1) / 4) + int(h * 0.02))
+          # 画像下半分の表領域を左右に分割
+          y1 = int(h * 0.45)
+          y2 = int(h * 0.95)
 
-              part = img.crop((0, y1, w, y2))
+          for i, (x1, x2) in enumerate([
+              (0, int(w * 0.55)),
+              (int(w * 0.40), w)
+          ], 1):
+              part = img.crop((x1, y1, x2, y2))
               part = ImageOps.autocontrast(part)
-              part = part.resize((w * 2, part.height * 2))
-
-              part.save(f"/tmp/sao2-part-{i+1}.png")
-              print("分割画像", i + 1, ":", part.size)
+              part = part.resize((part.width * 3, part.height * 3))
+              part.save(f"/tmp/sao2-table-{i}.png")
+              print("表画像", i, ":", part.size)
           PY
 
-      - name: 分割画像を日本語OCRで読み取る
+      - name: スペック表をOCRで読み取る
         run: |
-          for i in 1 2 3 4
+          for i in 1 2
           do
-            echo "===== OCR 分割画像 $i ====="
-            tesseract "/tmp/sao2-part-$i.png" stdout -l jpn+eng --psm 11
+            echo "===== スペック表 $i ====="
+            tesseract "/tmp/sao2-table-$i.png" stdout -l jpn+eng --psm 6
           done
 
-          echo "===== OCR精度改善テスト終了 ====="
-          rm -f /tmp/sao2-basic.jpg /tmp/sao2-part-*.png
+          echo "===== スペック表OCRテスト終了 ====="
