@@ -496,7 +496,21 @@ th{color:var(--muted)}
    設定判別データを保存
   </button>
  </div>
- 
+ <div class="card" style="margin-top:12px">
+ <h2>公式公開データ確認</h2>
+
+ <p class="notice">
+  GitHubに保存した公式スペックデータを読み込みます。
+  承認するまでは機種データへ反映しません。
+ </p>
+
+ <button class="action" onclick="loadSao2Reference()">
+  SAO2公式データを読み込む
+ </button>
+
+ <div id="sao2ReferenceStatus"></div>
+ <div id="sao2ReferenceContent"></div>
+</div>
 <div class="card" style="margin-top:12px">
  <h2>設定判別データ・収集候補</h2>
 
@@ -4616,6 +4630,60 @@ function renderSessions() {
  : '<p class="notice">実戦記録はまだありません。</p>';
 
   renderSessionSummary();
+}
+ async function loadSao2Reference() {
+ const status = document.getElementById('sao2ReferenceStatus');
+ const content = document.getElementById('sao2ReferenceContent');
+
+ status.textContent = '公式データを読み込み中...';
+ content.replaceChildren();
+
+ try {
+  const response = await fetch('./data/sources/sao2-reference.json');
+
+  if (!response.ok) {
+   throw new Error('JSON取得失敗: ' + response.status);
+  }
+
+  const data = await response.json();
+
+  if (!Array.isArray(data.settings) || data.settings.length !== 6) {
+   throw new Error('設定データが正しくありません');
+  }
+
+  status.textContent =
+   data.machine + ' / 承認状態：' +
+   (data.approved ? '承認済み' : '未承認');
+
+  const source = document.createElement('p');
+  source.textContent = '出典：' + data.source_url;
+  content.appendChild(source);
+
+  const table = document.createElement('table');
+  table.innerHTML =
+   '<thead><tr><th>設定</th><th>初当たり</th><th>AT初当たり</th><th>出玉率</th></tr></thead>';
+
+  const tbody = document.createElement('tbody');
+
+  data.settings.forEach(item => {
+   const tr = document.createElement('tr');
+
+   [item.setting, item.initial_hit, item.at_hit,
+    item.payout + '%'].forEach(value => {
+     const td = document.createElement('td');
+     td.textContent = value;
+     tr.appendChild(td);
+   });
+
+   tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  content.appendChild(table);
+
+ } catch (error) {
+  status.textContent = '読み込みエラー：' + error.message;
+ }
 }
 function renderSettingIndicators() {
  const machineId=$('settingMachine').value;
