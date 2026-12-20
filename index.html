@@ -729,9 +729,9 @@ async function loadSao2Reference() {
    throw new Error('設定データが正しくありません');
   }
 
-  db.sao2Reference = data;
-  db.sao2ReferenceApproved = false;
-  persist();
+db.sao2Reference = data;
+db.sao2ReferenceApproved = false;
+localStorage.setItem(KEY, JSON.stringify(db));
 
   status.textContent =
    data.machine + ' / 承認状態：未承認';
