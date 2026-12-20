@@ -1,4 +1,4 @@
-name: SAO2 公開情報抽出テスト
+name: SAO2 公式画像情報抽出テスト
 
 on:
   workflow_dispatch:
@@ -8,19 +8,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: SAO2公式ページ取得と情報抽出
+      - name: 公式ページの画像情報を抽出
         run: |
           URL="https://www.daitogiken.com/contents/product/slot/sao2/"
           curl -L -sS --max-time 30 "$URL" -o /tmp/sao2.html
 
-          echo "===== ページタイトル ====="
-          grep -oi '<title[^>]*>[^<]*</title>' /tmp/sao2.html | head -5
+          python3 - <<'PY'
+          from html.parser import HTMLParser
 
-          echo "===== ページ説明文 ====="
-          grep -oi '<meta[^>]*name=["'"]description["'"][^>]*>' /tmp/sao2.html | head -5
+          class ImageParser(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag != "img":
+                      return
+                  data = dict(attrs)
+                  src = data.get("src", "")
+                  alt = data.get("alt", "")
+                  if src:
+                      print("画像URL:", src)
+                      print("説明文:", alt or "説明なし")
+                      print("---")
 
-          echo "===== ページ内の見出し ====="
-          grep -oi '<h[1-3][^>]*>[^<]*</h[1-3]>' /tmp/sao2.html | head -30
+          parser = ImageParser()
+          with open("/tmp/sao2.html", encoding="utf-8") as f:
+              parser.feed(f.read())
 
-          echo "===== 抽出テスト終了 ====="
+          print("画像情報抽出終了")
+          PY
+
           rm -f /tmp/sao2.html
