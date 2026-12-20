@@ -1,4 +1,4 @@
-name: SAO2 公開情報接続テスト
+name: SAO2 公開情報取得テスト
 
 on:
   workflow_dispatch:
@@ -8,8 +8,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Sammy公式サイト接続テスト
+      - name: SAO2公式ページ取得
         run: |
-          echo "SAO2 source check started"
-          curl -I -L --max-time 20 https://www.sammy.co.jp/
-          echo "SAO2 source check finished"
+          URL="https://www.daitogiken.com/contents/product/slot/sao2/"
+          echo "SAO2 official page fetch started"
+          echo "取得日時:"
+          date -u +"%Y-%m-%d %H:%M:%S UTC"
+
+          STATUS=$(curl -L -sS \
+            --max-time 30 \
+            -o /tmp/sao2.html \
+            -w "%{http_code}" \
+            "$URL")
+
+          echo "HTTP status: $STATUS"
+          echo "取得サイズ:"
+          wc -c < /tmp/sao2.html
+
+          if [ "$STATUS" != "200" ]; then
+            echo "公式ページ取得失敗"
+            exit 1
+          fi
+
+          echo "HTML取得成功"
+          echo "SAO2 official page fetch finished"
+          rm -f /tmp/sao2.html
