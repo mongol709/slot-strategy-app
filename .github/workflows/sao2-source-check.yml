@@ -1,8 +1,15 @@
 name: SAO2 公開情報接続テスト
+
 on:
   workflow_dispatch:
+
 jobs:
-  test:
+  source-check:
     runs-on: ubuntu-latest
+
     steps:
-      - run: echo "YAML OK"
+      - name: Sammy公式サイト接続テスト
+        run: |
+          echo "SAO2 source check started"
+          curl -I -L --max-time 20 https://www.sammy.co.jp/
+          echo "SAO2 source check finished"
