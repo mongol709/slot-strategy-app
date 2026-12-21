@@ -703,7 +703,27 @@ function loadDatabase(){
  }
 }
 let db = loadDatabase();
+function showSao2ApprovalStatus() {
+ const status = $('sao2ReferenceStatus');
 
+ if (!status) return;
+
+ const data = db.sao2Reference;
+
+ if (
+  db.sao2ReferenceApproved === true &&
+  data &&
+  data.approved === true
+ ) {
+  status.textContent =
+   data.machine + ' / 承認済み（保存済み）';
+ } else if (data) {
+  status.textContent =
+   data.machine + ' / 未承認';
+ } else {
+  status.textContent = '公式データ未読み込み';
+ }
+}
  
  function persist(){
  localStorage.setItem(KEY,JSON.stringify(db));
@@ -5082,7 +5102,8 @@ if ('serviceWorker' in navigator) {
 }
 
 renderAll();
-
+showSao2ApprovalStatus();
+ 
 </script>
 </body>
 </html>
