@@ -3794,9 +3794,7 @@ function saveSettingSession() {
   return;
  }
 
- const indicators=Array.isArray(machine.settingIndicators)
-  ? machine.settingIndicators
-  : [];
+const indicators=getSettingIndicatorsForMachine(machine);
 
  const actualData=[];
 
