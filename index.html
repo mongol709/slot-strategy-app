@@ -712,19 +712,15 @@ function showSao2ApprovalStatus() {
 
  const data = db.sao2Reference;
 
- if (
-  db.sao2ReferenceApproved === true &&
-  data &&
-  data.approved === true
- ) {
-  status.textContent =
-   data.machine + ' / 承認済み（保存済み）';
- } else if (data) {
-  status.textContent =
-   data.machine + ' / 未承認';
- } else {
+ if (!data) {
   status.textContent = '公式データ未読み込み';
+  return;
  }
+
+ status.textContent =
+  data.machine +
+  ' / 保存確認：全体=' + db.sao2ReferenceApproved +
+  '・データ=' + data.approved;
 }
  
  function persist(){
