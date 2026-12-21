@@ -4867,6 +4867,48 @@ function getApprovedSao2Reference() {
 
  return data;
 }
+ function getSettingIndicatorsForMachine(machine) {
+ const indicators = Array.isArray(machine.settingIndicators)
+  ? [...machine.settingIndicators]
+  : [];
+
+ const reference = getApprovedSao2Reference();
+
+ if (!reference || machine.name !== reference.machine) {
+  return indicators;
+ }
+
+ const initialValues = [];
+ const atValues = [];
+
+ reference.settings.forEach(item => {
+  const initialMatch = String(item.initial_hit).match(/^1\/(\d+(?:\.\d+)?)$/);
+  const atMatch = String(item.at_hit).match(/^1\/(\d+(?:\.\d+)?)$/);
+
+  if (!initialMatch || !atMatch) return;
+
+  initialValues.push(Number(initialMatch[1]));
+  atValues.push(Number(atMatch[1]));
+ });
+
+ if (initialValues.length !== 6 || atValues.length !== 6) {
+  return indicators;
+ }
+
+ indicators.push({
+  name: '公式 初当たり',
+  method: '分母',
+  values: initialValues
+ });
+
+ indicators.push({
+  name: '公式 AT初当たり',
+  method: '分母',
+  values: atValues
+ });
+
+ return indicators;
+}
 function renderSettingIndicators() {
  const machineId=$('settingMachine').value;
  const machine=db.machines.find(
