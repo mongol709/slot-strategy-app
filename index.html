@@ -740,31 +740,101 @@ localStorage.setItem(KEY, JSON.stringify(db));
   source.textContent = '出典：' + data.source_url;
   content.appendChild(source);
 
-  const table = document.createElement('table');
-  table.innerHTML =
-   '<thead><tr><th>設定</th><th>初当たり</th><th>AT初当たり</th><th>出玉率</th></tr></thead>';
+const table = document.createElement('table');
 
-  const tbody = document.createElement('tbody');
+table.innerHTML =
+ '<thead><tr><th>設定</th><th>初当たり</th><th>AT初当たり</th><th>出玉率</th></tr></thead>';
 
-  data.settings.forEach(item => {
-   const tr = document.createElement('tr');
+const tbody = document.createElement('tbody');
 
-   [item.setting, item.initial_hit, item.at_hit,
-    item.payout + '%'].forEach(value => {
-     const td = document.createElement('td');
-     td.textContent = value;
-     tr.appendChild(td);
-   });
+data.settings.forEach(item => {
+ const tr = document.createElement('tr');
 
-   tbody.appendChild(tr);
-  });
+ const settingCell = document.createElement('td');
+ settingCell.textContent = item.setting;
+ tr.appendChild(settingCell);
 
-  table.appendChild(tbody);
-  content.appendChild(table);
+ [
+  ['initial', item.initial_hit],
+  ['at', item.at_hit],
+  ['payout', item.payout]
+ ].forEach(([type, value]) => {
+  const td = document.createElement('td');
+  const input = document.createElement('input');
+
+  input.type = 'text';
+  input.id = 'sao2-' + type + '-' + item.setting;
+  input.value = value;
+  input.style.width = '85px';
+
+  td.appendChild(input);
+  tr.appendChild(td);
+ });
+
+ tbody.appendChild(tr);
+});
+
+table.appendChild(tbody);
+content.appendChild(table);
+
+const saveButton = document.createElement('button');
+saveButton.className = 'action';
+saveButton.textContent = '修正内容を保存';
+saveButton.onclick = saveSao2ReferenceEdits;
+content.appendChild(saveButton);
 
  } catch (error) {
   status.textContent = '読み込みエラー：' + error.message;
  }
+}
+ function saveSao2ReferenceEdits() {
+ const data = db.sao2Reference;
+
+ if (!data || !Array.isArray(data.settings) ||
+     data.settings.length !== 6) {
+  alert('公式データが読み込まれていません。');
+  return;
+ }
+
+ const updated = [];
+
+ for (let i = 1; i <= 6; i++) {
+  const initial = $('sao2-initial-' + i).value.trim();
+  const at = $('sao2-at-' + i).value.trim();
+  const payoutText = $('sao2-payout-' + i).value.trim();
+
+  if (!/^1\/\d+(\.\d+)?$/.test(initial) ||
+      !/^1\/\d+(\.\d+)?$/.test(at)) {
+   alert('設定' + i + 'の初当たり確率を確認してください。');
+   return;
+  }
+
+  const payout = Number(payoutText);
+
+  if (!Number.isFinite(payout) || payout <= 0 || payout > 200) {
+   alert('設定' + i + 'の出玉率を確認してください。');
+   return;
+  }
+
+  updated.push({
+   setting: i,
+   initial_hit: initial,
+   at_hit: at,
+   payout: payout
+  });
+ }
+
+ data.settings = updated;
+ data.approved = false;
+ data.edited_at = new Date().toISOString();
+ db.sao2ReferenceApproved = false;
+
+ localStorage.setItem(KEY, JSON.stringify(db));
+
+ $('sao2ReferenceStatus').textContent =
+  data.machine + ' / 修正保存済み・未承認';
+
+ alert('修正内容を保存しました。');
 }
 function yen(n){
  return Math.round(Number(n)||0).toLocaleString('ja-JP')+'円';
