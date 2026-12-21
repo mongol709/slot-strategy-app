@@ -782,7 +782,12 @@ saveButton.className = 'action';
 saveButton.textContent = '修正内容を保存';
 saveButton.onclick = saveSao2ReferenceEdits;
 content.appendChild(saveButton);
-
+const approveButton = document.createElement('button');
+approveButton.className = 'action';
+approveButton.textContent = '公式データを承認する';
+approveButton.style.marginTop = '8px';
+approveButton.onclick = approveSao2Reference;
+content.appendChild(approveButton);
  } catch (error) {
   status.textContent = '読み込みエラー：' + error.message;
  }
@@ -835,6 +840,50 @@ content.appendChild(saveButton);
   data.machine + ' / 修正保存済み・未承認';
 
  alert('修正内容を保存しました。');
+}
+ function approveSao2Reference() {
+ const data = db.sao2Reference;
+
+ if (!data || !Array.isArray(data.settings) ||
+     data.settings.length !== 6) {
+  alert('公式データが読み込まれていません。');
+  return;
+ }
+
+ for (let i = 1; i <= 6; i++) {
+  const initial = $('sao2-initial-' + i).value.trim();
+  const at = $('sao2-at-' + i).value.trim();
+  const payout = Number($('sao2-payout-' + i).value);
+
+  const saved = data.settings[i - 1];
+
+  if (
+   initial !== saved.initial_hit ||
+   at !== saved.at_hit ||
+   payout !== Number(saved.payout)
+  ) {
+   alert('未保存の修正があります。先に「修正内容を保存」してください。');
+   return;
+  }
+ }
+
+ const confirmed = confirm(
+  'SAO2の公式データを承認しますか？\n' +
+  '承認後、設定判別機能への連携対象になります。'
+ );
+
+ if (!confirmed) return;
+
+ data.approved = true;
+ data.approved_at = new Date().toISOString();
+ db.sao2ReferenceApproved = true;
+
+ localStorage.setItem(KEY, JSON.stringify(db));
+
+ $('sao2ReferenceStatus').textContent =
+  data.machine + ' / 承認済み';
+
+ alert('SAO2公式データを承認しました。');
 }
 function yen(n){
  return Math.round(Number(n)||0).toLocaleString('ja-JP')+'円';
