@@ -4922,9 +4922,7 @@ function renderSettingIndicators() {
   return;
  }
 
- const indicators=Array.isArray(machine.settingIndicators)
-  ? machine.settingIndicators
-  : [];
+const indicators=getSettingIndicatorsForMachine(machine);
 
  if (!indicators.length) {
   result.innerHTML='<p class="notice">この機種には設定判別データが登録されていません。</p>';
