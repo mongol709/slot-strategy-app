@@ -914,8 +914,14 @@ content.appendChild(approveButton);
   data.machine + ' / 承認済み';
 
  alert('SAO2公式データを承認しました。');
-}
+
  alert(
+  '保存直後の確認：' +
+  JSON.parse(localStorage.getItem(KEY)).sao2ReferenceApproved +
+  ' / ' +
+  JSON.parse(localStorage.getItem(KEY)).sao2Reference.approved
+ );
+}
  '保存直後の確認：' +
  JSON.parse(localStorage.getItem(KEY)).sao2ReferenceApproved +
  ' / ' +
