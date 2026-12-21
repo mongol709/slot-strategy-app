@@ -4814,7 +4814,21 @@ function renderSessions() {
 
   renderSessionSummary();
 }
+function getApprovedSao2Reference() {
+ const data = db.sao2Reference;
 
+ if (
+  db.sao2ReferenceApproved !== true ||
+  !data ||
+  data.approved !== true ||
+  !Array.isArray(data.settings) ||
+  data.settings.length !== 6
+ ) {
+  return null;
+ }
+
+ return data;
+}
 function renderSettingIndicators() {
  const machineId=$('settingMachine').value;
  const machine=db.machines.find(
