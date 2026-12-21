@@ -686,8 +686,10 @@ function loadDatabase(){
     typeof saved.sao2Reference === 'object'
      ? saved.sao2Reference
      : null,
-   sao2ReferenceApproved:
-    saved.sao2ReferenceApproved === true,
+sao2ReferenceApproved:
+    saved.sao2ReferenceApproved === true ||
+    (saved.sao2Reference &&
+     saved.sao2Reference.approved === true),
    monthlyGoal:Number(saved.monthlyGoal)||0
   };
  }catch(e){
@@ -749,6 +751,18 @@ async function loadSao2Reference() {
    throw new Error('設定データが正しくありません');
   }
 
+const previous = db.sao2Reference;
+
+if (
+ previous &&
+ previous.approved === true &&
+ db.sao2ReferenceApproved === true
+) {
+ alert('このデータは承認済みです。再読み込みを中止しました。');
+ return;
+}
+
+data.approved = false;
 db.sao2Reference = data;
 db.sao2ReferenceApproved = false;
 localStorage.setItem(KEY, JSON.stringify(db));
