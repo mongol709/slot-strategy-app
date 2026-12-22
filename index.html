@@ -690,10 +690,14 @@ function loadDatabase(){
     typeof saved.sao2Reference === 'object'
      ? saved.sao2Reference
      : null,
-sao2ReferenceApproved:
+   sao2ReferenceApproved:
     saved.sao2ReferenceApproved === true ||
     (saved.sao2Reference &&
      saved.sao2Reference.approved === true),
+   sao2PublicCandidateReviews:
+    Array.isArray(saved.sao2PublicCandidateReviews)
+     ? saved.sao2PublicCandidateReviews
+     : [],
    monthlyGoal:Number(saved.monthlyGoal)||0
   };
  }catch(e){
@@ -704,6 +708,7 @@ sao2ReferenceApproved:
    settingDataCandidates:[],
    sao2Reference:null,
    sao2ReferenceApproved:false,
+   sao2PublicCandidateReviews:[],
    monthlyGoal:0
   };
  }
