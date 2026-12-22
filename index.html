@@ -698,6 +698,10 @@ function loadDatabase(){
     Array.isArray(saved.sao2PublicCandidateReviews)
      ? saved.sao2PublicCandidateReviews
      : [],
+   sao2PublicCandidateEdits:
+ Array.isArray(saved.sao2PublicCandidateEdits)
+  ? saved.sao2PublicCandidateEdits
+  : [],
    monthlyGoal:Number(saved.monthlyGoal)||0
   };
  }catch(e){
@@ -709,6 +713,7 @@ function loadDatabase(){
    sao2Reference:null,
    sao2ReferenceApproved:false,
    sao2PublicCandidateReviews:[],
+   sao2PublicCandidateEdits:[],
    monthlyGoal:0
   };
  }
@@ -4596,6 +4601,74 @@ function deleteSettingCandidate(index) {
 
  alert('収集候補を削除しました。');
 }
+ function getSao2CandidateEdit(tableIndex) {
+ const edits = Array.isArray(db.sao2PublicCandidateEdits)
+  ? db.sao2PublicCandidateEdits
+  : [];
+
+ return edits.find(
+  x => String(x.tableIndex) === String(tableIndex)
+ ) || null;
+}
+ function saveSao2CandidateEditFromForm(tableIndex) {
+ const heading = $('sao2EditHeading' + tableIndex).value;
+ const rawRows = $('sao2EditRows' + tableIndex).value;
+
+ let rows;
+
+ try {
+  rows = JSON.parse(rawRows);
+ } catch(e) {
+  alert('データ形式が正しくありません。JSONを確認してください。');
+  return;
+ }
+
+ if (!Array.isArray(rows)) {
+  alert('データは配列形式で入力してください。');
+  return;
+ }
+
+ saveSao2CandidateEdit(tableIndex, heading, rows);
+}
+ function saveSao2CandidateEdit(tableIndex, heading, rows) {
+ if (!Array.isArray(rows) || !rows.length) {
+  alert('編集データがありません。');
+  return;
+ }
+
+ const edits = Array.isArray(db.sao2PublicCandidateEdits)
+  ? db.sao2PublicCandidateEdits
+  : [];
+
+ const index = edits.findIndex(
+  x => String(x.tableIndex) === String(tableIndex)
+ );
+
+ const edit = {
+  tableIndex: String(tableIndex),
+  heading: String(heading).trim(),
+  rows: rows,
+  updatedAt: new Date().toISOString()
+ };
+
+ if (!edit.heading) {
+  alert('項目名を入力してください。');
+  return;
+ }
+
+ if (index >= 0) {
+  edits[index] = edit;
+ } else {
+  edits.push(edit);
+ }
+
+ db.sao2PublicCandidateEdits = edits;
+
+ persist();
+
+ alert('編集内容を保存しました。');
+ loadSao2PublicCandidates();
+}
  function toggleSao2CandidateReview(tableIndex) {
  const reviews = Array.isArray(db.sao2PublicCandidateReviews)
   ? db.sao2PublicCandidateReviews
@@ -4722,9 +4795,18 @@ const review = (db.sao2PublicCandidateReviews || [])
  .find(x => String(x.tableIndex) === String(item.table_index));
 
 const reviewed = review && review.reviewed === true;
+    const edit = getSao2CandidateEdit(item.table_index);
+
+const displayHeading = edit
+ ? edit.heading
+ : item.heading;
+
+const displayRows = edit
+ ? edit.rows
+ : rows;
     html += `
      <div class="item" style="margin-top:10px">
-      <b>${esc(item.heading)}</b>
+      <b>${esc(displayHeading)}</b>
 <div class="notice">
  分類：
  ${esc(classifySao2Candidate(
@@ -4752,7 +4834,7 @@ const reviewed = review && review.reviewed === true;
       <div style="overflow-x:auto">
        <table>
         <tbody>
-         ${rows.map(row =>
+         ${displayRows.map(row =>
           '<tr>' +
           Object.entries(row).map(([key, value]) =>
            '<td>' + esc(key) + '</td><td>' +
@@ -4764,6 +4846,29 @@ const reviewed = review && review.reviewed === true;
         </tbody>
        </table>
       </div>
+
+      <div class="notice" style="margin-top:10px">
+       <b>候補データの編集</b>
+
+       <label>項目名</label>
+       <input
+        id="sao2EditHeading${esc(item.table_index)}"
+        value="${esc(displayHeading)}"
+       >
+
+       <label>表データ（JSON形式）</label>
+       <textarea
+        id="sao2EditRows${esc(item.table_index)}"
+        rows="10"
+        style="width:100%;font-family:monospace"
+       >${esc(JSON.stringify(displayRows, null, 2))}</textarea>
+
+       <button class="action"
+        onclick="saveSao2CandidateEditFromForm('${esc(item.table_index)}')">
+        編集内容を保存
+       </button>
+      </div>
+
      </div>
     `;
    });
