@@ -4715,7 +4715,8 @@ function renderSettingEstimate(index) {
  const maxProbability=Math.max(
   ...estimate.results.map(x=>x.probability)
  );
-
+const payoutInfo=getSao2PayoutInfo(session);
+ 
  const overallRows=estimate.results.map(x=>`
   <div style="margin-top:9px">
    <div style="display:flex;justify-content:space-between">
@@ -4732,7 +4733,14 @@ function renderSettingEstimate(index) {
    </div>
   </div>
  `).join('');
-
+const payoutRows=payoutInfo
+ ? payoutInfo.map(x=>`
+    <div style="display:flex;justify-content:space-between;margin-top:5px">
+     <span>設定${x.setting}</span>
+     <b>${x.payout.toFixed(1)}%</b>
+    </div>
+   `).join('')
+ : '';
  const indicatorRows=estimate.indicatorResults.map(item=>{
   const rows=item.results.map(x=>`
    <div style="display:flex;justify-content:space-between;margin-top:5px">
@@ -4765,7 +4773,11 @@ function renderSettingEstimate(index) {
 
    <b>総合設定推測グラフ</b>
    ${overallRows}
-
+${payoutInfo ? `
+ <hr>
+ <b>【SAO2公式設定別出玉率】</b>
+ ${payoutRows}
+` : ''}
    <hr>
 
    <b>【判別要素ごとの推測結果】</b>
@@ -4859,6 +4871,22 @@ function getApprovedSao2Reference() {
  }
 
  return data;
+}
+ function getSao2PayoutInfo(session) {
+ const reference = getApprovedSao2Reference();
+
+ if (
+  !reference ||
+  !session ||
+  session.machineName !== reference.machine
+ ) {
+  return null;
+ }
+
+ return reference.settings.map(item => ({
+  setting: Number(item.setting),
+  payout: Number(item.payout)
+ }));
 }
  function getSettingIndicatorsForMachine(machine) {
  const indicators = Array.isArray(machine.settingIndicators)
