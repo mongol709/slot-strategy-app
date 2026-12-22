@@ -4591,6 +4591,53 @@ function deleteSettingCandidate(index) {
 
  alert('収集候補を削除しました。');
 }
+ function classifySao2Candidate(item, groupKey) {
+ const name = String(item.heading || '');
+
+ if (name === 'CZ・AT確率') {
+  return {
+   type: '公式データと重複',
+   note: '公式基準データと数値が一致するため、別登録しません。'
+  };
+ }
+
+ if (groupKey === 'hint_candidates') {
+  return {
+   type: '設定示唆・確定演出',
+   note: '数値確率とは別の示唆判定として管理します。'
+  };
+ }
+
+ if (groupKey === 'partial_candidates') {
+  return {
+   type: '一部設定のみ',
+   note: '設定1〜6が揃っていないため、登録保留です。'
+  };
+ }
+
+ if (
+  /成立時|滞在時|失敗時|終了時|終了後|変更後|初当たり時|上位AT|高確|通常滞在|モード/.test(name)
+ ) {
+  return {
+   type: '条件付き抽選・移行率',
+   note: '発生条件を確認してから判別方式を決定します。'
+  };
+ }
+
+ if (
+  /確率|当選率|発生率|移行率|出現率|継続率|選択率|突入率/.test(name)
+ ) {
+  return {
+   type: '通常確率・割合候補',
+   note: '数値の意味と集計条件を確認する必要があります。'
+  };
+ }
+
+ return {
+  type: 'その他・判定保留',
+  note: '自動分類できなかったため、手動確認が必要です。'
+ };
+}
 async function loadSao2PublicCandidates() {
  const list = $('sao2PublicCandidateList');
 
@@ -4636,6 +4683,20 @@ async function loadSao2PublicCandidates() {
     html += `
      <div class="item" style="margin-top:10px">
       <b>${esc(item.heading)}</b>
+<div class="notice">
+ 分類：
+ ${esc(classifySao2Candidate(
+  item,
+  group[0].includes('示唆') ? 'hint_candidates' :
+  group[0].includes('一部') ? 'partial_candidates' : ''
+ ).type)}
+ <br>
+ ${esc(classifySao2Candidate(
+  item,
+  group[0].includes('示唆') ? 'hint_candidates' :
+  group[0].includes('一部') ? 'partial_candidates' : ''
+ ).note)}
+</div>
       <div class="notice">
        表番号：${esc(item.table_index)}<br>
        信頼性：未検証<br>
