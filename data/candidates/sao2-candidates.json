@@ -1,0 +1,894 @@
+{
+  "machine": "スロット ソードアート・オンラインII",
+  "maker": "大都技研",
+  "created_at": "2026-12-22T13:45:31.529281+00:00",
+  "source_artifact": "sao2-public-candidates.zip",
+  "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+  "collection_method": "GitHub Actions HTML table extraction",
+  "approval_status": "pending",
+  "reliability": "unverified",
+  "review_notice": "候補データ。出典ページとの照合・項目定義の確認・重複/依存関係の確認が完了するまで設定判別には使用しない。",
+  "summary": {
+    "complete_setting_1_to_6_tables": 15,
+    "partial_setting_tables": 1,
+    "hint_tables": 4,
+    "other_tables": 3
+  },
+  "complete_candidates": [
+    {
+      "table_index": 2,
+      "heading": "CZ・AT確率",
+      "rows": [
+        {
+          "設定": 1,
+          "CZ確率": "1/238.4",
+          "AT確率": "1/386.2"
+        },
+        {
+          "設定": 2,
+          "CZ確率": "1/232.3",
+          "AT確率": "1/364.3"
+        },
+        {
+          "設定": 3,
+          "CZ確率": "1/232.7",
+          "AT確率": "1/368.1"
+        },
+        {
+          "設定": 4,
+          "CZ確率": "1/218.9",
+          "AT確率": "1/326.8"
+        },
+        {
+          "設定": 5,
+          "CZ確率": "1/225.2",
+          "AT確率": "1/340.6"
+        },
+        {
+          "設定": 6,
+          "CZ確率": "1/191.7",
+          "AT確率": "1/269.6"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.063484+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 3,
+      "heading": "強チャンス目B確率",
+      "rows": [
+        {
+          "設定": 1,
+          "確率": "1/1057.0"
+        },
+        {
+          "設定": 2,
+          "確率": "1/993.0"
+        },
+        {
+          "設定": 3,
+          "確率": "1/936.2"
+        },
+        {
+          "設定": 4,
+          "確率": "1/885.6"
+        },
+        {
+          "設定": 5,
+          "確率": "1/840.2"
+        },
+        {
+          "設定": 6,
+          "確率": "1/799.2"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.065374+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 4,
+      "heading": "通常滞在時のスイカ",
+      "rows": [
+        {
+          "設定": 1,
+          "当選率": "40.2%"
+        },
+        {
+          "設定": 2,
+          "当選率": "44.5%"
+        },
+        {
+          "設定": 3,
+          "当選率": "41.0%"
+        },
+        {
+          "設定": 4,
+          "当選率": "48.4%"
+        },
+        {
+          "設定": 5,
+          "当選率": "42.2%"
+        },
+        {
+          "設定": 6,
+          "当選率": "55.1%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.067313+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 5,
+      "heading": "強チェリー成立時のCZ当選率",
+      "rows": [
+        {
+          "設定": 1,
+          "通常": "20.0%",
+          "高確": "50.0%"
+        },
+        {
+          "設定": 2,
+          "通常": "21.0%",
+          "高確": "51.0%"
+        },
+        {
+          "設定": 3,
+          "通常": "20.0%",
+          "高確": "52.0%"
+        },
+        {
+          "設定": 4,
+          "通常": "25.0%",
+          "高確": "55.0%"
+        },
+        {
+          "設定": 5,
+          "通常": "20.0%",
+          "高確": "58.0%"
+        },
+        {
+          "設定": 6,
+          "通常": "33.0%",
+          "高確": "60.0%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.069553+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 6,
+      "heading": "詩乃モードによるAT直撃発生率",
+      "rows": [
+        {
+          "設定": 1,
+          "発生率": "1/18091.8"
+        },
+        {
+          "設定": 2,
+          "発生率": "1/14160.5"
+        },
+        {
+          "設定": 3,
+          "発生率": "1/14390.8"
+        },
+        {
+          "設定": 4,
+          "発生率": "1/8498.0"
+        },
+        {
+          "設定": 5,
+          "発生率": "1/4723.3"
+        },
+        {
+          "設定": 6,
+          "発生率": "1/3415.7"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.071493+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 8,
+      "heading": "キリトモード移行率（設定変更後・AT終了後）",
+      "rows": [
+        {
+          "設定": 1,
+          "移行率": "10.2%"
+        },
+        {
+          "設定": 2,
+          "移行率": "10.5%"
+        },
+        {
+          "設定": 3,
+          "移行率": "10.9%"
+        },
+        {
+          "設定": 4,
+          "移行率": "11.7%"
+        },
+        {
+          "設定": 5,
+          "移行率": "12.5%"
+        },
+        {
+          "設定": 6,
+          "移行率": "25.0%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.075191+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 9,
+      "heading": "確定CZ（THE END状態）の出現率",
+      "rows": [
+        {
+          "設定": 1,
+          "出現率": "1/20177.5"
+        },
+        {
+          "設定": 2,
+          "出現率": "1/17579.1"
+        },
+        {
+          "設定": 3,
+          "出現率": "1/17586.3"
+        },
+        {
+          "設定": 4,
+          "出現率": "1/13784.5"
+        },
+        {
+          "設定": 5,
+          "出現率": "1/11459.0"
+        },
+        {
+          "設定": 6,
+          "出現率": "1/7077.2"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.077230+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 10,
+      "heading": "強チャンス目成立時の当選率",
+      "rows": [
+        {
+          "設定": 1,
+          "当選率": "0.4%"
+        },
+        {
+          "設定": 2,
+          "当選率": "0.8%"
+        },
+        {
+          "設定": 3,
+          "当選率": "0.8%"
+        },
+        {
+          "設定": 4,
+          "当選率": "1.6%"
+        },
+        {
+          "設定": 5,
+          "当選率": "2.3%"
+        },
+        {
+          "設定": 6,
+          "当選率": "5.1%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.079286+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 11,
+      "heading": "CZの逆転抽選",
+      "rows": [
+        {
+          "設定": 1,
+          "当選率": "1.6%"
+        },
+        {
+          "設定": 2,
+          "当選率": "5.5%"
+        },
+        {
+          "設定": 3,
+          "当選率": "2.7%"
+        },
+        {
+          "設定": 4,
+          "当選率": "10.9%"
+        },
+        {
+          "設定": 5,
+          "当選率": "3.9%"
+        },
+        {
+          "設定": 6,
+          "当選率": "15.6%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.081366+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 12,
+      "heading": "CZ失敗時のアイテム獲得率",
+      "rows": [
+        {
+          "設定": 1,
+          "当選率": "20.3%"
+        },
+        {
+          "設定": 2,
+          "当選率": "21.1%"
+        },
+        {
+          "設定": 3,
+          "当選率": "21.9%"
+        },
+        {
+          "設定": 4,
+          "当選率": "22.7%"
+        },
+        {
+          "設定": 5,
+          "当選率": "25.0%"
+        },
+        {
+          "設定": 6,
+          "当選率": "30.1%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.083458+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 14,
+      "heading": "デス・ガンバトル未到達でAT終了した場合",
+      "rows": [
+        {
+          "設定": 1,
+          "1戦目＆2戦目": "12.5%"
+        },
+        {
+          "設定": 2,
+          "1戦目＆2戦目": "7.5%"
+        },
+        {
+          "設定": 3,
+          "1戦目＆2戦目": "15.0%"
+        },
+        {
+          "設定": 4,
+          "1戦目＆2戦目": "8.0%"
+        },
+        {
+          "設定": 5,
+          "1戦目＆2戦目": "25.0%"
+        },
+        {
+          "設定": 6,
+          "1戦目＆2戦目": "12.0%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.087654+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 15,
+      "heading": "AT初当たり時のステージ選択率",
+      "rows": [
+        {
+          "設定": 1,
+          "荒野": "60.0%",
+          "バギー": "40.0%"
+        },
+        {
+          "設定": 2,
+          "荒野": "40.0%",
+          "バギー": "60.0%"
+        },
+        {
+          "設定": 3,
+          "荒野": "60.0%",
+          "バギー": "40.0%"
+        },
+        {
+          "設定": 4,
+          "荒野": "40.0%",
+          "バギー": "60.0%"
+        },
+        {
+          "設定": 5,
+          "荒野": "60.0%",
+          "バギー": "40.0%"
+        },
+        {
+          "設定": 6,
+          "荒野": "40.0%",
+          "バギー": "60.0%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.090080+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 16,
+      "heading": "AT終了後のCZ間天井短縮抽選",
+      "rows": [
+        {
+          "設定": 1,
+          "CZ間天井350G短縮率": "8.2%"
+        },
+        {
+          "設定": 2,
+          "CZ間天井350G短縮率": "10.2%"
+        },
+        {
+          "設定": 3,
+          "CZ間天井350G短縮率": "8.6%"
+        },
+        {
+          "設定": 4,
+          "CZ間天井350G短縮率": "15.2%"
+        },
+        {
+          "設定": 5,
+          "CZ間天井350G短縮率": "9.4%"
+        },
+        {
+          "設定": 6,
+          "CZ間天井350G短縮率": "20.3%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.092314+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 17,
+      "heading": "AT終了時のセット継続率",
+      "rows": [
+        {
+          "設定": 1,
+          "継続率": "6.0%"
+        },
+        {
+          "設定": 2,
+          "継続率": "6.5%"
+        },
+        {
+          "設定": 3,
+          "継続率": "6.6%"
+        },
+        {
+          "設定": 4,
+          "継続率": "7.7%"
+        },
+        {
+          "設定": 5,
+          "継続率": "11.3%"
+        },
+        {
+          "設定": 6,
+          "継続率": "13.1%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.094667+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 18,
+      "heading": "絶剣当選率",
+      "rows": [
+        {
+          "設定": 1,
+          "UNB": "95.0%",
+          "絶剣": "5.0%"
+        },
+        {
+          "設定": 2,
+          "UNB": "94.8%",
+          "絶剣": "5.2%"
+        },
+        {
+          "設定": 3,
+          "UNB": "94.6%",
+          "絶剣": "5.4%"
+        },
+        {
+          "設定": 4,
+          "UNB": "94.1%",
+          "絶剣": "5.9%"
+        },
+        {
+          "設定": 5,
+          "UNB": "91.8%",
+          "絶剣": "8.2%"
+        },
+        {
+          "設定": 6,
+          "UNB": "87.5%",
+          "絶剣": "12.5%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.097224+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    }
+  ],
+  "partial_candidates": [
+    {
+      "table_index": 13,
+      "heading": "曠野の決闘突入率",
+      "rows": [
+        {
+          "設定": 1,
+          "確率": "1/128.0"
+        },
+        {
+          "設定": 6,
+          "確率": "1/64.0"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.085495+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    }
+  ],
+  "hint_candidates": [
+    {
+      "table_index": 19,
+      "heading": "AT終了画面",
+      "rows": [
+        {
+          "終了画面": "キリト＆シノン",
+          "示唆": "デフォルト"
+        },
+        {
+          "終了画面": "制服",
+          "示唆": "奇数設定示唆"
+        },
+        {
+          "終了画面": "ソファー",
+          "示唆": "偶数設定示唆"
+        },
+        {
+          "終了画面": "木漏れ日",
+          "示唆": "高設定示唆"
+        },
+        {
+          "終了画面": "夏祭り",
+          "示唆": "高設定示唆（強）"
+        },
+        {
+          "終了画面": "幼少期",
+          "示唆": "設定5以上 示唆"
+        },
+        {
+          "終了画面": "ワイシャツ",
+          "示唆": "設定2以上"
+        },
+        {
+          "終了画面": "お風呂",
+          "示唆": "設定3以上"
+        },
+        {
+          "終了画面": "水着",
+          "示唆": "設定4以上"
+        },
+        {
+          "終了画面": "パジャマ",
+          "示唆": "設定6"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.100140+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 20,
+      "heading": "エンディング中",
+      "rows": [
+        {
+          "キャラ": "シノン",
+          "示唆": "偶数設定示唆"
+        },
+        {
+          "キャラ": "キリト",
+          "示唆": "奇数設定示唆"
+        },
+        {
+          "キャラ": "シリカ",
+          "示唆": "偶数設定示唆（強）"
+        },
+        {
+          "キャラ": "リズベット",
+          "示唆": "奇数設定示唆（強）"
+        },
+        {
+          "キャラ": "銃士X",
+          "示唆": "高設定示唆"
+        },
+        {
+          "キャラ": "アスナ",
+          "示唆": "高設定示唆（強）"
+        },
+        {
+          "キャラ": "詩乃",
+          "示唆": "設定4以上濃厚"
+        },
+        {
+          "キャラ": "シノン＆キリト",
+          "示唆": "設定6濃厚"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.102723+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 21,
+      "heading": "エピソード「マザーズ・ロザリオ」中",
+      "rows": [
+        {
+          "キャラ": "ユウキ",
+          "示唆": "偶数設定示唆"
+        },
+        {
+          "キャラ": "キリト",
+          "示唆": "奇数設定示唆"
+        },
+        {
+          "キャラ": "シリカ",
+          "示唆": "偶数設定示唆（強）"
+        },
+        {
+          "キャラ": "リズベット",
+          "示唆": "奇数設定示唆（強）"
+        },
+        {
+          "キャラ": "リーファ",
+          "示唆": "高設定示唆"
+        },
+        {
+          "キャラ": "アスナ",
+          "示唆": "高設定示唆（強）"
+        },
+        {
+          "キャラ": "ユイ",
+          "示唆": "設定4以上濃厚"
+        },
+        {
+          "キャラ": "アスナ＆ユウキ",
+          "示唆": "設定6濃厚"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.105334+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 22,
+      "heading": "コパンダトロフィー",
+      "rows": [
+        {
+          "トロフィー": "銅",
+          "示唆": "設定2以上"
+        },
+        {
+          "トロフィー": "銀",
+          "示唆": "設定3以上"
+        },
+        {
+          "トロフィー": "金",
+          "示唆": "設定4以上"
+        },
+        {
+          "トロフィー": "イナズマ",
+          "示唆": "設定5以上"
+        },
+        {
+          "トロフィー": "虹",
+          "示唆": "設定6"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.107793+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    }
+  ],
+  "other_tables": [
+    {
+      "table_index": 0,
+      "heading": "設定判別要素まとめ",
+      "rows": [
+        {
+          "0": "CZ・AT確率",
+          "1": "偶数設定が優遇"
+        },
+        {
+          "0": "強チャンス目B確率",
+          "1": "1/1057.0～1/799.2"
+        },
+        {
+          "0": "スイカの シューティング チャージ 当選率 （通常滞在時）",
+          "1": "偶数設定が優遇"
+        },
+        {
+          "0": "強チェリーの CZ当選率",
+          "1": "通常滞在時は 偶数優遇"
+        },
+        {
+          "0": "強チェリーの CZ当選率",
+          "1": "高確中は高設定 ほど優遇"
+        },
+        {
+          "0": "詩乃モードによる  AT直撃発生率",
+          "1": "設定1と6で 約5.3倍の差"
+        },
+        {
+          "0": "GGOモード滞在率",
+          "1": "高設定ほど 滞在率アップ"
+        },
+        {
+          "0": "キリトモード移行率 (設定変更後・ AT終了後)",
+          "1": "設定1と6で 約2倍以上の差"
+        },
+        {
+          "0": "確定CZ出現率",
+          "1": "設定1 と6で 約2.8倍の差"
+        },
+        {
+          "0": "強チャンス目の  確定CZ当選率",
+          "1": "設定1と6で 約12.8倍の差"
+        },
+        {
+          "0": "CZ逆転抽選の  当選率",
+          "1": "偶数設定が優遇"
+        },
+        {
+          "0": "スナイパー チャンスの デス・ガン 選択率",
+          "1": "設定5が優遇"
+        },
+        {
+          "0": "CZ失敗時の  アイテム獲得率",
+          "1": "20.3%～30.1%"
+        },
+        {
+          "0": "曠野の決闘突入率",
+          "1": "設定1と6で約2倍の差"
+        },
+        {
+          "0": "AT初当たり時の  ステージ選択率",
+          "1": "荒野：奇数設定優遇  バギー：偶数設定優遇"
+        },
+        {
+          "0": "AT引き戻し抽選",
+          "1": "当選率に設定差あり"
+        },
+        {
+          "0": "AT終了後の CZ間天井短縮率",
+          "1": "偶数設定が優遇"
+        },
+        {
+          "0": "AT終了時の セット継続率",
+          "1": "6.0～13.1%"
+        },
+        {
+          "0": "絶剣当選率 （上位AT セット開始時）",
+          "1": "5.0%～12.5%"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.059601+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 1,
+      "heading": "設定判別要素まとめ",
+      "rows": [
+        {
+          "0": "AT終了画面"
+        },
+        {
+          "0": "ミニキャラ"
+        },
+        {
+          "0": "コパンダトロフィー"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.061298+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    },
+    {
+      "table_index": 7,
+      "heading": "例外となるAT直撃契機",
+      "rows": [
+        {
+          "0": "ウルティマ・チェリー"
+        },
+        {
+          "0": "ロングフリーズ"
+        },
+        {
+          "0": "シューティングチャージ中の サークルにボーナス図柄停止"
+        },
+        {
+          "0": "引き戻し成功"
+        },
+        {
+          "0": "AT天井到達"
+        }
+      ],
+      "source_url": "https://nana-press.com/kaiseki/machine/1158/37242/",
+      "collected_at": "2026-12-22T13:40:15.073196+00:00",
+      "source_type": "secondary_public_source",
+      "approval_status": "pending",
+      "reliability": "unverified"
+    }
+  ]
+}
