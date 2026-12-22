@@ -54,3 +54,88 @@ jobs:
           print("設定数:", len(data["settings"]))
           print("ユーザー承認:", data["approved"])
           PY
+      - name: 公開設定差データの自動収集
+        run: |
+          pip install pandas beautifulsoup4 lxml
+
+          python3 - <<'PY'
+          import json
+          import pandas as pd
+          import requests
+          from bs4 import BeautifulSoup
+          from io import StringIO
+          from datetime import datetime, timezone
+
+          url = "https://nana-press.com/kaiseki/machine/1158/37242/"
+
+          response = requests.get(
+              url,
+              timeout=30,
+              headers={"User-Agent": "Mozilla/5.0"}
+          )
+          response.raise_for_status()
+
+          soup = BeautifulSoup(response.text, "html.parser")
+
+          candidates = []
+
+          for index, table in enumerate(soup.find_all("table")):
+              headings = table.find_all_previous(
+                  ["h2", "h3", "h4"]
+              )
+
+              heading = headings[0].get_text(" ", strip=True) if headings else "見出し未確認"
+
+              frames = pd.read_html(StringIO(str(table)))
+
+              if not frames:
+                  continue
+
+              frame = frames[0]
+              frame = frame.astype(object).where(
+                  pd.notna(frame), None
+              )
+
+              candidates.append({
+                  "table_index": index,
+                  "heading": heading,
+                  "rows": frame.to_dict(orient="records"),
+                  "source_url": url,
+                  "collected_at": datetime.now(
+                      timezone.utc
+                  ).isoformat(),
+                  "source_type": "secondary_public_source",
+                  "approval_status": "pending",
+                  "reliability": "unverified"
+              })
+
+          if not candidates:
+              raise RuntimeError("公開データの表を取得できませんでした")
+
+          import os
+          os.makedirs("sao2-candidates", exist_ok=True)
+
+          with open(
+              "sao2-candidates/sao2-candidates.json",
+              "w",
+              encoding="utf-8"
+          ) as f:
+              json.dump(
+                  candidates,
+                  f,
+                  ensure_ascii=False,
+                  indent=2,
+                  default=str
+              )
+
+          print("取得テーブル数:", len(candidates))
+          print("承認状態: pending")
+          print("候補データ作成成功")
+          PY
+
+      - name: 収集候補データを保存
+        uses: actions/upload-artifact@v4
+        with:
+          name: sao2-public-candidates
+          path: sao2-candidates/sao2-candidates.json
+          retention-days: 14
