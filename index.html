@@ -3772,10 +3772,7 @@ function saveSession() {
 function saveSettingSession() {
  const machineId=$('settingMachine').value;
 
- const machine=db.machines.find(
-  m=>String(m.id)===String(machineId)
- );
-
+const machine=getSettingMachineById(machineId);
  if (!machine) {
   alert('機種を選択してください。');
   return;
@@ -4905,11 +4902,32 @@ function getApprovedSao2Reference() {
 
  return indicators;
 }
+ function getSettingMachineById(id) {
+ const machine = db.machines.find(
+  m => String(m.id) === String(id)
+ );
+
+ if (machine) return machine;
+
+ const reference = getApprovedSao2Reference();
+
+ if (
+  String(id) === 'sao2-official' &&
+  reference &&
+  reference.machine === 'スロット ソードアート・オンラインII'
+ ) {
+  return {
+   id: 'sao2-official',
+   name: reference.machine,
+   settingIndicators: []
+  };
+ }
+
+ return null;
+}
 function renderSettingIndicators() {
  const machineId=$('settingMachine').value;
- const machine=db.machines.find(
-  m=>String(m.id)===String(machineId)
- );
+const machine=getSettingMachineById(machineId);
 
  const result=$('settingIndicatorInputs');
 
@@ -4998,13 +5016,21 @@ function renderAll() {
  }
   const settingSelected=$('settingMachine').value;
 
+ const sao2Reference = getApprovedSao2Reference();
+
  $('settingMachine').innerHTML=
   '<option value="">機種を選択してください</option>'+
   db.machines.map(m=>
    `<option value="${esc(m.id)}">${esc(m.name)}</option>`
-  ).join('');
+  ).join('')+
+  (sao2Reference
+   ? '<option value="sao2-official">スロット ソードアート・オンラインII（公式データ）</option>'
+   : '');
 
- if (db.machines.some(m=>String(m.id)===String(settingSelected))) {
+ if (
+  db.machines.some(m=>String(m.id)===String(settingSelected)) ||
+  (settingSelected==='sao2-official' && sao2Reference)
+ ) {
   $('settingMachine').value=settingSelected;
  }
  
