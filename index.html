@@ -518,7 +518,11 @@ th{color:var(--muted)}
   収集した設定判別データを一時登録します。
   内容を確認・修正してから機種データへ反映します。
  </p>
+<button class="action" onclick="loadSao2PublicCandidates()">
+ SAO2公開候補データを読み込む
+</button>
 
+<div id="sao2PublicCandidateList"></div>
  <label>対象機種</label>
  <select id="settingCandidateMachine">
   <option value="">機種を選択してください</option>
@@ -4587,7 +4591,86 @@ function deleteSettingCandidate(index) {
 
  alert('収集候補を削除しました。');
 }
+async function loadSao2PublicCandidates() {
+ const list = $('sao2PublicCandidateList');
 
+ list.innerHTML = '<p class="notice">公開候補データを読み込み中...</p>';
+
+ try {
+  const response = await fetch(
+   './data/candidates/sao2-candidates.json',
+   { cache: 'no-store' }
+  );
+
+  if (!response.ok) {
+   throw new Error('HTTP ' + response.status);
+  }
+
+  const data = await response.json();
+
+  const groups = [
+   ['設定1〜6の数値候補', data.complete_candidates],
+   ['一部設定のみの候補', data.partial_candidates],
+   ['設定示唆データ', data.hint_candidates],
+   ['その他の取得データ', data.other_tables]
+  ];
+
+  let html = `
+   <h3>SAO2公開候補データ</h3>
+   <p class="notice">
+    機種：${esc(data.machine)}<br>
+    出典：${esc(data.source_url)}<br>
+    状態：未検証・未承認<br>
+    ${esc(data.review_notice)}
+   </p>
+  `;
+
+  groups.forEach(group => {
+   const items = Array.isArray(group[1]) ? group[1] : [];
+
+   html += `<h3>${esc(group[0])}（${items.length}件）</h3>`;
+
+   items.forEach(item => {
+    const rows = Array.isArray(item.rows) ? item.rows : [];
+
+    html += `
+     <div class="item" style="margin-top:10px">
+      <b>${esc(item.heading)}</b>
+      <div class="notice">
+       表番号：${esc(item.table_index)}<br>
+       信頼性：未検証<br>
+       承認状態：未承認
+      </div>
+      <div style="overflow-x:auto">
+       <table>
+        <tbody>
+         ${rows.map(row =>
+          '<tr>' +
+          Object.entries(row).map(([key, value]) =>
+           '<td>' + esc(key) + '</td><td>' +
+           esc(value == null ? '' : String(value)) +
+           '</td>'
+          ).join('') +
+          '</tr>'
+         ).join('')}
+        </tbody>
+       </table>
+      </div>
+     </div>
+    `;
+   });
+  });
+
+  list.innerHTML = html;
+
+ } catch (error) {
+  console.error(error);
+  list.innerHTML =
+   '<p class="notice">読み込み失敗：' +
+   esc(error.message) +
+   '</p>';
+ }
+}
 function renderSettingCandidates() {
  const list=$('settingCandidateList');
 
