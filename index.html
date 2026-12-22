@@ -4596,6 +4596,32 @@ function deleteSettingCandidate(index) {
 
  alert('収集候補を削除しました。');
 }
+ function toggleSao2CandidateReview(tableIndex) {
+ const reviews = Array.isArray(db.sao2PublicCandidateReviews)
+  ? db.sao2PublicCandidateReviews
+  : [];
+
+ const index = reviews.findIndex(
+  x => String(x.tableIndex) === String(tableIndex)
+ );
+
+ if (index >= 0) {
+  reviews[index].reviewed = !reviews[index].reviewed;
+  reviews[index].updatedAt = new Date().toISOString();
+ } else {
+  reviews.push({
+   tableIndex: String(tableIndex),
+   reviewed: true,
+   updatedAt: new Date().toISOString()
+  });
+ }
+
+ db.sao2PublicCandidateReviews = reviews;
+
+ persist();
+
+ loadSao2PublicCandidates();
+}
  function classifySao2Candidate(item, groupKey) {
  const name = String(item.heading || '');
 
@@ -4692,7 +4718,10 @@ async function loadSao2PublicCandidates() {
 
    items.forEach(item => {
     const rows = Array.isArray(item.rows) ? item.rows : [];
+const review = (db.sao2PublicCandidateReviews || [])
+ .find(x => String(x.tableIndex) === String(item.table_index));
 
+const reviewed = review && review.reviewed === true;
     html += `
      <div class="item" style="margin-top:10px">
       <b>${esc(item.heading)}</b>
@@ -4711,10 +4740,15 @@ async function loadSao2PublicCandidates() {
  ).note)}
 </div>
       <div class="notice">
-       表番号：${esc(item.table_index)}<br>
-       信頼性：未検証<br>
-       承認状態：未承認
-      </div>
+ 表番号：${esc(item.table_index)}<br>
+ 信頼性：未検証<br>
+ 承認状態：未承認<br>
+ 確認状態：${reviewed ? '確認済み' : '未確認'}<br>
+ <button class="action"
+  onclick="toggleSao2CandidateReview('${esc(item.table_index)}')">
+  ${reviewed ? '確認を取り消す' : '確認済みにする'}
+ </button>
+</div>
       <div style="overflow-x:auto">
        <table>
         <tbody>
