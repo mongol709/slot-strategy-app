@@ -4682,6 +4682,15 @@ function deleteSettingCandidate(index) {
      (index + 1) + '行目：' + key + ' の数値形式を確認してください。'
     );
    }
+   if (
+ typeof value === 'string' &&
+ /^\d+(?:\.\d+)?%$/.test(value.trim()) &&
+ Number(value.trim().replace('%', '')) > 100
+) {
+ errors.push(
+  (index + 1) + '行目：' + key + ' は100%を超えています。'
+ );
+}
    if (typeof value === 'string') {
     const match = value.trim().match(/^1\s*\/\s*(-?\d+(?:\.\d+)?)$/);
 
