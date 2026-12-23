@@ -4889,12 +4889,7 @@ async function toggleSao2CandidateApproval(tableIndex) {
 
   const data = await response.json();
 
-  const groups = [
-   data.complete_candidates,
-   data.partial_candidates,
-   data.hint_candidates,
-   data.other_tables
-  ];
+  const groups = [data.complete_candidates];
 
   let item = null;
 
@@ -4913,12 +4908,17 @@ async function toggleSao2CandidateApproval(tableIndex) {
   }
 
   const edit = getSao2CandidateEdit(tableIndex);
-  const heading = edit ? edit.heading : item.heading;
+  const heading = String(
+   edit ? edit.heading : item.heading
+  ).trim();
   const rows = edit ? edit.rows : item.rows;
 
+  if (!heading) {
+   throw new Error('項目名が空欄です。');
+  }
   const classification = classifySao2Candidate(
-   { ...item, heading },
-   ''
+   item,
+   'complete_candidates'
   );
 
   if (classification.type !== '通常確率・割合候補') {
@@ -4975,7 +4975,54 @@ async function toggleSao2CandidateApproval(tableIndex) {
   if (settingValues.some(value => value === null)) {
    throw new Error('設定1〜6がすべて揃っていません。');
   }
+    if (
+   settingValues.length !== 6 ||
+   settingValues.some(
+    value => !Number.isFinite(value) || value <= 0
+   )
+  ) {
+   throw new Error(
+    '設定1〜6の数値が正しくありません。'
+   );
+  }
+  const reference = getApprovedSao2Reference();
 
+  const officialNames = [
+   '公式 初当たり',
+   '公式 AT初当たり'
+  ];
+
+  const machine = db.machines.find(
+   x => x.name === (reference && reference.machine)
+  );
+
+  const manualNames = machine &&
+   Array.isArray(machine.settingIndicators)
+   ? machine.settingIndicators.map(x => String(x.name).trim())
+   : [];
+
+  const duplicate = approvals.find(
+   x =>
+    x.approved === true &&
+    String(x.tableIndex) !== String(tableIndex) &&
+    String(x.name).trim() === String(heading).trim()
+  );
+
+  if (
+   officialNames.includes(String(heading).trim()) ||
+   manualNames.includes(String(heading).trim()) ||
+   duplicate
+  ) {
+   throw new Error(
+    '同じ項目名が公式データ・手動登録データ・承認済み候補に存在します。'
+   );
+  }
+
+  if (duplicate) {
+   throw new Error(
+    '同じ項目名の候補がすでに承認されています。'
+   );
+  }
   const candidate = {
    tableIndex: String(tableIndex),
    approved: true,
