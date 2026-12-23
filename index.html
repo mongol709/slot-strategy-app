@@ -4663,6 +4663,16 @@ function deleteSettingCandidate(index) {
   keys.forEach(key => {
    const value = row[key];
       if (
+    value === null ||
+    value === undefined ||
+    String(value).trim() === ''
+   ) {
+    errors.push(
+     (index + 1) + '行目：' + key + ' が空です。'
+    );
+    return;
+   }
+      if (
     typeof value === 'string' &&
     /確率|分母|割合|率/.test(key) &&
     !/^1\s*\/\s*\d+(?:\.\d+)?$/.test(value.trim()) &&
@@ -4680,15 +4690,6 @@ function deleteSettingCandidate(index) {
       (index + 1) + '行目：' + key + ' の分母は0より大きい値にしてください。'
      );
     }
-   }
-   if (
-    value === null ||
-    value === undefined ||
-    String(value).trim() === ''
-   ) {
-    errors.push(
-     (index + 1) + '行目：' + key + ' が空です。'
-    );
    }
   });
  });
