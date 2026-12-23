@@ -4844,7 +4844,7 @@ if (!heading.trim()) {
 
  loadSao2PublicCandidates();
 }
- function toggleSao2CandidateApproval(tableIndex) {
+async function toggleSao2CandidateApproval(tableIndex) {
  const reviews = Array.isArray(db.sao2PublicCandidateReviews)
   ? db.sao2PublicCandidateReviews
   : [];
@@ -4857,7 +4857,8 @@ if (!heading.trim()) {
   alert('先に候補データを確認済みにしてください。');
   return;
  }
-  const approvals = Array.isArray(db.sao2PublicCandidateApprovals)
+
+ const approvals = Array.isArray(db.sao2PublicCandidateApprovals)
   ? db.sao2PublicCandidateApprovals
   : [];
 
@@ -4865,22 +4866,143 @@ if (!heading.trim()) {
   x => String(x.tableIndex) === String(tableIndex)
  );
 
- if (index >= 0) {
-  approvals[index].approved = !approvals[index].approved;
+ // 承認取り消し
+ if (index >= 0 && approvals[index].approved === true) {
+  approvals[index].approved = false;
   approvals[index].updatedAt = new Date().toISOString();
- } else {
-  approvals.push({
-   tableIndex: String(tableIndex),
-   approved: true,
-   updatedAt: new Date().toISOString()
-  });
+
+  db.sao2PublicCandidateApprovals = approvals;
+  persist();
+  loadSao2PublicCandidates();
+  return;
  }
 
- db.sao2PublicCandidateApprovals = approvals;
+ try {
+  const response = await fetch(
+   './data/candidates/sao2-candidates.json',
+   { cache: 'no-store' }
+  );
 
- persist();
+  if (!response.ok) {
+   throw new Error('候補データを読み込めません。');
+  }
 
- loadSao2PublicCandidates();
+  const data = await response.json();
+
+  const groups = [
+   data.complete_candidates,
+   data.partial_candidates,
+   data.hint_candidates,
+   data.other_tables
+  ];
+
+  let item = null;
+
+  groups.forEach(items => {
+   if (!Array.isArray(items)) return;
+
+   const found = items.find(
+    x => String(x.table_index) === String(tableIndex)
+   );
+
+   if (found) item = found;
+  });
+
+  if (!item) {
+   throw new Error('対象の候補データが見つかりません。');
+  }
+
+  const edit = getSao2CandidateEdit(tableIndex);
+  const heading = edit ? edit.heading : item.heading;
+  const rows = edit ? edit.rows : item.rows;
+
+  const classification = classifySao2Candidate(
+   { ...item, heading },
+   ''
+  );
+
+  if (classification.type !== '通常確率・割合候補') {
+   throw new Error('この分類の候補は自動登録できません。');
+  }
+
+  const errors = validateSao2CandidateRows(rows, heading);
+
+  if (errors.length > 0) {
+   throw new Error(errors.join('\n'));
+  }
+
+  if (!Array.isArray(rows) || rows.length !== 6) {
+   throw new Error('設定1〜6の6行が必要です。');
+  }
+
+  const settingValues = Array(6).fill(null);
+
+  rows.forEach(row => {
+   const setting = Number(row['設定']);
+
+   if (
+    !Number.isInteger(setting) ||
+    setting < 1 ||
+    setting > 6
+   ) {
+    throw new Error('設定番号が正しくありません。');
+   }
+
+   const keys = Object.keys(row).filter(
+    key => key !== '設定'
+   );
+
+   if (keys.length !== 1) {
+    throw new Error('確率項目は1つだけにしてください。');
+   }
+
+   const key = keys[0];
+   const match = String(row[key]).trim().match(
+    /^1\s*\/\s*(\d+(?:\.\d+)?)$/
+   );
+
+   if (!match || Number(match[1]) <= 0) {
+    throw new Error('分母形式の数値を確認してください。');
+   }
+
+   if (settingValues[setting - 1] !== null) {
+    throw new Error('設定番号が重複しています。');
+   }
+
+   settingValues[setting - 1] = Number(match[1]);
+  });
+
+  if (settingValues.some(value => value === null)) {
+   throw new Error('設定1〜6がすべて揃っていません。');
+  }
+
+  const candidate = {
+   tableIndex: String(tableIndex),
+   approved: true,
+   name: heading,
+   method: '分母',
+   values: settingValues,
+   source: data.source_url || '',
+   reliability: '未検証',
+   updatedAt: new Date().toISOString()
+  };
+
+  if (index >= 0) {
+   approvals[index] = candidate;
+  } else {
+   approvals.push(candidate);
+  }
+
+  db.sao2PublicCandidateApprovals = approvals;
+
+  persist();
+  loadSao2PublicCandidates();
+
+  alert('候補を承認しました。設定判別への連携準備ができました。');
+
+ } catch (error) {
+  alert('承認できませんでした。\n' + error.message);
+ }
 }
  function classifySao2Candidate(item, groupKey) {
  const name = String(item.heading || '');
@@ -5379,7 +5501,7 @@ function getApprovedSao2Reference() {
   payout: Number(item.payout)
  }));
 }
- function getSettingIndicatorsForMachine(machine) {
+function getSettingIndicatorsForMachine(machine) {
  const indicators = Array.isArray(machine.settingIndicators)
   ? [...machine.settingIndicators]
   : [];
@@ -5417,6 +5539,30 @@ function getApprovedSao2Reference() {
   name: '公式 AT初当たり',
   method: '分母',
   values: atValues
+ });
+
+ const approvals = Array.isArray(db.sao2PublicCandidateApprovals)
+  ? db.sao2PublicCandidateApprovals
+  : [];
+
+ approvals.forEach(candidate => {
+  if (
+   candidate.approved !== true ||
+   candidate.method !== '分母' ||
+   !Array.isArray(candidate.values) ||
+   candidate.values.length !== 6 ||
+   candidate.values.some(
+    value => !Number.isFinite(Number(value)) || Number(value) <= 0
+   )
+  ) {
+   return;
+  }
+
+  indicators.push({
+   name: candidate.name,
+   method: '分母',
+   values: candidate.values.map(Number)
+  });
  });
 
  return indicators;
