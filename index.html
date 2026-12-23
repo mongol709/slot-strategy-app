@@ -4610,6 +4610,55 @@ function deleteSettingCandidate(index) {
   x => String(x.tableIndex) === String(tableIndex)
  ) || null;
 }
+ function validateSao2CandidateRows(rows) {
+ const errors = [];
+
+ if (!Array.isArray(rows)) {
+  return ['データが配列形式ではありません。'];
+ }
+
+ if (rows.length === 0) {
+  return ['データが空です。'];
+ }
+
+ rows.forEach((row, index) => {
+  if (
+   !row ||
+   typeof row !== 'object' ||
+   Array.isArray(row)
+  ) {
+   errors.push(
+    (index + 1) + '行目：データ形式が正しくありません。'
+   );
+   return;
+  }
+
+  const keys = Object.keys(row);
+
+  if (keys.length === 0) {
+   errors.push(
+    (index + 1) + '行目：項目がありません。'
+   );
+   return;
+  }
+
+  keys.forEach(key => {
+   const value = row[key];
+
+   if (
+    value === null ||
+    value === undefined ||
+    String(value).trim() === ''
+   ) {
+    errors.push(
+     (index + 1) + '行目：' + key + ' が空です。'
+    );
+   }
+  });
+ });
+
+ return errors;
+}
  function saveSao2CandidateEditFromForm(tableIndex) {
  const heading = $('sao2EditHeading' + tableIndex).value;
  const rawRows = $('sao2EditRows' + tableIndex).value;
@@ -4627,7 +4676,15 @@ function deleteSettingCandidate(index) {
   alert('データは配列形式で入力してください。');
   return;
  }
+ const errors = validateSao2CandidateRows(rows);
 
+ if (errors.length > 0) {
+  alert(
+   'データ検証で問題が見つかりました。\n\n' +
+   errors.join('\n')
+  );
+  return;
+ }
  saveSao2CandidateEdit(tableIndex, heading, rows);
 }
  function saveSao2CandidateEdit(tableIndex, heading, rows) {
