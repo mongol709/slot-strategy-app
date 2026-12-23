@@ -4662,7 +4662,15 @@ function deleteSettingCandidate(index) {
 
   keys.forEach(key => {
    const value = row[key];
+   if (typeof value === 'string') {
+    const match = value.trim().match(/^1\s*\/\s*(-?\d+(?:\.\d+)?)$/);
 
+    if (match && Number(match[1]) <= 0) {
+     errors.push(
+      (index + 1) + '行目：' + key + ' の分母は0より大きい値にしてください。'
+     );
+    }
+   }
    if (
     value === null ||
     value === undefined ||
