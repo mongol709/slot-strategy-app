@@ -4869,6 +4869,8 @@ async function toggleSao2CandidateApproval(tableIndex) {
  // 承認取り消し
  if (index >= 0 && approvals[index].approved === true) {
   approvals[index].approved = false;
+  approvals[index].approvalStatus = '未承認';
+  approvals[index].revokedAt = new Date().toISOString();
   approvals[index].updatedAt = new Date().toISOString();
 
   db.sao2PublicCandidateApprovals = approvals;
@@ -5023,6 +5025,8 @@ async function toggleSao2CandidateApproval(tableIndex) {
     '同じ項目名の候補がすでに承認されています。'
    );
   }
+  const now = new Date().toISOString();
+
   const candidate = {
    tableIndex: String(tableIndex),
    approved: true,
@@ -5030,8 +5034,11 @@ async function toggleSao2CandidateApproval(tableIndex) {
    method: '分母',
    values: settingValues,
    source: data.source_url || '',
+   collectedAt: data.collected_at || '',
    reliability: '未検証',
-   updatedAt: new Date().toISOString()
+   approvalStatus: '承認済み',
+   approvedAt: now,
+   updatedAt: now
   };
 
   if (index >= 0) {
