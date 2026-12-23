@@ -4610,7 +4610,7 @@ function deleteSettingCandidate(index) {
   x => String(x.tableIndex) === String(tableIndex)
  ) || null;
 }
- function validateSao2CandidateRows(rows) {
+ function validateSao2CandidateRows(rows, heading) {
  const errors = [];
  const settingNumbers = [];
  if (!Array.isArray(rows)) {
@@ -4622,6 +4622,7 @@ function deleteSettingCandidate(index) {
  }
 
  rows.forEach((row, index) => {
+
   if (
    !row ||
    typeof row !== 'object' ||
@@ -4659,7 +4660,28 @@ function deleteSettingCandidate(index) {
    );
    return;
   }
+  const percentageKeys = Object.keys(row).filter(
+   key => key !== '設定' &&
+   typeof row[key] === 'string' &&
+   /^\d+(?:\.\d+)?%$/.test(row[key].trim())
+  );
 
+  if (
+   /ステージ選択率|絶剣当選率/.test(String(heading || '')) &&
+   percentageKeys.length >= 2
+  ) {
+   const total = percentageKeys.reduce(
+    (sum, key) => sum + Number(row[key].trim().replace('%', '')),
+    0
+   );
+
+   if (Math.abs(total - 100) > 0.1) {
+    errors.push(
+     (index + 1) + '行目：複数振り分けの合計が100%ではありません（' +
+     total.toFixed(1) + '%）。'
+    );
+   }
+  }
   keys.forEach(key => {
    const value = row[key];
       if (
@@ -4725,7 +4747,7 @@ if (!heading.trim()) {
   alert('データは配列形式で入力してください。');
   return;
  }
- const errors = validateSao2CandidateRows(rows);
+ const errors = validateSao2CandidateRows(rows, heading);
 
  if (errors.length > 0) {
   alert(
