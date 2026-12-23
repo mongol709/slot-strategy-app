@@ -4612,7 +4612,7 @@ function deleteSettingCandidate(index) {
 }
  function validateSao2CandidateRows(rows) {
  const errors = [];
-
+ const settingNumbers = [];
  if (!Array.isArray(rows)) {
   return ['データが配列形式ではありません。'];
  }
@@ -4634,7 +4634,25 @@ function deleteSettingCandidate(index) {
   }
 
   const keys = Object.keys(row);
+  if (Object.prototype.hasOwnProperty.call(row, '設定')) {
+   const setting = Number(row['設定']);
 
+   if (
+    !Number.isInteger(setting) ||
+    setting < 1 ||
+    setting > 6
+   ) {
+    errors.push(
+     (index + 1) + '行目：設定番号は1〜6で指定してください。'
+    );
+   } else if (settingNumbers.includes(setting)) {
+    errors.push(
+     (index + 1) + '行目：設定' + setting + 'が重複しています。'
+    );
+   } else {
+    settingNumbers.push(setting);
+   }
+  }
   if (keys.length === 0) {
    errors.push(
     (index + 1) + '行目：項目がありません。'
