@@ -5018,7 +5018,8 @@ const displayRows = edit
  承認状態：${approved ? '承認済み' : '未承認'}<br>
  確認状態：${reviewed ? '確認済み' : '未確認'}<br>
  <button class="action"
-  onclick="toggleSao2CandidateReview('${esc(  ${reviewed ? '確認を取り消す' : '確認済みにする'}
+  onclick="toggleSao2CandidateReview('${esc(item.table_index)}')">
+  ${reviewed ? '確認を取り消す' : '確認済みにする'}
  </button>
  <button class="action"
   onclick="toggleSao2CandidateApproval('${esc(item.table_index)}')">
