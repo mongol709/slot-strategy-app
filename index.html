@@ -4662,6 +4662,16 @@ function deleteSettingCandidate(index) {
 
   keys.forEach(key => {
    const value = row[key];
+      if (
+    typeof value === 'string' &&
+    /確率|分母|割合|率/.test(key) &&
+    !/^1\s*\/\s*\d+(?:\.\d+)?$/.test(value.trim()) &&
+    !/^\d+(?:\.\d+)?%$/.test(value.trim())
+   ) {
+    errors.push(
+     (index + 1) + '行目：' + key + ' の数値形式を確認してください。'
+    );
+   }
    if (typeof value === 'string') {
     const match = value.trim().match(/^1\s*\/\s*(-?\d+(?:\.\d+)?)$/);
 
