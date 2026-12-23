@@ -4699,7 +4699,10 @@ function deleteSettingCandidate(index) {
  function saveSao2CandidateEditFromForm(tableIndex) {
  const heading = $('sao2EditHeading' + tableIndex).value;
  const rawRows = $('sao2EditRows' + tableIndex).value;
-
+if (!heading.trim()) {
+ alert('項目名を入力してください。');
+ return;
+}
  let rows;
 
  try {
