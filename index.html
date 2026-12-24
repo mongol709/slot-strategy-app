@@ -5238,7 +5238,7 @@ async function loadSao2PublicCandidates() {
   }
 
   const data = await response.json();
-
+sao2PublicCandidateSourceData = data;
   const groups = [
    ['設定1〜6の数値候補', data.complete_candidates],
    ['一部設定のみの候補', data.partial_candidates],
