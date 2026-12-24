@@ -5162,10 +5162,16 @@ const review = (db.sao2PublicCandidateReviews || [])
  .find(x => String(x.tableIndex) === String(item.table_index));
 
 const reviewed = review && review.reviewed === true;
+    const reviewedAt = reviewed && review.updatedAt
+ ? review.updatedAt
+ : '未確認';
     const approval = (db.sao2PublicCandidateApprovals || [])
  .find(x => String(x.tableIndex) === String(item.table_index));
 
 const approved = approval && approval.approved === true;
+    const approvedAt = approved && approval.approvedAt
+ ? approval.approvedAt
+ : '未承認';
     const edit = getSao2CandidateEdit(item.table_index);
 
 const displayHeading = edit
@@ -5198,8 +5204,9 @@ const displayRows = edit
  取得日時：${esc(data.created_at || '不明')}<br>
  信頼性：未検証<br>
  承認状態：${approved ? '承認済み' : '未承認'}<br>
+ 承認日時：${esc(approvedAt)}<br>
  確認状態：${reviewed ? '確認済み' : '未確認'}<br>
- 
+ 確認日時：${esc(reviewedAt)}<br>
  <button class="action"
   onclick="toggleSao2CandidateReview('${esc(item.table_index)}')">
   ${reviewed ? '確認を取り消す' : '確認済みにする'}
