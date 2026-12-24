@@ -5772,6 +5772,7 @@ function getSettingIndicatorsForMachine(machine) {
  approvals.forEach(candidate => {
   if (
    candidate.approved !== true ||
+   !isSao2CandidateApprovalCurrent(candidate) ||
    candidate.reliability !== '重複・依存関係確認済み' ||
    !String(candidate.confirmationNote || '').trim() ||
    candidate.method !== '分母' ||
@@ -5816,7 +5817,23 @@ function getSettingIndicatorsForMachine(machine) {
 
  return null;
 }
-function renderSettingIndicators() {
+async function renderSettingIndicators() {
+ try {
+ const response = await fetch(
+  './data/candidates/sao2-candidates.json',
+  { cache: 'no-store' }
+ );
+
+ if (!response.ok) {
+  throw new Error('HTTP ' + response.status);
+ }
+
+ sao2PublicCandidateSourceData = await response.json();
+
+} catch (error) {
+ sao2PublicCandidateSourceData = null;
+ console.error('SAO2候補データの取得に失敗しました:', error);
+}
  const machineId=$('settingMachine').value;
 const machine=getSettingMachineById(machineId);
 
