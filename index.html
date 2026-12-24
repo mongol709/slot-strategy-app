@@ -5766,11 +5766,51 @@ function getApprovedSao2Reference() {
 
  if (!currentItem) return false;
 
+ const edit = getSao2CandidateEdit(candidate.tableIndex);
+
+ const currentHeading = String(
+  edit ? edit.heading : currentItem.heading
+ ).trim();
+
+ const currentRows = edit ? edit.rows : currentItem.rows;
+
+ const currentValues = Array(6).fill(null);
+
+ if (Array.isArray(currentRows)) {
+  currentRows.forEach(row => {
+   const setting = Number(row['設定']);
+
+   if (
+    Number.isInteger(setting) &&
+    setting >= 1 &&
+    setting <= 6
+   ) {
+    const keys = Object.keys(row).filter(
+     key => key !== '設定'
+    );
+
+    if (keys.length === 1) {
+     const match = String(row[keys[0]]).trim().match(
+      /^1\s*\/\s*(\d+(?:\.\d+)?)$/
+     );
+
+     if (match) {
+      currentValues[setting - 1] = Number(match[1]);
+     }
+    }
+   }
+  });
+ }
+
  return (
   JSON.stringify(snapshot.sourceHeading) ===
    JSON.stringify(currentItem.heading) &&
   JSON.stringify(snapshot.sourceRows) ===
-   JSON.stringify(currentItem.rows)
+   JSON.stringify(currentItem.rows) &&
+  snapshot.name === currentHeading &&
+  snapshot.method === '分母' &&
+  JSON.stringify(snapshot.values) ===
+   JSON.stringify(currentValues)
  );
 }
 function getSettingIndicatorsForMachine(machine) {
