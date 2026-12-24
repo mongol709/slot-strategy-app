@@ -4857,6 +4857,23 @@ if (!heading.trim()) {
   alert('無効な信頼性段階です。');
   return;
  }
+   const approvals = Array.isArray(db.sao2PublicCandidateApprovals)
+  ? db.sao2PublicCandidateApprovals
+  : [];
+
+ const approved = approvals.some(
+  x =>
+   String(x.tableIndex) === String(tableIndex) &&
+   x.approved === true
+ );
+
+ if (approved) {
+  alert(
+   '承認済み候補の信頼性は変更できません。\n先に承認を取り消してください。'
+  );
+  loadSao2PublicCandidates();
+  return;
+ }
  let confirmationNote = '';
 
  if (level === '重複・依存関係確認済み') {
