@@ -5697,6 +5697,34 @@ function getApprovedSao2Reference() {
   payout: Number(item.payout)
  }));
 }
+ function isSao2CandidateApprovalCurrent(candidate) {
+ if (!sao2PublicCandidateSourceData) return false;
+
+ let snapshot;
+
+ try {
+  snapshot = JSON.parse(candidate.approvedDataSnapshot || '');
+ } catch (error) {
+  return false;
+ }
+
+ const items = Array.isArray(sao2PublicCandidateSourceData.complete_candidates)
+  ? sao2PublicCandidateSourceData.complete_candidates
+  : [];
+
+ const currentItem = items.find(item =>
+  String(item.table_index) === String(candidate.tableIndex)
+ );
+
+ if (!currentItem) return false;
+
+ return (
+  JSON.stringify(snapshot.sourceHeading) ===
+   JSON.stringify(currentItem.heading) &&
+  JSON.stringify(snapshot.sourceRows) ===
+   JSON.stringify(currentItem.rows)
+ );
+}
 function getSettingIndicatorsForMachine(machine) {
  const indicators = Array.isArray(machine.settingIndicators)
   ? [...machine.settingIndicators]
