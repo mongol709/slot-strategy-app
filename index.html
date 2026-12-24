@@ -5275,6 +5275,12 @@ const reviewed = review && review.reviewed === true;
  .find(x => String(x.tableIndex) === String(item.table_index));
 
 const approved = approval && approval.approved === true;
+    const approvalCurrent =
+ approved &&
+ isSao2CandidateApprovalCurrent(approval);
+
+const approvalStale =
+ approved && !approvalCurrent;
     const approvedAt = approved && approval.approvedAt
  ? approval.approvedAt
  : '未承認';
@@ -5332,6 +5338,7 @@ const displayRows = edit
  <option value="重複・依存関係確認済み" ${reliabilityLevel === '重複・依存関係確認済み' ? 'selected' : ''}>重複・依存関係確認済み</option>
 </select><br>
  承認状態：${approved ? '承認済み' : '未承認'}<br>
+ ${approvalStale ? '<p class="notice">⚠ 承認時から公開元データが変更されています。再確認・再承認が必要です。</p>' : ''}
  承認日時：${esc(approvedAt)}<br>
  確認状態：${reviewed ? '確認済み' : '未確認'}<br>
  確認日時：${esc(reviewedAt)}<br>
