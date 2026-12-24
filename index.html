@@ -4958,7 +4958,12 @@ async function toggleSao2CandidateApproval(tableIndex) {
   persist();
   loadSao2PublicCandidates();
 
-  alert('候補の承認を取り消しました。設定判別への連携対象から除外しました。');
+    alert(
+   '候補の承認を取り消しました。\n' +
+   '設定判別への連携対象から除外しました。\n\n' +
+   '再承認する場合は、公開元データを再確認し、' +
+   '確認状態と信頼性を改めて評価してください。'
+  );
 
   return;
  }
