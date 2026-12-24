@@ -4857,7 +4857,21 @@ if (!heading.trim()) {
   alert('無効な信頼性段階です。');
   return;
  }
+ let confirmationNote = '';
 
+ if (level === '重複・依存関係確認済み') {
+  const note = prompt(
+   '重複・依存関係について確認した内容を入力してください。'
+  );
+
+  if (note === null || !note.trim()) {
+   alert('確認内容が必要です。信頼性段階は変更されません。');
+   loadSao2PublicCandidates();
+   return;
+  }
+
+  confirmationNote = note.trim();
+ }
  const records = Array.isArray(db.sao2PublicCandidateReliability)
   ? db.sao2PublicCandidateReliability
   : [];
@@ -4871,11 +4885,19 @@ if (!heading.trim()) {
  if (index >= 0) {
   records[index].level = level;
   records[index].updatedAt = now;
+  records[index].confirmationNote =
+   level === '重複・依存関係確認済み'
+    ? confirmationNote
+    : '';
  } else {
   records.push({
    tableIndex: String(tableIndex),
    level: level,
-   updatedAt: now
+   updatedAt: now,
+   confirmationNote:
+    level === '重複・依存関係確認済み'
+     ? confirmationNote
+     : ''
   });
  }
 
@@ -5238,6 +5260,10 @@ const reliabilityLevel = reliability
     const reliabilityUpdatedAt = reliability && reliability.updatedAt
  ? reliability.updatedAt
  : '変更履歴なし';
+    const reliabilityConfirmationNote =
+ reliability && reliability.confirmationNote
+  ? reliability.confirmationNote
+  : '確認内容の記録なし';
     const edit = getSao2CandidateEdit(item.table_index);
 
 const displayHeading = edit
@@ -5270,6 +5296,7 @@ const displayRows = edit
  取得日時：${esc(data.created_at || '不明')}<br>
  信頼性：${esc(reliabilityLevel)}<br>
  信頼性変更日時：${esc(reliabilityUpdatedAt)}<br>
+ 確認内容：${esc(reliabilityConfirmationNote)}<br>
  <select
  onchange="setSao2CandidateReliability('${esc(item.table_index)}', this.value)">
  <option value="未検証" ${reliabilityLevel === '未検証' ? 'selected' : ''}>未検証</option>
