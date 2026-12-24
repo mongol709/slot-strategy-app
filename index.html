@@ -5143,8 +5143,15 @@ async function toggleSao2CandidateApproval(tableIndex) {
    values: settingValues,
    source: data.source_url || '',
    collectedAt: data.created_at || '',
-reliability: reliability.level,
-confirmationNote: reliability.confirmationNote.trim(),
+   reliability: reliability.level,
+   confirmationNote: reliability.confirmationNote.trim(),
+   approvedDataSnapshot: JSON.stringify({
+    sourceHeading: item.heading,
+    sourceRows: item.rows,
+    name: heading,
+    method: '分母',
+    values: settingValues
+   }),
    approvalStatus: '承認済み',
    approvedAt: now,
    updatedAt: now
