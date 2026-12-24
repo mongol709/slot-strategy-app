@@ -5219,6 +5219,9 @@ const approved = approval && approval.approved === true;
 const reliabilityLevel = reliability
  ? reliability.level
  : '未検証';
+    const reliabilityUpdatedAt = reliability && reliability.updatedAt
+ ? reliability.updatedAt
+ : '変更履歴なし';
     const edit = getSao2CandidateEdit(item.table_index);
 
 const displayHeading = edit
@@ -5250,6 +5253,7 @@ const displayRows = edit
  出典：${esc(data.source_url || '不明')}<br>
  取得日時：${esc(data.created_at || '不明')}<br>
  信頼性：${esc(reliabilityLevel)}<br>
+ 信頼性変更日時：${esc(reliabilityUpdatedAt)}<br>
  <select
  onchange="setSao2CandidateReliability('${esc(item.table_index)}', this.value)">
  <option value="未検証" ${reliabilityLevel === '未検証' ? 'selected' : ''}>未検証</option>
