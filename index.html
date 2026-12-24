@@ -4978,6 +4978,14 @@ async function toggleSao2CandidateApproval(tableIndex) {
   );
   return;
  }
+  if (
+  !String(reliability.confirmationNote || '').trim()
+ ) {
+  alert(
+   '承認できません。\n重複・依存関係の確認内容が記録されていません。'
+  );
+  return;
+ }
  try {
   const response = await fetch(
    './data/candidates/sao2-candidates.json',
