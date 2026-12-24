@@ -4922,7 +4922,23 @@ async function toggleSao2CandidateApproval(tableIndex) {
 
   return;
  }
+ const reliabilityRecords = Array.isArray(db.sao2PublicCandidateReliability)
+  ? db.sao2PublicCandidateReliability
+  : [];
 
+ const reliability = reliabilityRecords.find(
+  x => String(x.tableIndex) === String(tableIndex)
+ );
+
+ if (
+  !reliability ||
+  reliability.level !== '重複・依存関係確認済み'
+ ) {
+  alert(
+   '承認できません。\n信頼性を「重複・依存関係確認済み」にしてください。'
+  );
+  return;
+ }
  try {
   const response = await fetch(
    './data/candidates/sao2-candidates.json',
@@ -5079,7 +5095,7 @@ async function toggleSao2CandidateApproval(tableIndex) {
    values: settingValues,
    source: data.source_url || '',
    collectedAt: data.collected_at || '',
-   reliability: '未検証',
+   reliability: reliability.level,
    approvalStatus: '承認済み',
    approvedAt: now,
    updatedAt: now
