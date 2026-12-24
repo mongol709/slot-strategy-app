@@ -4953,7 +4953,36 @@ async function toggleSao2CandidateApproval(tableIndex) {
   approvals[index].approvalStatus = '未承認';
   approvals[index].revokedAt = new Date().toISOString();
   approvals[index].updatedAt = new Date().toISOString();
+  // 再審査のため確認状態をリセット
+  const reviewIndex = reviews.findIndex(
+   x => String(x.tableIndex) === String(tableIndex)
+  );
 
+  if (reviewIndex >= 0) {
+   reviews[reviewIndex].reviewed = false;
+   reviews[reviewIndex].updatedAt = new Date().toISOString();
+  }
+
+  db.sao2PublicCandidateReviews = reviews;
+
+  // 信頼性評価も初期化
+  const resetReliabilityRecords =
+   Array.isArray(db.sao2PublicCandidateReliability)
+    ? db.sao2PublicCandidateReliability
+    : [];
+
+  const reliabilityIndex = resetReliabilityRecords.findIndex(
+   x => String(x.tableIndex) === String(tableIndex)
+  );
+
+  if (reliabilityIndex >= 0) {
+   resetReliabilityRecords[reliabilityIndex].level = '未検証';
+   resetReliabilityRecords[reliabilityIndex].confirmationNote = '';
+   resetReliabilityRecords[reliabilityIndex].updatedAt =
+    new Date().toISOString();
+  }
+
+  db.sao2PublicCandidateReliability = resetReliabilityRecords;
   db.sao2PublicCandidateApprovals = approvals;
   persist();
   loadSao2PublicCandidates();
