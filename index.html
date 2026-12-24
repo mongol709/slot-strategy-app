@@ -5742,7 +5742,6 @@ function getSettingIndicatorsForMachine(machine) {
 
  approvals.forEach(candidate => {
   if (
-  if (
    candidate.approved !== true ||
    candidate.reliability !== '重複・依存関係確認済み' ||
    !String(candidate.confirmationNote || '').trim() ||
