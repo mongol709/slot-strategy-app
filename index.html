@@ -5142,7 +5142,8 @@ async function toggleSao2CandidateApproval(tableIndex) {
    values: settingValues,
    source: data.source_url || '',
    collectedAt: data.created_at || '',
-   reliability: reliability.level,
+reliability: reliability.level,
+confirmationNote: reliability.confirmationNote.trim(),
    approvalStatus: '承認済み',
    approvedAt: now,
    updatedAt: now
@@ -5741,7 +5742,10 @@ function getSettingIndicatorsForMachine(machine) {
 
  approvals.forEach(candidate => {
   if (
+  if (
    candidate.approved !== true ||
+   candidate.reliability !== '重複・依存関係確認済み' ||
+   !String(candidate.confirmationNote || '').trim() ||
    candidate.method !== '分母' ||
    !Array.isArray(candidate.values) ||
    candidate.values.length !== 6 ||
