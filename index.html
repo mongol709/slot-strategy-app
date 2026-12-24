@@ -694,9 +694,10 @@ function loadDatabase(){
     saved.sao2ReferenceApproved === true ||
     (saved.sao2Reference &&
      saved.sao2Reference.approved === true),
-   sao2PublicCandidateReviews:
-    Array.isArray(saved.sao2PublicCandidateReviews)
-     ? saved.sao2PublicCandidateReviews
+
+      sao2PublicCandidateReliability:
+    Array.isArray(saved.sao2PublicCandidateReliability)
+     ? saved.sao2PublicCandidateReliability
      : [],
    sao2PublicCandidateApprovals:
     Array.isArray(saved.sao2PublicCandidateApprovals)
@@ -4844,6 +4845,46 @@ if (!heading.trim()) {
 
  loadSao2PublicCandidates();
 }
+ function setSao2CandidateReliability(tableIndex, level) {
+ const allowedLevels = [
+  '未検証',
+  '出典照合済み',
+  '数値・定義確認済み',
+  '重複・依存関係確認済み'
+ ];
+
+ if (!allowedLevels.includes(level)) {
+  alert('無効な信頼性段階です。');
+  return;
+ }
+
+ const records = Array.isArray(db.sao2PublicCandidateReliability)
+  ? db.sao2PublicCandidateReliability
+  : [];
+
+ const index = records.findIndex(
+  x => String(x.tableIndex) === String(tableIndex)
+ );
+
+ const now = new Date().toISOString();
+
+ if (index >= 0) {
+  records[index].level = level;
+  records[index].updatedAt = now;
+ } else {
+  records.push({
+   tableIndex: String(tableIndex),
+   level: level,
+   updatedAt: now
+  });
+ }
+
+ db.sao2PublicCandidateReliability = records;
+
+ persist();
+
+ loadSao2PublicCandidates();
+}
 async function toggleSao2CandidateApproval(tableIndex) {
  const reviews = Array.isArray(db.sao2PublicCandidateReviews)
   ? db.sao2PublicCandidateReviews
@@ -5172,6 +5213,12 @@ const approved = approval && approval.approved === true;
     const approvedAt = approved && approval.approvedAt
  ? approval.approvedAt
  : '未承認';
+    const reliability = (db.sao2PublicCandidateReliability || [])
+ .find(x => String(x.tableIndex) === String(item.table_index));
+
+const reliabilityLevel = reliability
+ ? reliability.level
+ : '未検証';
     const edit = getSao2CandidateEdit(item.table_index);
 
 const displayHeading = edit
@@ -5202,7 +5249,14 @@ const displayRows = edit
  表番号：${esc(item.table_index)}<br>
  出典：${esc(data.source_url || '不明')}<br>
  取得日時：${esc(data.created_at || '不明')}<br>
- 信頼性：未検証<br>
+ 信頼性：${esc(reliabilityLevel)}<br>
+ <select
+ onchange="setSao2CandidateReliability('${esc(item.table_index)}', this.value)">
+ <option value="未検証" ${reliabilityLevel === '未検証' ? 'selected' : ''}>未検証</option>
+ <option value="出典照合済み" ${reliabilityLevel === '出典照合済み' ? 'selected' : ''}>出典照合済み</option>
+ <option value="数値・定義確認済み" ${reliabilityLevel === '数値・定義確認済み' ? 'selected' : ''}>数値・定義確認済み</option>
+ <option value="重複・依存関係確認済み" ${reliabilityLevel === '重複・依存関係確認済み' ? 'selected' : ''}>重複・依存関係確認済み</option>
+</select><br>
  承認状態：${approved ? '承認済み' : '未承認'}<br>
  承認日時：${esc(approvedAt)}<br>
  確認状態：${reviewed ? '確認済み' : '未確認'}<br>
