@@ -5921,6 +5921,18 @@ function isSao2CandidateApprovalCurrent(candidate) {
   });
  }
 
+ if (
+ candidate.name !== snapshot.name ||
+ candidate.method !== snapshot.method ||
+ candidate.machine !== snapshot.machine ||
+ candidate.scopeNote !== snapshot.scopeNote ||
+ candidate.source !== snapshot.sourceUrl ||
+ candidate.collectedAt !== snapshot.collectedAt ||
+ JSON.stringify(candidate.values) !==
+  JSON.stringify(snapshot.values)
+) {
+ return false;
+}
  return (
   snapshot.sourceUrl === (sao2PublicCandidateSourceData.source_url || '') &&
   snapshot.collectedAt === (sao2PublicCandidateSourceData.created_at || '') &&
