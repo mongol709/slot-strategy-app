@@ -4902,6 +4902,17 @@ if (!heading.trim()) {
   }
 
   confirmationNote = note.trim();
+    const scopeConfirmed = confirm(
+   '対象ゲーム数・集計条件まで公開元で確認できていますか？\n\n' +
+   '確認できている場合のみ「OK」を押してください。\n' +
+   '不明な場合は「キャンセル」を押してください。'
+  );
+
+  if (!scopeConfirmed) {
+   alert('集計条件が未確認のため、信頼性段階は変更しません。');
+   loadSao2PublicCandidates();
+   return;
+  }
  }
  const records = Array.isArray(db.sao2PublicCandidateReliability)
   ? db.sao2PublicCandidateReliability
