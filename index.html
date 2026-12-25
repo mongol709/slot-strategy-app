@@ -4913,6 +4913,18 @@ if (!heading.trim()) {
    loadSao2PublicCandidates();
    return;
   }
+    const scopeNote = prompt(
+   '確認した集計条件を具体的に入力してください。\n' +
+   '例：通常時のみのゲーム数を分母とする。'
+  );
+
+  if (scopeNote === null || !scopeNote.trim()) {
+   alert('集計条件の記録が必要です。信頼性段階は変更しません。');
+   loadSao2PublicCandidates();
+   return;
+  }
+
+  confirmationNote += '\n集計条件：' + scopeNote.trim();
  }
  const records = Array.isArray(db.sao2PublicCandidateReliability)
   ? db.sao2PublicCandidateReliability
