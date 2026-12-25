@@ -4889,6 +4889,7 @@ if (!heading.trim()) {
   return;
  }
  let confirmationNote = '';
+  let scopeNote = '';
 
  if (level === '重複・依存関係確認済み') {
   const note = prompt(
@@ -4913,7 +4914,7 @@ if (!heading.trim()) {
    loadSao2PublicCandidates();
    return;
   }
-    const scopeNote = prompt(
+scopeNote = prompt(
    '確認した集計条件を具体的に入力してください。\n' +
    '例：通常時のみのゲーム数を分母とする。'
   );
@@ -4943,15 +4944,23 @@ if (!heading.trim()) {
    level === '重複・依存関係確認済み'
     ? confirmationNote
     : '';
+  records[index].scopeNote =
+ level === '重複・依存関係確認済み'
+  ? scopeNote.trim()
+  : '';
  } else {
   records.push({
    tableIndex: String(tableIndex),
    level: level,
    updatedAt: now,
    confirmationNote:
-    level === '重複・依存関係確認済み'
-     ? confirmationNote
-     : ''
+ level === '重複・依存関係確認済み'
+  ? confirmationNote
+  : '',
+scopeNote:
+ level === '重複・依存関係確認済み'
+  ? scopeNote.trim()
+  : ''
   });
  }
 
@@ -5014,6 +5023,7 @@ async function toggleSao2CandidateApproval(tableIndex) {
   if (reliabilityIndex >= 0) {
    resetReliabilityRecords[reliabilityIndex].level = '未検証';
    resetReliabilityRecords[reliabilityIndex].confirmationNote = '';
+   resetReliabilityRecords[reliabilityIndex].scopeNote = '';
    resetReliabilityRecords[reliabilityIndex].updatedAt =
     new Date().toISOString();
   }
@@ -5057,6 +5067,12 @@ async function toggleSao2CandidateApproval(tableIndex) {
   );
   return;
  }
+ if (!String(reliability.scopeNote || '').trim()) {
+  alert(
+    '承認できません。\n集計条件が独立して記録されていません。'
+  );
+  return;
+}
  try {
   const response = await fetch(
    './data/candidates/sao2-candidates.json',
@@ -5211,7 +5227,8 @@ const machine = db.machines.find(
    collectedAt: data.created_at || '',
    reliability: reliability.level,
    confirmationNote: reliability.confirmationNote.trim(),
-approvedDataSnapshot: JSON.stringify({
+scopeNote: reliability.scopeNote.trim(),
+   approvedDataSnapshot: JSON.stringify({
         machine: 'スロット ソードアート・オンラインII',
  sourceUrl: data.source_url || '',
     collectedAt: data.created_at || '',
@@ -5926,6 +5943,7 @@ if (initialValues.length === 6 && atValues.length === 6) {
    !isSao2CandidateApprovalCurrent(candidate) ||
    candidate.reliability !== '重複・依存関係確認済み' ||
    !String(candidate.confirmationNote || '').trim() ||
+  !String(candidate.scopeNote || '').trim() ||
    candidate.method !== '分母' ||
    !Array.isArray(candidate.values) ||
    candidate.values.length !== 6 ||
