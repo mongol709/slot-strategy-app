@@ -4818,7 +4818,8 @@ if (!heading.trim()) {
  loadSao2PublicCandidates();
 }
  function toggleSao2CandidateReview(tableIndex) {
- const reviews = Array.isArray(db.sao2PublicCandidateReviews)
+
+  const reviews = Array.isArray(db.sao2PublicCandidateReviews)
   ? db.sao2PublicCandidateReviews
   : [];
 
@@ -4842,6 +4843,24 @@ if (!heading.trim()) {
   alert('承認を取り消してから、確認を取り消してください。');
   return;
  }
+  if (!(index >= 0 && reviews[index].reviewed === true)) {
+    const reliabilityRecords = Array.isArray(db.sao2PublicCandidateReliability)
+  ? db.sao2PublicCandidateReliability
+  : [];
+
+ const reliability = reliabilityRecords.find(
+  x => String(x.tableIndex) === String(tableIndex)
+ );
+
+ if (
+  !reliability ||
+  !['出典照合済み', '数値・定義確認済み', '重複・依存関係確認済み'].includes(reliability.level) ||
+  !String(reliability.confirmationNote || '').trim()
+ ) {
+  alert('確認できません。\n先に信頼性段階と確認内容を記録してください。');
+  return;
+ }
+}
  if (index >= 0) {
   reviews[index].reviewed = !reviews[index].reviewed;
   reviews[index].updatedAt = new Date().toISOString();
