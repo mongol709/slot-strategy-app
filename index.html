@@ -4888,10 +4888,29 @@ if (!heading.trim()) {
   loadSao2PublicCandidates();
   return;
  }
- let confirmationNote = '';
-  let scopeNote = '';
+let confirmationNote = '';
+let scopeNote = '';
 
- if (level === '重複・依存関係確認済み') {
+if (
+ level === '出典照合済み' ||
+ level === '数値・定義確認済み' ||
+ level === '重複・依存関係確認済み'
+) {
+ const note = prompt(
+  '確認した内容を入力してください。\n' +
+  '例：公開元の表と設定1〜6の数値が一致することを確認。'
+ );
+
+ if (note === null || !note.trim()) {
+  alert('確認内容が必要です。信頼性段階は変更されません。');
+  loadSao2PublicCandidates();
+  return;
+ }
+
+ confirmationNote = note.trim();
+}
+
+if (level === '重複・依存関係確認済み') {
   const note = prompt(
    '重複・依存関係について確認した内容を入力してください。'
   );
@@ -4940,10 +4959,7 @@ scopeNote = prompt(
  if (index >= 0) {
   records[index].level = level;
   records[index].updatedAt = now;
-  records[index].confirmationNote =
-   level === '重複・依存関係確認済み'
-    ? confirmationNote
-    : '';
+records[index].confirmationNote = confirmationNote;
   records[index].scopeNote =
  level === '重複・依存関係確認済み'
   ? scopeNote.trim()
@@ -4953,10 +4969,7 @@ scopeNote = prompt(
    tableIndex: String(tableIndex),
    level: level,
    updatedAt: now,
-   confirmationNote:
- level === '重複・依存関係確認済み'
-  ? confirmationNote
-  : '',
+confirmationNote: confirmationNote,
 scopeNote:
  level === '重複・依存関係確認済み'
   ? scopeNote.trim()
