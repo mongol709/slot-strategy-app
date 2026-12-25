@@ -5387,14 +5387,15 @@ const reliabilityLevel = reliability
     const reliabilityUpdatedAt = reliability && reliability.updatedAt
  ? reliability.updatedAt
  : '変更履歴なし';
-    const reliabilityConfirmationNote =
- const reliabilityScopeNote =
+const reliabilityConfirmationNote =
+ reliability && reliability.confirmationNote
+  ? reliability.confirmationNote
+  : '確認内容の記録なし';
+
+const reliabilityScopeNote =
  reliability && reliability.scopeNote
   ? reliability.scopeNote
   : '集計条件の記録なし';
-     reliability && reliability.confirmationNote
-  ? reliability.confirmationNote
-  : '確認内容の記録なし';
     const edit = getSao2CandidateEdit(item.table_index);
 
 const displayHeading = edit
