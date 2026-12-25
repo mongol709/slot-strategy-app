@@ -5172,9 +5172,9 @@ async function toggleSao2CandidateApproval(tableIndex) {
    '公式 AT初当たり'
   ];
 
-  const machine = db.machines.find(
-   x => x.name === (reference && reference.machine)
-  );
+const machine = db.machines.find(
+   x => x.name === 'スロット ソードアート・オンラインII'
+);
 
   const manualNames = machine &&
    Array.isArray(machine.settingIndicators)
@@ -5198,11 +5198,6 @@ async function toggleSao2CandidateApproval(tableIndex) {
    );
   }
 
-  if (duplicate) {
-   throw new Error(
-    '同じ項目名の候補がすでに承認されています。'
-   );
-  }
   const now = new Date().toISOString();
 
   const candidate = {
@@ -5905,9 +5900,7 @@ if (reference && machine.name === reference.machine) {
   atValues.push(Number(atMatch[1]));
  });
 
- if (initialValues.length !== 6 || atValues.length !== 6) {
-  return indicators;
- }
+if (initialValues.length === 6 && atValues.length === 6) {
 
  indicators.push({
   name: '公式 初当たり',
@@ -5921,6 +5914,7 @@ if (reference && machine.name === reference.machine) {
   values: atValues
  });
  }
+}
  const approvals = Array.isArray(db.sao2PublicCandidateApprovals)
   ? db.sao2PublicCandidateApprovals
   : [];
