@@ -4766,7 +4766,20 @@ if (!heading.trim()) {
  saveSao2CandidateEdit(tableIndex, heading, rows);
 }
  function saveSao2CandidateEdit(tableIndex, heading, rows) {
- if (!Array.isArray(rows) || !rows.length) {
+  const approvals = Array.isArray(db.sao2PublicCandidateApprovals)
+  ? db.sao2PublicCandidateApprovals
+  : [];
+
+ const approved = approvals.find(
+  x => String(x.tableIndex) === String(tableIndex) &&
+       x.approved === true
+ );
+
+ if (approved) {
+  alert('承認済み候補は編集できません。編集する場合は先に承認を取り消してください。');
+  return;
+ }
+  if (!Array.isArray(rows) || !rows.length) {
   alert('編集データがありません。');
   return;
  }
