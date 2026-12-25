@@ -5388,7 +5388,11 @@ const reliabilityLevel = reliability
  ? reliability.updatedAt
  : '変更履歴なし';
     const reliabilityConfirmationNote =
- reliability && reliability.confirmationNote
+ const reliabilityScopeNote =
+ reliability && reliability.scopeNote
+  ? reliability.scopeNote
+  : '集計条件の記録なし';
+     reliability && reliability.confirmationNote
   ? reliability.confirmationNote
   : '確認内容の記録なし';
     const edit = getSao2CandidateEdit(item.table_index);
@@ -5423,7 +5427,8 @@ const displayRows = edit
  取得日時：${esc(data.created_at || '不明')}<br>
  信頼性：${esc(reliabilityLevel)}<br>
  信頼性変更日時：${esc(reliabilityUpdatedAt)}<br>
- 確認内容・集計条件：${esc(reliabilityConfirmationNote)}<br> <select
+ 確認内容：${esc(reliabilityConfirmationNote)}<br>
+集計条件：${esc(reliabilityScopeNote)}<br> <select
  onchange="setSao2CandidateReliability('${esc(item.table_index)}', this.value)">
  <option value="未検証" ${reliabilityLevel === '未検証' ? 'selected' : ''}>未検証</option>
  <option value="出典照合済み" ${reliabilityLevel === '出典照合済み' ? 'selected' : ''}>出典照合済み</option>
