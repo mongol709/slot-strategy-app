@@ -5208,6 +5208,7 @@ async function toggleSao2CandidateApproval(tableIndex) {
   const candidate = {
    tableIndex: String(tableIndex),
    approved: true,
+   machine: 'スロット ソードアート・オンラインII',
    name: heading,
    method: '分母',
    values: settingValues,
@@ -5215,7 +5216,10 @@ async function toggleSao2CandidateApproval(tableIndex) {
    collectedAt: data.created_at || '',
    reliability: reliability.level,
    confirmationNote: reliability.confirmationNote.trim(),
-   approvedDataSnapshot: JSON.stringify({
+approvedDataSnapshot: JSON.stringify({
+        machine: 'スロット ソードアート・オンラインII',
+ sourceUrl: data.source_url || '',
+    collectedAt: data.created_at || '',
     sourceHeading: item.heading,
     sourceRows: item.rows,
     name: heading,
@@ -5406,8 +5410,7 @@ const displayRows = edit
  取得日時：${esc(data.created_at || '不明')}<br>
  信頼性：${esc(reliabilityLevel)}<br>
  信頼性変更日時：${esc(reliabilityUpdatedAt)}<br>
- 確認内容：${esc(reliabilityConfirmationNote)}<br>
- <select
+ 確認内容・集計条件：${esc(reliabilityConfirmationNote)}<br> <select
  onchange="setSao2CandidateReliability('${esc(item.table_index)}', this.value)">
  <option value="未検証" ${reliabilityLevel === '未検証' ? 'selected' : ''}>未検証</option>
  <option value="出典照合済み" ${reliabilityLevel === '出典照合済み' ? 'selected' : ''}>出典照合済み</option>
@@ -5781,7 +5784,7 @@ function getApprovedSao2Reference() {
   payout: Number(item.payout)
  }));
 }
- function isSao2CandidateApprovalCurrent(candidate) {
+function isSao2CandidateApprovalCurrent(candidate) {
  if (!sao2PublicCandidateSourceData) return false;
 
  let snapshot;
@@ -5791,10 +5794,15 @@ function getApprovedSao2Reference() {
  } catch (error) {
   return false;
  }
+
  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
   return false;
  }
-   if (
+
+ if (
+  typeof snapshot.sourceUrl !== 'string' ||
+  typeof snapshot.collectedAt !== 'string' ||
+  typeof snapshot.machine !== 'string' ||
   typeof snapshot.sourceHeading !== 'string' ||
   !Array.isArray(snapshot.sourceRows) ||
   typeof snapshot.name !== 'string' ||
@@ -5804,7 +5812,8 @@ function getApprovedSao2Reference() {
  ) {
   return false;
  }
-   if (
+
+ if (
   snapshot.values.some(value =>
    typeof value !== 'number' ||
    !Number.isFinite(value) ||
@@ -5813,6 +5822,7 @@ function getApprovedSao2Reference() {
  ) {
   return false;
  }
+
  const items = Array.isArray(sao2PublicCandidateSourceData.complete_candidates)
   ? sao2PublicCandidateSourceData.complete_candidates
   : [];
@@ -5860,6 +5870,9 @@ function getApprovedSao2Reference() {
  }
 
  return (
+  snapshot.sourceUrl === (sao2PublicCandidateSourceData.source_url || '') &&
+  snapshot.collectedAt === (sao2PublicCandidateSourceData.created_at || '') &&
+  snapshot.machine === candidate.machine &&
   JSON.stringify(snapshot.sourceHeading) ===
    JSON.stringify(currentItem.heading) &&
   JSON.stringify(snapshot.sourceRows) ===
@@ -5877,9 +5890,7 @@ function getSettingIndicatorsForMachine(machine) {
 
  const reference = getApprovedSao2Reference();
 
- if (!reference || machine.name !== reference.machine) {
-  return indicators;
- }
+if (reference && machine.name === reference.machine) {
 
  const initialValues = [];
  const atValues = [];
@@ -5909,7 +5920,7 @@ function getSettingIndicatorsForMachine(machine) {
   method: '分母',
   values: atValues
  });
-
+ }
  const approvals = Array.isArray(db.sao2PublicCandidateApprovals)
   ? db.sao2PublicCandidateApprovals
   : [];
@@ -5917,6 +5928,7 @@ function getSettingIndicatorsForMachine(machine) {
  approvals.forEach(candidate => {
   if (
    candidate.approved !== true ||
+   candidate.machine !== machine.name ||
    !isSao2CandidateApprovalCurrent(candidate) ||
    candidate.reliability !== '重複・依存関係確認済み' ||
    !String(candidate.confirmationNote || '').trim() ||
