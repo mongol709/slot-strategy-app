@@ -5235,6 +5235,7 @@ scopeNote: reliability.scopeNote.trim(),
     sourceHeading: item.heading,
     sourceRows: item.rows,
     name: heading,
+    scopeNote: reliability.scopeNote.trim(),
     method: '分母',
     values: settingValues
    }),
@@ -5818,6 +5819,7 @@ function isSao2CandidateApprovalCurrent(candidate) {
   typeof snapshot.sourceHeading !== 'string' ||
   !Array.isArray(snapshot.sourceRows) ||
   typeof snapshot.name !== 'string' ||
+  typeof snapshot.scopeNote !== 'string' ||
   snapshot.method !== '分母' ||
   !Array.isArray(snapshot.values) ||
   snapshot.values.length !== 6
@@ -5890,6 +5892,7 @@ function isSao2CandidateApprovalCurrent(candidate) {
   JSON.stringify(snapshot.sourceRows) ===
    JSON.stringify(currentItem.rows) &&
   snapshot.name === currentHeading &&
+  snapshot.scopeNote === candidate.scopeNote &&
   snapshot.method === '分母' &&
   JSON.stringify(snapshot.values) ===
    JSON.stringify(currentValues)
