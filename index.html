@@ -5510,26 +5510,28 @@ const displayRows = edit
        </table>
       </div>
 
-      <div class="notice" style="margin-top:10px">
-       <b>候補データの編集</b>
+     <div class="notice" style="margin-top:10px">
+      <details>
+ <summary>候補データを編集する</summary>
 
-       <label>項目名</label>
-       <input
-        id="sao2EditHeading${esc(item.table_index)}"
-        value="${esc(displayHeading)}"
-       >
+ <label>項目名</label>
+ <input
+  id="sao2EditHeading${esc(item.table_index)}"
+  value="${esc(displayHeading)}"
+ >
 
-       <label>表データ（JSON形式）</label>
-       <textarea
-        id="sao2EditRows${esc(item.table_index)}"
-        rows="10"
-        style="width:100%;font-family:monospace"
-       >${esc(JSON.stringify(displayRows, null, 2))}</textarea>
+ <label>表データ（JSON形式）</label>
+ <textarea
+  id="sao2EditRows${esc(item.table_index)}"
+  rows="10"
+  style="width:100%;font-family:monospace"
+ >${esc(JSON.stringify(displayRows, null, 2))}</textarea>
 
-       <button class="action"
-        onclick="saveSao2CandidateEditFromForm('${esc(item.table_index)}')">
-        編集内容を保存
-       </button>
+ <button class="action"
+  onclick="saveSao2CandidateEditFromForm('${esc(item.table_index)}')">
+  編集内容を保存
+ </button>
+</details>
       </div>
 
      </div>
