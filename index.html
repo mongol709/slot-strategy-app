@@ -5443,6 +5443,9 @@ const displayRows = edit
     html += `
      <div class="item" style="margin-top:10px">
       <b>${esc(displayHeading)}</b>
+${(isHintCandidate || isPartialCandidate || isOtherCandidate)
+ ? '<div class="notice">閲覧専用データです。設定判別の計算には使用していません。</div>'
+ : ''}
 <div class="notice">
  分類：
  ${esc(classifySao2Candidate(
