@@ -240,7 +240,29 @@ th{color:var(--muted)}
   <button class="action" onclick="saveMachine()">機種データを保存</button>
   <button class="secondary" onclick="clearMachineForm()">入力をクリア</button>
  </div>
+<div class="card" style="margin-top:12px;background:var(--panel2)">
+ <h3>機種概要・ゲーム性情報</h3>
+ <p class="notice">
+  機種の特徴やゲームの流れを自由に登録できます。
+  設定判別・期待値計算には使用しません。
+ </p>
 
+ <label>ゲーム性・ゲームの流れ</label>
+ <textarea id="mGameFlow"
+  placeholder="例：通常時にポイントを貯めてCZを目指し、成功するとATへ突入"></textarea>
+
+ <label>通常時の特徴</label>
+ <textarea id="mNormalFeatures"
+  placeholder="例：レア役でCZ抽選、規定ゲーム数でチャンス"></textarea>
+
+ <label>AT・ARTの特徴</label>
+ <textarea id="mATFeatures"
+  placeholder="例：純増約○枚、セット継続型AT"></textarea>
+
+ <label>その他の機種メモ</label>
+ <textarea id="mGameMemo"
+  placeholder="自由に入力してください"></textarea>
+</div>
  <div class="card">
   <div class="row">
    <h2 style="flex:2">登録済み機種</h2>
@@ -1399,7 +1421,11 @@ function saveMachine() {
   settingIndicators:parseLines('mSettingIndicators','setting'),
   resetBenefits:parseLines('mResetBenefits','reset'),
     czs:parseLines('mCZs','cz'),
-  effects:parseLines('mEffects','演出')
+   effects:parseLines('mEffects','演出'),
+  gameFlow:$('mGameFlow').value,
+  normalFeatures:$('mNormalFeatures').value,
+  atFeatures:$('mATFeatures').value,
+  gameMemo:$('mGameMemo').value
 
  };
 
@@ -1421,7 +1447,8 @@ function clearMachineForm() {
 'editId','mName','mUnit','mFirst','mCeiling','mRankStartG',
   'mPayout','mCeilingPayout','mBase','mMemo',
   'r1','r2','r3','r4','r5','r6',
-  'mModes','mZones','mResetBenefits','mEffects'
+ 'mModes','mZones','mResetBenefits','mEffects',
+'mGameFlow','mNormalFeatures','mATFeatures','mGameMemo'
  ].forEach(id => $(id).value='');
 
  $('mType').value='スマスロ';
@@ -1458,6 +1485,10 @@ function editMachine(id) {
  $('mResetBenefits').value=formatLines(m.resetBenefits,'reset');
  $('mCZs').value=formatLines(m.czs,'cz');
  $('mEffects').value=formatLines(m.effects,'演出');
+  $('mGameFlow').value=m.gameFlow || '';
+ $('mNormalFeatures').value=m.normalFeatures || '';
+ $('mATFeatures').value=m.atFeatures || '';
+ $('mGameMemo').value=m.gameMemo || '';
  $('machineFormTitle').textContent='機種データを編集';
 
  document.querySelector('[data-tab="machines"]').click();
@@ -1606,6 +1637,43 @@ ${(m.dataSources || []).map(x=>{
        ${x.memo ? 'メモ：'+esc(x.memo) : ''}
       </div>
      `).join('') || '演出情報は未登録です。'}
+    </details>
+   </div>
+      <div class="notice">
+    <details>
+     <summary><b>【機種概要・ゲーム性】</b></summary>
+
+     ${m.gameFlow ? `
+      <div style="margin-top:6px">
+       <b>ゲーム性・ゲームの流れ</b><br>
+       ${esc(m.gameFlow)}
+      </div>
+     ` : ''}
+
+     ${m.normalFeatures ? `
+      <div style="margin-top:6px">
+       <b>通常時の特徴</b><br>
+       ${esc(m.normalFeatures)}
+      </div>
+     ` : ''}
+
+     ${m.atFeatures ? `
+      <div style="margin-top:6px">
+       <b>AT・ARTの特徴</b><br>
+       ${esc(m.atFeatures)}
+      </div>
+     ` : ''}
+
+     ${m.gameMemo ? `
+      <div style="margin-top:6px">
+       <b>その他の機種メモ</b><br>
+       ${esc(m.gameMemo)}
+      </div>
+     ` : ''}
+
+     ${!m.gameFlow && !m.normalFeatures && !m.atFeatures && !m.gameMemo
+      ? '機種概要は未登録です。'
+      : ''}
     </details>
    </div>
    <div class="row">
