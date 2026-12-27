@@ -5439,6 +5439,7 @@ const displayRows = edit
  : rows;
     const isHintCandidate = group[0].includes('示唆');
     const isPartialCandidate = group[0].includes('一部');
+    const isOtherCandidate = group[0].includes('その他');
     html += `
      <div class="item" style="margin-top:10px">
       <b>${esc(displayHeading)}</b>
@@ -5456,7 +5457,7 @@ const displayRows = edit
   group[0].includes('一部') ? 'partial_candidates' : ''
  ).note)}
 </div>
-${!(isHintCandidate || isPartialCandidate) ? `
+${!(isHintCandidate || isPartialCandidate || isOtherCandidate) ? `
       <div class="notice">
  表番号：${esc(item.table_index)}<br>
  出典：${esc(data.source_url || '不明')}<br>
@@ -5513,7 +5514,7 @@ ${!(isHintCandidate || isPartialCandidate) ? `
         </tbody>
        </table>
       </div>
-${!(isHintCandidate || isPartialCandidate) ? `
+${!(isHintCandidate || isPartialCandidate || isOtherCandidate) ? `
      <div class="notice" style="margin-top:10px">
       <details>
  <summary>候補データを編集する</summary>
