@@ -267,6 +267,13 @@ th{color:var(--muted)}
   <div class="row">
    <h2 style="flex:2">登録済み機種</h2>
    <input id="machineSearch" placeholder="機種名で検索" oninput="renderMachines()" style="flex:3">
+<select id="machineTypeFilter" onchange="renderMachines()" style="flex:2">
+ <option value="">すべてのタイプ</option>
+ <option value="スマスロ">スマスロ</option>
+ <option value="AT">AT</option>
+ <option value="ART">ART</option>
+ <option value="Aタイプ">Aタイプ</option>
+</select>
   </div>
   <div id="machineList"></div>
  </div>
@@ -1554,9 +1561,11 @@ function getSourceDateStatus(updatedAt) {
 }
 function renderMachines() {
  const q=($('machineSearch')?.value || '').toLowerCase();
+ const type= $('machineTypeFilter')?.value || '';
 
  const list=db.machines.filter(m =>
-  String(m.name || '').toLowerCase().includes(q)
+  String(m.name || '').toLowerCase().includes(q) &&
+  (!type || String(m.type || '').includes(type))
  );
 
  $('machineList').innerHTML=list.length
