@@ -5458,29 +5458,41 @@ const displayRows = edit
  表番号：${esc(item.table_index)}<br>
  出典：${esc(data.source_url || '不明')}<br>
  取得日時：${esc(data.created_at || '不明')}<br>
+<details>
+ <summary>信頼性・確認情報を管理</summary>
  信頼性：${esc(reliabilityLevel)}<br>
  信頼性変更日時：${esc(reliabilityUpdatedAt)}<br>
  確認内容：${esc(reliabilityConfirmationNote)}<br>
-集計条件：${esc(reliabilityScopeNote)}<br> <select
- onchange="setSao2CandidateReliability('${esc(item.table_index)}', this.value)">
- <option value="未検証" ${reliabilityLevel === '未検証' ? 'selected' : ''}>未検証</option>
- <option value="出典照合済み" ${reliabilityLevel === '出典照合済み' ? 'selected' : ''}>出典照合済み</option>
- <option value="数値・定義確認済み" ${reliabilityLevel === '数値・定義確認済み' ? 'selected' : ''}>数値・定義確認済み</option>
- <option value="重複・依存関係確認済み" ${reliabilityLevel === '重複・依存関係確認済み' ? 'selected' : ''}>重複・依存関係確認済み</option>
-</select><br>
+ 集計条件：${esc(reliabilityScopeNote)}<br>
+
+ <select
+  onchange="setSao2CandidateReliability('${esc(item.table_index)}', this.value)">
+  <option value="未検証" ${reliabilityLevel === '未検証' ? 'selected' : ''}>未検証</option>
+  <option value="出典照合済み" ${reliabilityLevel === '出典照合済み' ? 'selected' : ''}>出典照合済み</option>
+  <option value="数値・定義確認済み" ${reliabilityLevel === '数値・定義確認済み' ? 'selected' : ''}>数値・定義確認済み</option>
+  <option value="重複・依存関係確認済み" ${reliabilityLevel === '重複・依存関係確認済み' ? 'selected' : ''}>重複・依存関係確認済み</option>
+ </select>
+</details>
  承認状態：${approved ? '承認済み' : '未承認'}<br>
  ${approvalStale ? '<p class="notice">⚠ 承認時から公開元データが変更されています。再確認・再承認が必要です。</p>' : ''}
  承認日時：${esc(approvedAt)}<br>
+<details>
+ <summary>設定推測データの確認・承認管理</summary>
  確認状態：${reviewed ? '確認済み' : '未確認'}<br>
  確認日時：${esc(reviewedAt)}<br>
+ 承認状態：${approved ? '承認済み' : '未承認'}<br>
+ 承認日時：${esc(approvedAt)}<br>
+
  <button class="action"
   onclick="toggleSao2CandidateReview('${esc(item.table_index)}')">
   ${reviewed ? '確認を取り消す' : '確認済みにする'}
  </button>
+
  <button class="action"
   onclick="toggleSao2CandidateApproval('${esc(item.table_index)}')">
   ${approved ? '承認を取り消す' : '承認する'}
  </button>
+</details>
 </div>
       <div style="overflow-x:auto">
        <table>
