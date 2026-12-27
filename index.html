@@ -275,6 +275,13 @@ th{color:var(--muted)}
  <option value="Aタイプ">Aタイプ</option>
 </select>
   </div>
+  <select id="machineInfoFilter" onchange="renderMachines()" style="width:100%;margin-top:8px">
+ <option value="">すべての登録状況</option>
+ <option value="setting">設定判別データあり</option>
+ <option value="effects">演出情報あり</option>
+ <option value="overview">機種概要あり</option>
+ <option value="source">出典情報あり</option>
+</select>
   <div id="machineList"></div>
  </div>
 </section>
@@ -1561,11 +1568,19 @@ function getSourceDateStatus(updatedAt) {
 }
 function renderMachines() {
  const q=($('machineSearch')?.value || '').toLowerCase();
- const type= $('machineTypeFilter')?.value || '';
+ const type=$('machineTypeFilter')?.value || '';
+ const info=$('machineInfoFilter')?.value || '';
 
  const list=db.machines.filter(m =>
   String(m.name || '').toLowerCase().includes(q) &&
-  (!type || String(m.type || '').includes(type))
+  (!type || String(m.type || '').includes(type)) &&
+  (
+   !info ||
+   (info === 'setting' && (m.settingIndicators || []).length > 0) ||
+   (info === 'effects' && (m.effects || []).length > 0) ||
+   (info === 'overview' && (m.gameFlow || m.normalFeatures || m.atFeatures || m.gameMemo)) ||
+   (info === 'source' && (m.dataSources || []).length > 0)
+  )
  );
 
  $('machineList').innerHTML=list.length
