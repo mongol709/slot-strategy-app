@@ -5437,6 +5437,7 @@ const displayHeading = edit
 const displayRows = edit
  ? edit.rows
  : rows;
+    const isHintCandidate = group[0].includes('示唆');
     html += `
      <div class="item" style="margin-top:10px">
       <b>${esc(displayHeading)}</b>
@@ -5454,6 +5455,7 @@ const displayRows = edit
   group[0].includes('一部') ? 'partial_candidates' : ''
  ).note)}
 </div>
+${!isHintCandidate ? `
       <div class="notice">
  表番号：${esc(item.table_index)}<br>
  出典：${esc(data.source_url || '不明')}<br>
@@ -5494,6 +5496,7 @@ const displayRows = edit
  </button>
 </details>
 </div>
+` : ''}
       <div style="overflow-x:auto">
        <table>
         <tbody>
@@ -5509,7 +5512,7 @@ const displayRows = edit
         </tbody>
        </table>
       </div>
-
+${!isHintCandidate ? `
      <div class="notice" style="margin-top:10px">
       <details>
  <summary>候補データを編集する</summary>
@@ -5533,7 +5536,7 @@ const displayRows = edit
  </button>
 </details>
       </div>
-
+` : ''}
      </div>
     `;
    });
