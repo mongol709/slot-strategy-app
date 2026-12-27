@@ -1573,7 +1573,13 @@ function renderMachines() {
   <div class="item">
    <b>${esc(m.name)}</b>
    <span class="pill">${esc(m.type || '')}</span>
-
+<div class="notice">
+ 情報登録状況：
+ 設定判別 ${(m.settingIndicators || []).length ? 'あり' : 'なし'} ／
+ 演出 ${(m.effects || []).length ? 'あり' : 'なし'} ／
+ 機種概要 ${(m.gameFlow || m.normalFeatures || m.atFeatures || m.gameMemo) ? 'あり' : 'なし'} ／
+ 出典 ${(m.dataSources || []).length ? 'あり' : 'なし'}
+</div>
    <div class="notice">
     天井：${m.ceiling ?? '未登録'}G ／
     初当たり：${m.first ? '1/'+m.first : '未登録'} ／
