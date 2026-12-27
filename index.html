@@ -226,7 +226,16 @@ th{color:var(--muted)}
  <label>CZ情報</label>
  <textarea id="mCZs" placeholder="例：チャンスゾーンA,30,40,500,50,30&#10;例：チャンスゾーンB,20,50,700,100,40"></textarea>
 </div>
-
+<div class="card" style="margin-top:12px;background:var(--panel2)">
+ <h3>演出情報</h3>
+ <p class="notice">
+  1行につき1つの演出情報を登録します。
+  項目は「演出名,発生場面,演出内容,示唆内容,メモ」です。
+  設定判別の計算には使用しません。
+ </p>
+ <label>演出情報</label>
+ <textarea id="mEffects" placeholder="例：AT終了画面,AT終了時,キリト＆シノン,デフォルト,&#10;例：終了画面・制服,AT終了時,制服姿,奇数設定示唆,"></textarea>
+</div>
 
   <button class="action" onclick="saveMachine()">機種データを保存</button>
   <button class="secondary" onclick="clearMachineForm()">入力をクリア</button>
@@ -1208,10 +1217,21 @@ if (type === 'relation') {
   games
  };
 }
+if (type === '演出') {
+ if (!a[0] || !a[1] || !a[2]) return null;
+
+ return {
+  name:a[0],
+  scene:a[1],
+  description:a[2],
+  hint:a[3] || '',
+  memo:a[4] || ''
+ };
+}
+
   return null;
  });
 }
-
 function formatLines(items, type) {
  if (!Array.isArray(items)) return '';
  return items.map(x => {
@@ -1323,6 +1343,16 @@ if (type === 'relation') {
   ...(x.values || [])
  ].join(',');
 }
+    if (type === '演出') {
+   return [
+    x.name,
+    x.scene,
+    x.description,
+    x.hint || '',
+    x.memo || ''
+   ].join(',');
+  }
+
   return [x.name,x.probability,x.payout,x.games].join(',');
  }).join('\n');
 }
@@ -1368,7 +1398,8 @@ function saveMachine() {
   dataSources:parseLines('mDataSources','source'),
   settingIndicators:parseLines('mSettingIndicators','setting'),
   resetBenefits:parseLines('mResetBenefits','reset'),
-  czs:parseLines('mCZs','cz')
+    czs:parseLines('mCZs','cz'),
+  effects:parseLines('mEffects','演出')
 
  };
 
@@ -1390,7 +1421,7 @@ function clearMachineForm() {
 'editId','mName','mUnit','mFirst','mCeiling','mRankStartG',
   'mPayout','mCeilingPayout','mBase','mMemo',
   'r1','r2','r3','r4','r5','r6',
-  'mModes','mZones','mResetBenefits'
+  'mModes','mZones','mResetBenefits','mEffects'
  ].forEach(id => $(id).value='');
 
  $('mType').value='スマスロ';
@@ -1426,6 +1457,7 @@ function editMachine(id) {
  $('mSettingIndicators').value=formatLines(m.settingIndicators,'setting');
  $('mResetBenefits').value=formatLines(m.resetBenefits,'reset');
  $('mCZs').value=formatLines(m.czs,'cz');
+ $('mEffects').value=formatLines(m.effects,'演出');
  $('machineFormTitle').textContent='機種データを編集';
 
  document.querySelector('[data-tab="machines"]').click();
@@ -1560,6 +1592,20 @@ ${(m.dataSources || []).map(x=>{
       </div>
      `;
                 }).join('') || '出典情報は未登録です。'}
+    </details>
+   </div>
+      <div class="notice">
+    <details>
+     <summary><b>【演出情報】</b></summary>
+     ${(m.effects || []).map(x=>`
+      <div style="margin-top:6px">
+       <b>${esc(x.name)}</b><br>
+       発生場面：${esc(x.scene)}<br>
+       演出内容：${esc(x.description)}<br>
+       ${x.hint ? '示唆内容：'+esc(x.hint)+'<br>' : ''}
+       ${x.memo ? 'メモ：'+esc(x.memo) : ''}
+      </div>
+     `).join('') || '演出情報は未登録です。'}
     </details>
    </div>
    <div class="row">
