@@ -1525,8 +1525,9 @@ function renderMachines() {
      .map(([k,v]) => '設定'+k+' '+v+'%')
      .join(' / ') || '未登録'}
    </div>
-      <div class="notice">
-    <b>【設定判別データ】</b><br>
+   <div class="notice">
+    <details>
+     <summary><b>【設定判別データ】</b></summary>
     ${(m.settingIndicators || []).map(x=>`
      <div style="margin-top:6px">
       ${esc(x.name)}<br>
@@ -1537,6 +1538,7 @@ function renderMachines() {
       ).join(' ／ ')}
      </div>
     `).join('') || '設定判別データは未登録です。'}
+    </details>
    </div>
    <div class="notice">
     <b>【データ出典・信頼性】</b><br>
