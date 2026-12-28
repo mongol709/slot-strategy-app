@@ -1714,25 +1714,61 @@ function renderMachines() {
 
    <div class="notice">
     <details>
-     <summary><b>【データ出典・信頼性】</b></summary>
-${(m.dataSources || []).map(x=>{
-     const status=getSourceDateStatus(x.updatedAt);
-     return `
-      <div style="margin-top:6px">
-       ${esc(x.category)}：${esc(x.name)}<br>
-       出典：${esc(x.source)}<br>
-       更新日：${esc(x.updatedAt)} ／
-       信頼性：${esc(x.reliability)}<br>
-       更新状態：
-       <b>${esc(status.label)}</b>
-       ／
-       ${status.days===null || status.days<0
-        ? '経過日数不明'
-        : '更新から'+status.days+'日'}
-      </div>
-     `;
-                }).join('') || '出典情報は未登録です。'}
+
+     <summary><b>データ出典・信頼性</b>（${(m.dataSources || []).length}件）</summary>
+     ${(m.dataSources || []).map(x=>{
+      const status=getSourceDateStatus(x.updatedAt);
+      const statusColor=
+       status.days===null || status.days<0
+        ? '#6b7280'
+        : status.days<=30
+         ? '#166534'
+         : status.days<=90
+          ? '#92400e'
+          : '#991b1b';
+      const statusBg=
+       status.days===null || status.days<0
+        ? '#e5e7eb'
+        : status.days<=30
+         ? '#dcfce7'
+         : status.days<=90
+          ? '#fef3c7'
+          : '#fee2e2';
+      return `
+       <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
+        <b>${esc(x.name)}</b>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">
+         カテゴリ：${esc(x.category)}
+        </div>
+        <div style="margin-top:8px">
+         <div style="font-size:12px;color:var(--muted)">出典</div>
+         ${esc(x.source)}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
+         <div style="padding:8px;background:var(--panel);border-radius:6px">
+          <div style="font-size:12px;color:var(--muted)">更新日</div>
+          <b>${esc(x.updatedAt)}</b>
+         </div>
+         <div style="padding:8px;background:var(--panel);border-radius:6px">
+          <div style="font-size:12px;color:var(--muted)">信頼性</div>
+          <b>${esc(x.reliability)}</b>
+         </div>
+        </div>
+        <div style="margin-top:8px">
+         <span class="pill" style="background:${statusBg};color:${statusColor}">
+          ${esc(status.label)}
+         </span>
+         <span style="font-size:12px;color:var(--muted)">
+          ${status.days===null || status.days<0
+           ? '経過日数不明'
+           : '更新から'+status.days+'日'}
+         </span>
+        </div>
+       </div>
+      `;
+     }).join('') || '出典情報は未登録です。'}
     </details>
+
    </div>
       <div class="notice">
     <details>
