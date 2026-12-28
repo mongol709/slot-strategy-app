@@ -159,9 +159,98 @@ jobs:
           print("表番号の重複: なし")
           print("候補データ検査成功")
           PY
+      - name: 既存データとの新旧差分検査
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          old_path = "data/candidates/sao2-candidates.json"
+          new_path = "sao2-candidates/sao2-candidates.json"
+
+          with open(old_path, encoding="utf-8") as f:
+              old_data = json.load(f)
+
+          with open(new_path, encoding="utf-8") as f:
+              new_data = json.load(f)
+
+          categories = [
+              "complete_candidates",
+              "partial_candidates",
+              "hint_candidates",
+              "other_tables"
+          ]
+
+          old_items = {}
+          for category in categories:
+              for item in old_data.get(category, []):
+                  old_items[str(item["table_index"])] = item
+
+          new_items = {
+              str(item["table_index"]): item
+              for item in new_data
+          }
+
+          old_indexes = set(old_items)
+          new_indexes = set(new_items)
+
+          added = sorted(new_indexes - old_indexes)
+          removed = sorted(old_indexes - new_indexes)
+
+          changed = []
+          unchanged = []
+
+          for index in sorted(old_indexes & new_indexes):
+              old_item = old_items[index]
+              new_item = new_items[index]
+
+              differences = []
+
+              if old_item.get("heading") != new_item.get("heading"):
+                  differences.append("見出し")
+
+              if old_item.get("rows") != new_item.get("rows"):
+                  differences.append("表データ")
+
+              if differences:
+                  changed.append({
+                      "table_index": index,
+                      "differences": differences
+                  })
+              else:
+                  unchanged.append(index)
+
+          result = {
+              "old_count": len(old_items),
+              "new_count": len(new_items),
+              "added": added,
+              "removed": removed,
+              "changed": changed,
+              "unchanged": unchanged,
+              "notice": "差分は自動検出結果です。数値変更の確定には出典確認が必要です。"
+          }
+
+          os.makedirs("sao2-candidates", exist_ok=True)
+
+          with open(
+              "sao2-candidates/sao2-candidates-diff.json",
+              "w",
+              encoding="utf-8"
+          ) as f:
+              json.dump(result, f, ensure_ascii=False, indent=2)
+
+          print("===== 新旧差分検査 =====")
+          print("既存データ:", len(old_items))
+          print("今回取得:", len(new_items))
+          print("新規:", added)
+          print("削除:", removed)
+          print("変更:", changed)
+          print("変更なし:", len(unchanged))
+          print("差分検査完了")
+          PY
       - name: 収集候補データを保存
         uses: actions/upload-artifact@v4
         with:
           name: sao2-public-candidates
-          path: sao2-candidates/sao2-candidates.json
+          path: sao2-candidates/
           retention-days: 14
