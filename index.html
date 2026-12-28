@@ -1660,11 +1660,22 @@ function renderMachines() {
    </div>
 
    <div class="notice">
-    モード：${(m.modes || []).length}件 ／
-    ゾーン：${(m.zones || []).length}件 ／
-    リセット恩恵：${(m.resetBenefits || []).length}件
+    <b>攻略情報</b>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px">
+     <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">モード</div>
+      <b>${(m.modes || []).length}件</b>
+     </div>
+     <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">ゾーン</div>
+      <b>${(m.zones || []).length}件</b>
+     </div>
+     <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">リセット恩恵</div>
+      <b>${(m.resetBenefits || []).length}件</b>
+     </div>
+    </div>
    </div>
-
    <div class="notice">
     出玉率：
     ${Object.entries(m.rates || {})
