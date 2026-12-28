@@ -9,10 +9,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: リポジトリの取得
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: 既存候補データの取得
+        run: |
+          mkdir -p data/candidates
+          curl -fL --retry 3 \
+            https://raw.githubusercontent.com/mongol709/slot-strategy-app/main/data/candidates/sao2-candidates.json \
+            -o data/candidates/sao2-candidates.json
+          echo "既存候補データの取得成功"
+          ls -lh data/candidates/sao2-candidates.json
       - name: 公式画像の取得
         run: |
           URL="https://www.daitogiken.com/contents/product/slot/sao2/img/info/info9_basic.jpg"
