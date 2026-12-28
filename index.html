@@ -1785,7 +1785,43 @@ async function loadSao2DiffHistory() {
    const removedCount = (x.removed || []).length;
    const changedCount = (x.changed || []).length;
    const hasDiff = addedCount + removedCount + changedCount > 0;
+   const changedValueSummary = (x.changed || []).map(v => {
+    const oldRows = v.details?.['表データ']?.['変更前'];
+    const newRows = v.details?.['表データ']?.['変更後'];
 
+    if (!Array.isArray(oldRows) || !Array.isArray(newRows)) {
+     return '';
+    }
+
+    const changes = [];
+
+    oldRows.forEach(oldRow => {
+     const setting = oldRow['設定'];
+
+     const newRow = newRows.find(row =>
+      String(row['設定']) === String(setting)
+     );
+
+     if (!newRow) return;
+
+     Object.keys({ ...oldRow, ...newRow }).forEach(key => {
+      if (key === '設定') return;
+
+      if (String(oldRow[key] ?? '') !== String(newRow[key] ?? '')) {
+       changes.push(
+        `設定${setting} ${key}：${oldRow[key] ?? 'なし'} → ${newRow[key] ?? 'なし'}`
+       );
+      }
+     });
+    });
+
+    return changes.length
+     ? `<div style="margin-top:6px">
+         <b>${esc(v.heading || '見出し不明')}</b><br>
+         ${changes.map(value => esc(value)).join('<br>')}
+        </div>`
+     : '';
+   }).join('');
    return `
     <div class="notice" style="margin-top:8px;border-left:5px solid ${hasDiff ? '#dc2626' : '#16a34a'};padding-left:10px">
      <div style="margin-bottom:8px">
@@ -1803,8 +1839,7 @@ async function loadSao2DiffHistory() {
      変更：${(x.changed || []).length}件 ／
      変更なし：${esc(x.unchanged_count ?? 0)}件
      ${hasDiff ? `
-      <div style="margin-top:10px;padding:8px;background:var(--panel2);border-radius:8px">
-       <b>変更内容の概要</b><br>
+      <div style="margin-top:10px;padding:8px;background:var(--panel2);border-radius:       <b>変更内容の概要</b><br>
        ${(x.added || []).length
         ? '<b>新規：</b>' + (x.added || []).map(v => esc(v.heading || '見出し不明')).join('、') + '<br>'
         : ''}
@@ -1814,6 +1849,7 @@ async function loadSao2DiffHistory() {
        ${(x.changed || []).length
         ? '<b>変更：</b>' + (x.changed || []).map(v => esc(v.heading || '見出し不明')).join('、')
         : ''}
+       ${changedValueSummary}
       </div>
      ` : ''}
      <details style="margin-top:8px">
