@@ -211,17 +211,34 @@ jobs:
               new_item = new_items[index]
 
               differences = []
+              detail = {}
 
-              if old_item.get("heading") != new_item.get("heading"):
+              old_heading = str(old_item.get("heading", "")).strip()
+              new_heading = str(new_item.get("heading", "")).strip()
+
+              if old_heading != new_heading:
                   differences.append("見出し")
+                  detail["見出し"] = {
+                      "変更前": old_heading,
+                      "変更後": new_heading
+                  }
 
-              if old_item.get("rows") != new_item.get("rows"):
+              old_rows = old_item.get("rows", [])
+              new_rows = new_item.get("rows", [])
+
+              if old_rows != new_rows:
                   differences.append("表データ")
+                  detail["表データ"] = {
+                      "変更前": old_rows,
+                      "変更後": new_rows
+                  }
 
               if differences:
                   changed.append({
                       "table_index": index,
-                      "differences": differences
+                      "heading": new_heading or old_heading,
+                      "differences": differences,
+                      "details": detail
                   })
               else:
                   unchanged.append(index)
