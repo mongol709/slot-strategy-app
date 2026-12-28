@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: リポジトリの取得
+        uses: actions/checkout@v4
       - name: 公式画像の取得
         run: |
           URL="https://www.daitogiken.com/contents/product/slot/sao2/img/info/info9_basic.jpg"
