@@ -1677,10 +1677,17 @@ function renderMachines() {
     </div>
    </div>
    <div class="notice">
-    出玉率：
-    ${Object.entries(m.rates || {})
-     .map(([k,v]) => '設定'+k+' '+v+'%')
-     .join(' / ') || '未登録'}
+    <b>設定別出玉率</b>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px">
+     ${Object.entries(m.rates || {}).length
+      ? Object.entries(m.rates || {}).map(([k,v]) => `
+       <div style="padding:8px;background:var(--panel2);border-radius:8px;text-align:center">
+        <div style="font-size:12px;color:var(--muted)">設定${esc(k)}</div>
+        <b>${esc(v)}%</b>
+       </div>
+      `).join('')
+      : '<div>未登録</div>'}
+    </div>
    </div>
    <div class="notice">
     <details>
