@@ -203,6 +203,22 @@ jobs:
           added = sorted(new_indexes - old_indexes)
           removed = sorted(old_indexes - new_indexes)
 
+          added_details = []
+          for index in added:
+              item = new_items[index]
+              added_details.append({
+                  "table_index": index,
+                  "heading": item.get("heading", "")
+              })
+
+          removed_details = []
+          for index in removed:
+              item = old_items[index]
+              removed_details.append({
+                  "table_index": index,
+                  "heading": item.get("heading", "")
+              })
+
           changed = []
           unchanged = []
 
@@ -247,12 +263,13 @@ jobs:
               "old_count": len(old_items),
               "new_count": len(new_items),
               "added": added,
+              "added_details": added_details,
               "removed": removed,
+              "removed_details": removed_details,
               "changed": changed,
               "unchanged": unchanged,
               "notice": "差分は自動検出結果です。数値変更の確定には出典確認が必要です。"
           }
-
           os.makedirs("sao2-candidates", exist_ok=True)
 
           with open(
