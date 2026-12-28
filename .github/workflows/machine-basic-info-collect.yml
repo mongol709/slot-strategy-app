@@ -1,0 +1,146 @@
+
+name: 機種基本情報の自動収集
+
+on:
+  workflow_dispatch:
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 公開情報の取得
+        run: |
+          pip install requests beautifulsoup4
+
+          python3 - <<'PY'
+          import requests
+          import json
+          import re
+          from bs4 import BeautifulSoup
+          from datetime import datetime, timezone
+
+          urls = {
+              "official": "https://www.universal-777.com/product/slot/basilisk4/",
+              "pachimaga": "https://pachimaga.com/free/mach/maker-s/across/l_basilisk4.php"
+          }
+
+          headers = {
+              "User-Agent": "Mozilla/5.0"
+          }
+
+          pages = {}
+
+          for name, url in urls.items():
+              response = requests.get(
+                  url,
+                  headers=headers,
+                  timeout=30
+              )
+              response.raise_for_status()
+
+              soup = BeautifulSoup(
+                  response.text,
+                  "html.parser"
+              )
+
+              title = (
+                  soup.title.get_text(" ", strip=True)
+                  if soup.title else ""
+              )
+
+              pages[name] = {
+                  "url": url,
+                  "title": title,
+                  "text": soup.get_text(" ", strip=True),
+                  "tables": [
+                      [
+                          [
+                              cell.get_text(" ", strip=True)
+                              for cell in row.find_all(["th", "td"])
+                          ]
+                          for row in table.find_all("tr")
+                      ]
+                      for table in soup.find_all("table")
+                  ]
+              }
+
+              print(name, "取得成功:", title)
+
+          official = pages["official"]["text"]
+          source = pages["pachimaga"]["text"]
+
+          if "バジリスク" not in official:
+              raise RuntimeError("公式ページの機種名を確認できません")
+
+          if "バジリスク" not in source:
+              raise RuntimeError("解析ページの機種名を確認できません")
+
+          if "1/334.7" not in source:
+              raise RuntimeError("AT初当たり数値を確認できません")
+
+          if "1200G" not in source:
+              raise RuntimeError("天井数値を確認できません")
+
+          date_match = re.search(
+              r"導入予定\s*([0-9.]+)",
+              source
+          )
+
+          candidate = {
+              "machine": "スマスロ バジリスク～甲賀忍法帖～Ⅳ",
+              "maker": "アクロス",
+              "machine_type": "スマスロAT機",
+              "release_date": (
+                  date_match.group(1)
+                  if date_match else None
+              ),
+              "collected_at": datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              "approval_status": "pending",
+              "approved": False,
+              "sources": {
+                  name: {
+                      "url": page["url"],
+                      "title": page["title"]
+                  }
+                  for name, page in pages.items()
+              },
+              "raw_tables": pages["pachimaga"]["tables"],
+              "notes": [
+                  "自動取得候補。登録前に内容確認が必要。",
+                  "未確認の数値は補完しない。",
+                  "設定判別への自動反映は禁止。"
+              ]
+          }
+
+          import os
+          os.makedirs("machine-candidates", exist_ok=True)
+
+          with open(
+              "machine-candidates/machine-basic-candidate.json",
+              "w",
+              encoding="utf-8"
+          ) as f:
+              json.dump(
+                  candidate,
+                  f,
+                  ensure_ascii=False,
+                  indent=2
+              )
+
+          print("===== 自動取得成功 =====")
+          print("機種:", candidate["machine"])
+          print("メーカー:", candidate["maker"])
+          print("公開テーブル数:", len(candidate["raw_tables"]))
+          print("承認状態:", candidate["approval_status"])
+          PY
+
+      - name: 取得候補JSONを保存
+        uses: actions/upload-artifact@v4
+        with:
+          name: machine-basic-candidate
+          path: machine-candidates/
+          retention-days: 14
