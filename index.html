@@ -1803,33 +1803,34 @@ function renderMachines() {
    </div>
       <div class="notice">
     <details>
-     <summary><b>【機種概要・ゲーム性】</b></summary>
+
+     <summary><b>機種概要・ゲーム性</b></summary>
 
      ${m.gameFlow ? `
-      <div style="margin-top:6px">
-       <b>ゲーム性・ゲームの流れ</b><br>
-       ${esc(m.gameFlow)}
+      <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
+       <b>ゲーム性・ゲームの流れ</b>
+       <div style="margin-top:6px">${esc(m.gameFlow)}</div>
       </div>
      ` : ''}
 
      ${m.normalFeatures ? `
-      <div style="margin-top:6px">
-       <b>通常時の特徴</b><br>
-       ${esc(m.normalFeatures)}
+      <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
+       <b>通常時の特徴</b>
+       <div style="margin-top:6px">${esc(m.normalFeatures)}</div>
       </div>
      ` : ''}
 
      ${m.atFeatures ? `
-      <div style="margin-top:6px">
-       <b>AT・ARTの特徴</b><br>
-       ${esc(m.atFeatures)}
+      <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
+       <b>AT・ARTの特徴</b>
+       <div style="margin-top:6px">${esc(m.atFeatures)}</div>
       </div>
      ` : ''}
 
      ${m.gameMemo ? `
-      <div style="margin-top:6px">
-       <b>その他の機種メモ</b><br>
-       ${esc(m.gameMemo)}
+      <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
+       <b>その他の機種メモ</b>
+       <div style="margin-top:6px">${esc(m.gameMemo)}</div>
       </div>
      ` : ''}
 
@@ -1837,6 +1838,7 @@ function renderMachines() {
       ? '機種概要は未登録です。'
       : ''}
     </details>
+
    </div>
    <div class="row">
     <button class="secondary" onclick="editMachine('${esc(m.id)}')">編集</button>
