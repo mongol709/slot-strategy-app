@@ -1783,10 +1783,27 @@ async function loadSao2DiffHistory() {
        ).join('<br>') || 'なし'}
        <br><br>
        <b>変更</b><br>
-       ${(x.changed || []).map(v =>
-        esc(v.heading || '見出し不明') +
-        '：' + esc((v.differences || []).join('・'))
-       ).join('<br>') || 'なし'}
+
+       ${(x.changed || []).map(v => `
+        <div style="margin-top:10px;padding:8px;border:1px solid var(--border);border-radius:8px">
+         <b>${esc(v.heading || '見出し不明')}</b><br>
+         変更項目：${esc((v.differences || []).join('・'))}
+         ${Object.entries(v.details || {}).map(([key, value]) => `
+          <div style="margin-top:8px">
+           <b>${esc(key)}</b>
+           <div style="margin-top:4px">
+            <b>変更前</b>
+            <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(value['変更前'], null, 2))}</div>
+           </div>
+           <div style="margin-top:6px">
+            <b>変更後</b>
+            <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(value['変更後'], null, 2))}</div>
+           </div>
+          </div>
+         `).join('')}
+        </div>
+       `).join('') || 'なし'}
+
       </div>
      </details>
     </div>
