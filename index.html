@@ -289,6 +289,10 @@ th{color:var(--muted)}
    <button class="secondary" onclick="loadSao2DiffHistory()" style="margin-bottom:8px">
     履歴を再読み込み
    </button>
+   <select id="sao2DiffFilter" onchange="loadSao2DiffHistory()" style="margin-bottom:8px">
+    <option value="all">すべて表示</option>
+    <option value="diff">差分ありのみ表示</option>
+   </select>
    <div id="sao2DiffHistory">
     <p class="notice">履歴データを読み込む準備中です。</p>
    </div>
@@ -1754,7 +1758,22 @@ async function loadSao2DiffHistory() {
    return;
   }
 
-  area.innerHTML = history.map(x => {
+  const filter = $('sao2DiffFilter')?.value || 'all';
+
+  const filteredHistory = filter === 'diff'
+   ? history.filter(x =>
+      (x.added || []).length +
+      (x.removed || []).length +
+      (x.changed || []).length > 0
+     )
+   : history;
+
+  if (!filteredHistory.length) {
+   area.innerHTML = '<p class="notice">差分のある検査履歴はありません。</p>';
+   return;
+  }
+
+    area.innerHTML = filteredHistory.map(x => {
    const date = x.checked_at
     ? new Date(x.checked_at).toLocaleString('ja-JP', {
        timeZone: 'Asia/Tokyo'
