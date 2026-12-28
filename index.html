@@ -1689,21 +1689,29 @@ function renderMachines() {
       : '<div>未登録</div>'}
     </div>
    </div>
+
    <div class="notice">
     <details>
-     <summary><b>【設定判別データ】</b></summary>
-    ${(m.settingIndicators || []).map(x=>`
-     <div style="margin-top:6px">
-      ${esc(x.name)}<br>
-      判別方式：${esc(x.method)}<br>
-      ${x.values.map((v,i)=>
-       '設定'+(i+1)+'：'+
-       (x.method==='分母'?'1/'+v:v+'%')
-      ).join(' ／ ')}
-     </div>
-    `).join('') || '設定判別データは未登録です。'}
+     <summary><b>設定判別データ</b>（${(m.settingIndicators || []).length}項目）</summary>
+     ${(m.settingIndicators || []).map(x=>`
+      <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
+       <b>${esc(x.name)}</b>
+       <div style="font-size:12px;color:var(--muted);margin-top:4px">
+        判別方式：${esc(x.method)}
+       </div>
+       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">
+        ${x.values.map((v,i)=>`
+         <div style="padding:7px;background:var(--panel);border-radius:6px;text-align:center">
+          <div style="font-size:12px;color:var(--muted)">設定${i+1}</div>
+          <b>${x.method==='分母'?'1/'+esc(v):esc(v)+'%'}</b>
+         </div>
+        `).join('')}
+       </div>
+      </div>
+     `).join('') || '設定判別データは未登録です。'}
     </details>
    </div>
+
    <div class="notice">
     <details>
      <summary><b>【データ出典・信頼性】</b></summary>
