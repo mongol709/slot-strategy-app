@@ -1628,9 +1628,21 @@ function renderMachines() {
     </div>
    </div>
    <div class="notice">
-    天井：${m.ceiling ?? '未登録'}G ／
-    初当たり：${m.first ? '1/'+m.first : '未登録'} ／
-    コイン単価：${m.unit ?? '未登録'}円
+    <b>基本スペック</b>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px">
+     <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">天井</div>
+      <b>${m.ceiling ?? '未登録'}G</b>
+     </div>
+     <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">初当たり</div>
+      <b>${m.first ? '1/'+m.first : '未登録'}</b>
+     </div>
+     <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">コイン単価</div>
+      <b>${m.unit ?? '未登録'}円</b>
+     </div>
+    </div>
    </div>
 
    <div class="notice">
