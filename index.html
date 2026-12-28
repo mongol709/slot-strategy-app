@@ -1646,8 +1646,17 @@ function renderMachines() {
    </div>
 
    <div class="notice">
-    通常当選：${m.payout ?? '未登録'}枚 ／
-    天井：${m.ceilingPayout ?? m.payout ?? '未登録'}枚
+    <b>獲得枚数の目安</b>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
+     <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">通常当選時</div>
+      <b>${m.payout ?? '未登録'}枚</b>
+     </div>
+     <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">天井到達時</div>
+      <b>${m.ceilingPayout ?? m.payout ?? '未登録'}枚</b>
+     </div>
+    </div>
    </div>
 
    <div class="notice">
