@@ -80,7 +80,9 @@ jobs:
           if "1/334.7" not in source:
               raise RuntimeError("AT初当たり数値を確認できません")
 
-          if "1200G" not in source:
+          normalized_source = re.sub(r"[\s,，]", "", source)
+
+          if not re.search(r"1200G", normalized_source):
               raise RuntimeError("天井数値を確認できません")
 
           date_match = re.search(
