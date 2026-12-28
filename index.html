@@ -1758,9 +1758,21 @@ async function loadSao2DiffHistory() {
       })
     : '日時不明';
 
+
+   const addedCount = (x.added || []).length;
+   const removedCount = (x.removed || []).length;
+   const changedCount = (x.changed || []).length;
+   const hasDiff = addedCount + removedCount + changedCount > 0;
+
    return `
     <div class="notice" style="margin-top:8px">
+     <div style="margin-bottom:8px">
+      ${hasDiff
+       ? '<b style="color:#dc2626">⚠ 差分あり：データ変更を検出</b>'
+       : '<b style="color:#16a34a">✓ 変更なし：データに変更はありません</b>'}
+     </div>
      <b>検査日時：${esc(date)}</b><br>
+
      実行番号：#${esc(x.run_number ?? '不明')}<br>
      既存データ：${esc(x.old_count ?? 0)}件 ／
      取得データ：${esc(x.new_count ?? 0)}件<br>
