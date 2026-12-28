@@ -283,6 +283,14 @@ th{color:var(--muted)}
  <option value="source">出典情報あり</option>
 </select>
   <div id="machineList"></div>
+  
+  <div class="card" style="margin-top:12px">
+   <h3>SAO2 差分検査履歴</h3>
+   <div id="sao2DiffHistory">
+    <p class="notice">履歴データを読み込む準備中です。</p>
+   </div>
+  </div>
+
  </div>
 </section>
 
@@ -1713,6 +1721,83 @@ ${(m.dataSources || []).map(x=>{
   </div>
  `).join('')
  : '<p class="notice">機種データはまだありません。</p>';
+}
+
+// ===== SAO2 差分検査履歴 =====
+
+async function loadSao2DiffHistory() {
+ const area = $('sao2DiffHistory');
+ if (!area) return;
+
+ area.innerHTML = '<p class="notice">履歴を読み込み中...</p>';
+
+ try {
+  const response = await fetch(
+   './data/history/sao2-candidate-diff-history.json',
+   { cache: 'no-store' }
+  );
+
+  if (!response.ok) {
+   throw new Error('HTTP ' + response.status);
+  }
+
+  const data = await response.json();
+  const history = Array.isArray(data.history)
+   ? [...data.history].reverse()
+   : [];
+
+  if (!history.length) {
+   area.innerHTML = '<p class="notice">検査履歴はまだありません。</p>';
+   return;
+  }
+
+  area.innerHTML = history.map(x => {
+   const date = x.checked_at
+    ? new Date(x.checked_at).toLocaleString('ja-JP', {
+       timeZone: 'Asia/Tokyo'
+      })
+    : '日時不明';
+
+   return `
+    <div class="notice" style="margin-top:8px">
+     <b>検査日時：${esc(date)}</b><br>
+     実行番号：#${esc(x.run_number ?? '不明')}<br>
+     既存データ：${esc(x.old_count ?? 0)}件 ／
+     取得データ：${esc(x.new_count ?? 0)}件<br>
+     新規：${(x.added || []).length}件 ／
+     削除：${(x.removed || []).length}件 ／
+     変更：${(x.changed || []).length}件 ／
+     変更なし：${esc(x.unchanged_count ?? 0)}件
+
+     <details style="margin-top:8px">
+      <summary>検査結果の詳細</summary>
+      <div style="margin-top:6px">
+       <b>新規追加</b><br>
+       ${(x.added || []).map(v =>
+        esc(v.heading || '見出し不明')
+       ).join('<br>') || 'なし'}
+       <br><br>
+       <b>削除</b><br>
+       ${(x.removed || []).map(v =>
+        esc(v.heading || '見出し不明')
+       ).join('<br>') || 'なし'}
+       <br><br>
+       <b>変更</b><br>
+       ${(x.changed || []).map(v =>
+        esc(v.heading || '見出し不明') +
+        '：' + esc((v.differences || []).join('・'))
+       ).join('<br>') || 'なし'}
+      </div>
+     </details>
+    </div>
+   `;
+  }).join('');
+
+ } catch (error) {
+  console.error('SAO2差分検査履歴の読み込み失敗:', error);
+  area.innerHTML =
+   '<p class="notice">履歴を読み込めませんでした。通信状態や保存先を確認してください。</p>';
+ }
 }
 
 // ===== 計算画面 =====
@@ -6347,9 +6432,10 @@ function renderAll() {
  }
 
  updateTotalSelectors();
- 
+
  renderMachines();
- renderSessions();
+ loadSao2DiffHistory();
+ renderSessions(); 
  renderSettingSessions();
  renderSettingCandidates();
  updateExtraSelectors();
