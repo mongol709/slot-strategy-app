@@ -293,4 +293,4 @@ jobs:
         with:
           name: sao2-public-candidates
           path: sao2-candidates/
-          retention-days: 14
+          retention-days: 90
