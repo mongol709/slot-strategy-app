@@ -39,7 +39,7 @@ jobs:
           elif machine_key == "hokuto":
               urls = {
                   "official": "https://www.sammy.co.jp/japanese/products/pachislot/index.html",
-                  "pachimaga": "https://1geki.jp/slot/s_sma_hokutonoken/"
+                  "analysis": "https://1geki.jp/slot/s_sma_hokutonoken/"
               }
           headers = {
               "User-Agent": "Mozilla/5.0"
@@ -84,7 +84,13 @@ jobs:
               print(name, "取得成功:", title)
 
           official = pages["official"]["text"]
-          source = pages["pachimaga"]["text"]
+
+          if machine_key == "basilisk4":
+              source_key = "pachimaga"
+          elif machine_key == "hokuto":
+              source_key = "analysis"
+
+          source = pages[source_key]["text"]
 
           if machine_key == "basilisk4":
               machine_keyword = "バジリスク"
@@ -117,7 +123,7 @@ jobs:
               raise RuntimeError("天井数値を確認できません")
 
           date_match = re.search(
-              r"(?:導入予定|導入日)\s*([0-9.]+)",
+              r"(?:導入予定|導入日)\s*[|｜]?\s*([0-9]{4})[年./-]([0-9]{1,2})[月./-]([0-9]{1,2})日?",
               source
           )
 
@@ -136,7 +142,7 @@ jobs:
               "maker": maker_name,
               "machine_type": "スマスロAT機",
               "release_date": (
-                  date_match.group(1)
+                  f"{date_match.group(1)}-{int(date_match.group(2)):02d}-{int(date_match.group(3)):02d}"
                   if date_match else None
               ),
               "collected_at": datetime.now(
@@ -163,7 +169,7 @@ jobs:
           os.makedirs("machine-candidates", exist_ok=True)
 
           with open(
-              "machine-candidates/machine-basic-candidate.json",
+              f"machine-candidates/{machine_key}-machine-basic-candidate.json",
               "w",
               encoding="utf-8"
           ) as f:
@@ -184,6 +190,6 @@ jobs:
       - name: 取得候補JSONを保存
         uses: actions/upload-artifact@v4
         with:
-          name: machine-basic-candidate
+          name: ${{ inputs.machine }}-machine-basic-candidate
           path: machine-candidates/
           retention-days: 14
