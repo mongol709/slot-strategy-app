@@ -6910,8 +6910,29 @@ $('mReleaseDate').value =
 
      if (gameFlow.length >= 30) {
       $('mGameFlow').value = gameFlow.slice(0, 700);
+
+      // 通常時の特徴を抽出
+      const normalStart = gameFlow.indexOf('通常時');
+      const atStart = gameFlow.indexOf('AT「バジリスクタイム');
+
+      if (normalStart >= 0) {
+       const normalText = gameFlow.slice(
+        normalStart,
+        atStart > normalStart ? atStart : undefined
+       );
+
+       $('mNormalFeatures').value =
+        normalText.trim().slice(0, 500);
+      }
+
+      // AT・ARTの特徴を抽出
+      if (atStart >= 0) {
+       const atText = gameFlow.slice(atStart);
+
+       $('mATFeatures').value =
+        atText.trim().slice(0, 500);
+      }
      }
-    }
     // 天井ゲーム数を取得
 const allRows = (data.raw_tables || []).flat(1);
 
