@@ -6929,8 +6929,19 @@ $('mReleaseDate').value =
       if (atStart >= 0) {
        const atText = gameFlow.slice(atStart);
 
+       // 後続する通常時の解説を除外
+       const normalEnd = atText.search(
+        /通常時はレア小役|通常時のレア小役/
+       );
+
+       const atFeatures = (
+        normalEnd >= 0
+         ? atText.slice(0, normalEnd)
+         : atText
+       ).trim();
+
        $('mATFeatures').value =
-        atText.trim().slice(0, 500);
+        atFeatures.slice(0, 500);
       }
      }
     }
