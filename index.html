@@ -6943,12 +6943,17 @@ const flowDisplay = (
 )
  .replace(/^広告の下にコンテンツが続きます。\s*/, '')
  .replace(/通常時はレア小役でBT直撃とCZを同時に抽選している。[\s\S]*$/, '')
+ .replace(/通常時のレア小役で直撃\s*CZ成功でBTへ/g, '')
+ .replace(/10G＋α\s*開眼チャレンジ/g, '10G＋α')
+ .replace(/10G＋α\s*破幻チャレンジ/g, '10G＋α')
+ .replace(/レア小役\s+でBT直撃/g, 'レア小役でBT直撃')
  .replace(/\s*STRATEGY\s*$/, '')
-  .replace(/(^|\s)通常時\s+レア小役/g, '\n\n【通常時】\nレア小役')
+ .replace(/(^|\s)通常時\s+レア小役/g, '\n\n【通常時】\nレア小役')
  .replace(/CZ｜\s*10G\s*[＋+]\s*α\s*開眼\s*チャレンジ/g, '\n\n【CZ：開眼チャレンジ】\n10G＋α 開眼チャレンジ')
  .replace(/CZ｜\s*10G\s*[＋+]\s*α\s*破幻\s*チャレンジ/g, '\n\n【CZ：破幻チャレンジ】\n10G＋α 破幻チャレンジ') .replace(/(?<!報酬ジャッジへ\s)AT「バジリスクタイム」(?=\s+2パート)/g, '\n\n【AT「バジリスクタイム」】\n')
  .replace(/(?<!終了後\s)真瞳術チャンス(?=\s+上乗せ特化ゾーン)/g, '\n\n【真瞳術チャンス】\n')
  .replace(/AT「真バジリスクタイム」(?=\s+上位AT)/g, '\n\n【AT「真バジリスクタイム」】\n')
+ .replace(/[ \t]{2,}/g, ' ')
  .trim();
 
 $('mGameFlow').value = flowDisplay.slice(0, 700);
