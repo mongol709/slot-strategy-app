@@ -6867,12 +6867,20 @@ $('mReleaseDate').value =
     // 機種概要・ゲーム性情報を取得
     const rawText = String(data.raw_text || '');
 
-    // 機種概要の見出しを検索
-    const overviewIndex = rawText.indexOf('◆機種概要');
+// 機種概要の見出しを検索
+const basicIndex = rawText.indexOf('BASIC INFORMATION');
+
+const overviewHeading = basicIndex >= 0
+ ? '機種概要'
+ : '◆機種概要';
+
+const overviewIndex = basicIndex >= 0
+ ? rawText.indexOf(overviewHeading, basicIndex)
+ : rawText.indexOf(overviewHeading);
 
     if (overviewIndex >= 0) {
      const overviewText = rawText.slice(
-      overviewIndex + '◆機種概要'.length
+      overviewIndex + overviewHeading.length
      );
 
      // 次の大きな項目までを抽出
@@ -6895,7 +6903,12 @@ const flowHeading = rawText.includes('ゲームフロー')
  ? 'ゲームフロー'
  : 'ゲームの流れ';
 
-const flowIndex = rawText.indexOf(flowHeading);
+const flowBasicIndex = rawText.indexOf('BASIC INFORMATION');
+
+const flowIndex = rawText.indexOf(
+ flowHeading,
+ flowBasicIndex >= 0 ? flowBasicIndex : 0
+);
 
 if (flowIndex >= 0) {
  const flowText = rawText.slice(
@@ -6913,6 +6926,14 @@ if (flowIndex >= 0) {
      ).trim();
 
      if (gameFlow.length >= 30) {
+      // AT見出しの位置を取得
+const atMatch = gameFlow.match(
+ /(?:^|[\s　。！？])(?:バトルボーナス|AT|ART|BT|RUSH|ラッシュ|ボーナス)[「『［【]/
+);
+
+const atStart = atMatch
+ ? atMatch.index + atMatch[0].search(/(?:バトルボーナス|AT|ART|BT|RUSH|ラッシュ|ボーナス)/)
+ : -1;
 const flowDisplayEnd = gameFlow.indexOf('「通常ステージ」について');
 
 const flowDisplay = (
@@ -6925,21 +6946,35 @@ const flowDisplay = (
 
 $('mGameFlow').value = flowDisplay.slice(0, 700);
 
-      // 通常時の特徴を抽出
-const normalMatch = gameFlow.match(
- /(?:通常時のモード|通常時|通常状態|通常ゲーム)/
-);
+// 通常時の特徴を抽出
+const normalSectionIndex = rawText.indexOf('NORMAL GAME');
 
-const normalStart = normalMatch
- ? normalMatch.index
- : -1;
-const atMatch = gameFlow.match(
- /(?:^|[\s　。！？])(?:バトルボーナス|AT|ART|BT|RUSH|ラッシュ|ボーナス)[「『［【]/
-);
+if (normalSectionIndex >= 0) {
+ const normalSectionText = rawText.slice(
+  normalSectionIndex
+ );
 
-const atStart = atMatch
- ? atMatch.index + atMatch[0].search(/(?:バトルボーナス|AT|ART|BT|RUSH|ラッシュ|ボーナス)/)
- : -1;
+ const normalSectionEnd = normalSectionText.search(
+  /AT AT関連|SPECIAL ZONE|PRESENTATION/
+ );
+
+ const normalSection = (
+  normalSectionEnd >= 0
+   ? normalSectionText.slice(0, normalSectionEnd)
+   : normalSectionText
+ ).trim();
+
+ $('mNormalFeatures').value =
+  normalSection.slice(0, 1000);
+} else {
+ const normalMatch = gameFlow.match(
+  /(?:通常時のモード|通常時|通常状態|通常ゲーム)/
+ );
+
+ const normalStart = normalMatch
+  ? normalMatch.index
+  : -1;
+
 
       if (normalStart >= 0) {
 const normalEnd = atStart > normalStart
@@ -6953,10 +6988,29 @@ const normalText = gameFlow.slice(
 
 $('mNormalFeatures').value =
  normalText.trim().slice(0, 1000);
+       }
       }
 
-      // AT・ARTの特徴を抽出
-      if (atStart >= 0) {
+// AT・ARTの特徴を抽出
+const atSectionIndex = rawText.indexOf('AT AT関連');
+
+if (atSectionIndex >= 0) {
+ const atSectionText = rawText.slice(atSectionIndex);
+
+ const atSectionEnd = atSectionText.search(
+  /SPECIAL ZONE|PRESENTATION/
+ );
+
+ const atSection = (
+  atSectionEnd >= 0
+   ? atSectionText.slice(0, atSectionEnd)
+   : atSectionText
+ ).trim();
+
+ $('mATFeatures').value =
+  atSection.slice(0, 1000);
+
+} else if (atStart >= 0) {
        const atText = gameFlow.slice(atStart);
 
        // 後続する通常時の解説を除外
