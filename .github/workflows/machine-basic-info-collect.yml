@@ -111,6 +111,7 @@ jobs:
                   for name, page in pages.items()
               },
               "raw_tables": pages["pachimaga"]["tables"],
+              "raw_text": pages["pachimaga"]["text"],
               "notes": [
                   "自動取得候補。登録前に内容確認が必要。",
                   "未確認の数値は補完しない。",
