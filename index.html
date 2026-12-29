@@ -6913,7 +6913,15 @@ if (flowIndex >= 0) {
      ).trim();
 
      if (gameFlow.length >= 30) {
-      $('mGameFlow').value = gameFlow.slice(0, 700);
+const flowDisplayEnd = gameFlow.indexOf('「通常ステージ」について');
+
+const flowDisplay = (
+ flowDisplayEnd >= 0
+  ? gameFlow.slice(0, flowDisplayEnd)
+  : gameFlow
+).trim();
+
+$('mGameFlow').value = flowDisplay.slice(0, 700);
 
       // 通常時の特徴を抽出
 const normalMatch = gameFlow.match(
