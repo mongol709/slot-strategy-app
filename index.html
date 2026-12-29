@@ -6945,7 +6945,7 @@ const flowDisplay = (
  .replace(/通常時はレア小役でBT直撃とCZを同時に抽選している。[\s\S]*$/, '')
  .replace(/通常時のレア小役で直撃\s*CZ成功でBTへ/g, '')
  .replace(/レア小役\s+でBT直撃/g, 'レア小役でBT直撃')
- .replace(/同時に抽選\s*CZ\s*$/, '同時に抽選')
+ .replace(/同時に抽選\s*CZ(?=\s|$)/g, '同時に抽選')
  .replace(/\s*STRATEGY\s*$/, '')
  .replace(/(^|\s)通常時\s+レア小役/g, '\n\n【通常時】\nレア小役')
  .replace(/CZ｜\s*10G\s*[＋+]\s*α\s*開眼\s*チャレンジ/g, '\n\n【CZ：開眼チャレンジ】\n10G＋α')
