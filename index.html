@@ -101,7 +101,16 @@ th{color:var(--muted)}
   </div>
   <label>機種名 *</label>
   <input id="mName" placeholder="例：スマスロ ○○">
-
+  <div class="row">
+   <div>
+    <label>メーカー名</label>
+    <input id="mMaker" placeholder="例：アクロス">
+   </div>
+   <div>
+    <label>導入日</label>
+    <input id="mReleaseDate" type="date">
+   </div>
+  </div>
   <div class="row">
    <div>
     <label>タイプ</label>
@@ -1442,6 +1451,8 @@ function saveMachine() {
   ...(old || {}),
   id,
   name,
+  maker:$('mMaker').value.trim(),
+  releaseDate:$('mReleaseDate').value,
   type:$('mType').value,
   unit:num('mUnit'),
   first:num('mFirst'),
@@ -1484,7 +1495,7 @@ function saveMachine() {
 
 function clearMachineForm() {
  [
-'editId','mName','mUnit','mFirst','mCeiling','mRankStartG',
+'editId','mName','mMaker','mReleaseDate','mUnit','mFirst','mCeiling','mRankStartG',
   'mPayout','mCeilingPayout','mBase','mMemo',
   'r1','r2','r3','r4','r5','r6',
  'mModes','mZones','mResetBenefits','mEffects',
@@ -1502,6 +1513,8 @@ function editMachine(id) {
 
  $('editId').value=m.id;
  $('mName').value=m.name || '';
+ $('mMaker').value=m.maker || '';
+ $('mReleaseDate').value=m.releaseDate || '';
  $('mType').value=m.type || 'スマスロ';
  $('mUnit').value=m.unit ?? '';
  $('mFirst').value=m.first ?? '';
@@ -6827,7 +6840,17 @@ if (machineCandidateFile) {
      return;
     }
     $('mName').value = data.machine;
+// メーカー名を反映
+$('mMaker').value = data.maker || '';
 
+// 導入日を反映
+const releaseDate = String(data.release_date || '')
+ .replace(/\./g, '-');
+
+$('mReleaseDate').value =
+ /^\d{4}-\d{2}-\d{2}$/.test(releaseDate)
+  ? releaseDate
+  : '';
     const machineType = String(data.machine_type || '');
 
     if (machineType.includes('スマスロ')) {
