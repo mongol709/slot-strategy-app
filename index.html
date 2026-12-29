@@ -6867,17 +6867,17 @@ $('mReleaseDate').value =
     // 機種概要・ゲーム性情報を取得
     const rawText = String(data.raw_text || '');
 
-    // BASIC INFORMATION以降の機種概要を抽出
-    const basicIndex = rawText.indexOf('BASIC INFORMATION');
-    const overviewIndex = basicIndex >= 0
-     ? rawText.indexOf('機種概要', basicIndex)
-     : -1;
+    // 機種概要の見出しを検索
+    const overviewIndex = rawText.indexOf('◆機種概要');
 
     if (overviewIndex >= 0) {
-     const overviewText = rawText.slice(overviewIndex + '機種概要'.length);
+     const overviewText = rawText.slice(
+      overviewIndex + '機種概要'.length
+     );
 
+     // 次の大きな項目までを抽出
      const overviewEnd = overviewText.search(
-      /同じ原作の機種|詳細スペック|攻略情報/
+      /ゲームフロー|通常ステージ|通常時のモード|スペックと特徴|詳細スペック|攻略情報|同じ原作の機種/
      );
 
      const overview = (
