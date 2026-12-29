@@ -38,7 +38,7 @@ jobs:
 
           elif machine_key == "hokuto":
               urls = {
-                  "official": "https://www.sammy.co.jp/japanese/products/pachislot/index.html",
+                  "official": "https://www.sammy.co.jp/japanese/product/pachislot/sp_hok_ke/shosai.html",
                   "analysis": "https://1geki.jp/slot/s_sma_hokutonoken/"
               }
           headers = {
