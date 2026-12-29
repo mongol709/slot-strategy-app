@@ -6919,7 +6919,9 @@ const flowDisplay = (
  flowDisplayEnd >= 0
   ? gameFlow.slice(0, flowDisplayEnd)
   : gameFlow
-).trim();
+)
+ .replace(/^広告の下にコンテンツが続きます。\s*/, '')
+ .trim();
 
 $('mGameFlow').value = flowDisplay.slice(0, 700);
 
