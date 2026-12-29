@@ -3,7 +3,14 @@ name: 機種基本情報の自動収集
 
 on:
   workflow_dispatch:
-
+    inputs:
+      machine:
+        description: "取得する機種"
+        required: true
+        type: choice
+        options:
+          - basilisk4
+          - hokuto
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -21,11 +28,19 @@ jobs:
           from bs4 import BeautifulSoup
           from datetime import datetime, timezone
 
-          urls = {
-              "official": "https://www.universal-777.com/product/slot/basilisk4/",
-              "pachimaga": "https://pachimaga.com/free/mach/maker-s/across/l_basilisk4.php"
-          }
+          machine_key = "${{ inputs.machine }}"
 
+          if machine_key == "basilisk4":
+              urls = {
+                  "official": "https://www.universal-777.com/product/slot/basilisk4/",
+                  "pachimaga": "https://pachimaga.com/free/mach/maker-s/across/l_basilisk4.php"
+              }
+
+          elif machine_key == "hokuto":
+              urls = {
+                  "official": "https://www.sammy.co.jp/japanese/products/pachislot/index.html",
+                  "pachimaga": "https://1geki.jp/slot/s_sma_hokutonoken/"
+              }
           headers = {
               "User-Agent": "Mozilla/5.0"
           }
@@ -71,28 +86,54 @@ jobs:
           official = pages["official"]["text"]
           source = pages["pachimaga"]["text"]
 
-          if "バジリスク" not in official:
+          if machine_key == "basilisk4":
+              machine_keyword = "バジリスク"
+          elif machine_key == "hokuto":
+              machine_keyword = "北斗の拳"
+          else:
+              raise RuntimeError("未対応の機種です")
+
+          if machine_keyword not in official:
               raise RuntimeError("公式ページの機種名を確認できません")
 
-          if "バジリスク" not in source:
+          if machine_keyword not in source:
               raise RuntimeError("解析ページの機種名を確認できません")
+          if machine_key == "basilisk4":
+              expected_probability = "1/334.7"
+          elif machine_key == "hokuto":
+              expected_probability = "1/383.4"
 
-          if "1/334.7" not in source:
-              raise RuntimeError("AT初当たり数値を確認できません")
+          if expected_probability not in source:
+              raise RuntimeError("初当たり数値を確認できません")
 
           normalized_source = re.sub(r"[\s,，]", "", source)
 
-          if not re.search(r"1200G", normalized_source):
+          if machine_key == "basilisk4":
+              expected_ceiling = "1200G"
+          elif machine_key == "hokuto":
+              expected_ceiling = "1268G"
+
+          if expected_ceiling not in normalized_source:
               raise RuntimeError("天井数値を確認できません")
 
           date_match = re.search(
-              r"導入予定\s*([0-9.]+)",
+              r"(?:導入予定|導入日)\s*([0-9.]+)",
               source
           )
 
+          if machine_key == "basilisk4":
+              machine_name = "スマスロ バジリスク～甲賀忍法帖～Ⅳ"
+              maker_name = "アクロス"
+              source_key = "pachimaga"
+
+          elif machine_key == "hokuto":
+              machine_name = "スマスロ北斗の拳"
+              maker_name = "サミー"
+              source_key = "analysis"
+
           candidate = {
-              "machine": "スマスロ バジリスク～甲賀忍法帖～Ⅳ",
-              "maker": "アクロス",
+              "machine": machine_name,
+              "maker": maker_name,
               "machine_type": "スマスロAT機",
               "release_date": (
                   date_match.group(1)
@@ -110,15 +151,14 @@ jobs:
                   }
                   for name, page in pages.items()
               },
-              "raw_tables": pages["pachimaga"]["tables"],
-              "raw_text": pages["pachimaga"]["text"],
+              "raw_tables": pages[source_key]["tables"],
+              "raw_text": pages[source_key]["text"],
               "notes": [
                   "自動取得候補。登録前に内容確認が必要。",
                   "未確認の数値は補完しない。",
                   "設定判別への自動反映は禁止。"
               ]
           }
-
           import os
           os.makedirs("machine-candidates", exist_ok=True)
 
