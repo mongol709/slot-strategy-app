@@ -93,7 +93,12 @@ th{color:var(--muted)}
  <div class="card">
   <h2 id="machineFormTitle">機種データを登録</h2>
   <input type="hidden" id="editId">
-
+  <div class="notice" style="margin-top:12px">
+   <b>機種情報の自動取得データを読み込む</b>
+   <p>GitHub Actionsで取得したJSONファイルを選択します。</p>
+   <input type="file" id="machineCandidateFile" accept=".json,application/json">
+   <div id="machineCandidatePreview"></div>
+  </div>
   <label>機種名 *</label>
   <input id="mName" placeholder="例：スマスロ ○○">
 
@@ -6770,7 +6775,43 @@ db={
 
  reader.readAsText(file);
 }
+// ===== 機種情報JSON読み込み =====
 
+const machineCandidateFile = $('machineCandidateFile');
+
+if (machineCandidateFile) {
+ machineCandidateFile.addEventListener('change', async () => {
+  const file = machineCandidateFile.files?.[0];
+  if (!file) return;
+
+  const preview = $('machineCandidatePreview');
+  preview.textContent = 'JSONファイルを読み込んでいます...';
+
+  try {
+   const text = await file.text();
+   const data = JSON.parse(text);
+
+   if (!data.machine || !data.sources) {
+    throw new Error('機種情報の形式が違います');
+   }
+
+   preview.innerHTML = `
+    <div class="notice" style="margin-top:8px">
+     <b>読み込み内容の確認</b>
+     <p>機種名：${esc(data.machine)}</p>
+     <p>メーカー：${esc(data.maker || '未取得')}</p>
+     <p>タイプ：${esc(data.machine_type || '未取得')}</p>
+     <p>取得日：${esc(data.collected_at || '不明')}</p>
+     <p>取得状態：未承認（確認が必要）</p>
+    </div>
+   `;
+
+  } catch(e) {
+   preview.textContent =
+    'JSONを読み込めませんでした。取得した候補ファイルを確認してください。';
+  }
+ });
+}
 // ===== 起動処理 =====
 
 if ('serviceWorker' in navigator) {
