@@ -6944,6 +6944,7 @@ const flowDisplay = (
  .replace(/^広告の下にコンテンツが続きます。\s*/, '')
  .replace(/通常時はレア小役でBT直撃とCZを同時に抽選している。[\s\S]*$/, '')
  .replace(/\s*STRATEGY\s*$/, '')
+ .replace(/(通常時|CZ｜|AT「バジリスクタイム」|真瞳術チャンス|AT「真バジリスクタイム」)/g, '\n\n【$1】\n')
  .trim();
 
 $('mGameFlow').value = flowDisplay.slice(0, 700);
