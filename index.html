@@ -6912,14 +6912,30 @@ $('mReleaseDate').value =
       $('mGameFlow').value = gameFlow.slice(0, 700);
 
       // 通常時の特徴を抽出
-      const normalStart = gameFlow.indexOf('通常時');
-      const atStart = gameFlow.indexOf('AT「バジリスクタイム');
+const normalMatch = gameFlow.match(
+ /(?:^|[\s　。！？])(?:通常時|通常状態|通常ゲーム|通常ステージ)/
+);
+
+const normalStart = normalMatch
+ ? normalMatch.index + normalMatch[0].search(/(?:通常時|通常状態|通常ゲーム|通常ステージ)/)
+ : -1;
+      const atMatch = gameFlow.match(
+       /(?:^|[\s　。！？])(?:AT|ART|BT|RUSH|ラッシュ|ボーナス)(?=[「『\s　「]|$)/
+      );
+
+      const atStart = atMatch
+       ? atMatch.index + atMatch[0].search(/(?:AT|ART|BT|RUSH|ラッシュ|ボーナス)/)
+       : -1;
 
       if (normalStart >= 0) {
-       const normalText = gameFlow.slice(
-        normalStart,
-        atStart > normalStart ? atStart : undefined
-       );
+const normalEnd = atStart > normalStart
+ ? atStart
+ : gameFlow.length;
+
+const normalText = gameFlow.slice(
+ normalStart,
+ normalEnd
+);
 
        $('mNormalFeatures').value =
         normalText.trim().slice(0, 500);
