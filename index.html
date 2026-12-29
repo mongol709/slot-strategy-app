@@ -6864,6 +6864,18 @@ $('mReleaseDate').value =
     } else {
      $('mType').value = 'その他';
     }
+        // 機種概要・ゲーム性情報を取得
+    const rawText = String(data.raw_text || '');
+
+    // 機種概要の文章を抽出
+    const overviewMatch = rawText.match(
+     /機種概要\s+([\s\S]{1,500}?)(?=同じ原作の機種|攻略情報|機種情報|$)/
+    );
+
+    if (overviewMatch) {
+     $('mGameMemo').value =
+      overviewMatch[1].trim().slice(0, 500);
+    }
     // 天井ゲーム数を取得
 const allRows = (data.raw_tables || []).flat(1);
 
