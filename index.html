@@ -6890,6 +6890,28 @@ $('mReleaseDate').value =
       $('mGameMemo').value = overview.slice(0, 500);
      }
     }
+        // ゲームの流れを抽出
+    const flowIndex = rawText.indexOf('ゲームの流れ', basicIndex);
+
+    if (flowIndex >= 0) {
+     const flowText = rawText.slice(
+      flowIndex + 'ゲームの流れ'.length
+     );
+
+     const flowEnd = flowText.search(
+      /攻略情報|詳細スペック＆役の構成|設定判別/
+     );
+
+     const gameFlow = (
+      flowEnd >= 0
+       ? flowText.slice(0, flowEnd)
+       : flowText
+     ).trim();
+
+     if (gameFlow.length >= 30) {
+      $('mGameFlow').value = gameFlow.slice(0, 700);
+     }
+    }
     // 天井ゲーム数を取得
 const allRows = (data.raw_tables || []).flat(1);
 
