@@ -6825,7 +6825,61 @@ if (machineCandidateFile) {
     } else {
      $('mType').value = 'その他';
     }
+    // 天井ゲーム数を取得
+const allRows = (data.raw_tables || []).flat(1);
 
+    const ceilingRow = allRows.find(row =>
+     Array.isArray(row) &&
+     String(row[0] || '').includes('救済機能')
+    );
+
+    if (ceilingRow) {
+     const ceilingText = String(ceilingRow[1] || '');
+     const ceilingMatch = ceilingText.match(/([\d,]+)\s*G/);
+
+     if (ceilingMatch) {
+      $('mCeiling').value =
+       Number(ceilingMatch[1].replace(/,/g, ''));
+     }
+    }
+
+    // 設定別出玉率を取得
+    const settingTable = (data.raw_tables || []).find(table =>
+     Array.isArray(table) &&
+     table.some(row =>
+      Array.isArray(row) &&
+      row.includes('設定') &&
+      row.includes('出玉率')
+     )
+    );
+
+    if (settingTable) {
+     const header = settingTable.find(row =>
+      Array.isArray(row) &&
+      row.includes('設定') &&
+      row.includes('出玉率')
+     );
+
+     const settingIndex = header.indexOf('設定');
+     const rateIndex = header.indexOf('出玉率');
+
+     for (let i = 1; i <= 6; i++) {
+      const row = settingTable.find(row =>
+       Array.isArray(row) &&
+       String(row[settingIndex]) === String(i)
+      );
+
+      if (row && row[rateIndex]) {
+       const rate = Number(
+        String(row[rateIndex]).replace('%', '')
+       );
+
+       if (Number.isFinite(rate)) {
+        $('r' + i).value = rate;
+       }
+      }
+     }
+    }
     alert('機種名とタイプを入力欄に反映しました。内容を確認してください。');
    });
 
