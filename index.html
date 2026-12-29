@@ -6810,6 +6810,22 @@ if (machineCandidateFile) {
    `;
 
    $('applyMachineCandidate').addEventListener('click', () => {
+        // 登録済み機種との重複チェック
+    const candidateName = String(data.machine || '').trim();
+
+    const duplicateMachine = db.machines.find(m =>
+     String(m.name || '').trim() === candidateName &&
+     String(m.id) !== String($('editId').value || '')
+    );
+
+    if (duplicateMachine) {
+     alert(
+      '同じ機種名がすでに登録されています。\n' +
+      '既存データを確認してください。\n\n' +
+      '機種名：' + candidateName
+     );
+     return;
+    }
     $('mName').value = data.machine;
 
     const machineType = String(data.machine_type || '');
