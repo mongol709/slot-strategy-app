@@ -6899,7 +6899,7 @@ const overviewIndex = basicIndex >= 0
      }
     }
         // ゲームの流れを抽出
-const flowHeading = rawText.includes('ゲームフロー')
+    const flowHeading = rawText.includes('ゲームフロー')
  ? 'ゲームフロー'
  : 'ゲームの流れ';
 
@@ -6953,6 +6953,7 @@ const flowDisplay = (
  .replace(/AT「バジリスクタイム」\s*2パート/g, '\n\n【AT「バジリスクタイム」】\n2パート')
  .replace(/(?<!終了後\s)真瞳術チャンス(?=\s+上乗せ特化ゾーン)/g, '\n\n【真瞳術チャンス】\n')
  .replace(/AT「真バジリスクタイム」(?=\s+上位AT)/g, '\n\n【AT「真バジリスクタイム」】\n')
+ .replace(/(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])\s+(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu, '')
  .replace(/[ \t]{2,}/g, ' ')
  .replace(/\s*⇔\s*/g, ' ⇔ ')
  .trim();
