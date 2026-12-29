@@ -6803,8 +6803,31 @@ if (machineCandidateFile) {
      <p>タイプ：${esc(data.machine_type || '未取得')}</p>
      <p>取得日：${esc(data.collected_at || '不明')}</p>
      <p>取得状態：未承認（確認が必要）</p>
+     <button type="button" id="applyMachineCandidate">
+      機種名・タイプを入力欄へ反映
+     </button>
     </div>
    `;
+
+   $('applyMachineCandidate').addEventListener('click', () => {
+    $('mName').value = data.machine;
+
+    const machineType = String(data.machine_type || '');
+
+    if (machineType.includes('スマスロ')) {
+     $('mType').value = 'スマスロ';
+    } else if (machineType.includes('ART')) {
+     $('mType').value = 'ART';
+    } else if (machineType.includes('AT')) {
+     $('mType').value = 'AT';
+    } else if (machineType.includes('Aタイプ')) {
+     $('mType').value = 'Aタイプ';
+    } else {
+     $('mType').value = 'その他';
+    }
+
+    alert('機種名とタイプを入力欄に反映しました。内容を確認してください。');
+   });
 
   } catch(e) {
    preview.textContent =
