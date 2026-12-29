@@ -6925,11 +6925,11 @@ $('mGameFlow').value = flowDisplay.slice(0, 700);
 
       // 通常時の特徴を抽出
 const normalMatch = gameFlow.match(
- /(?:^|[\s　。！？])(?:通常時|通常状態|通常ゲーム|通常ステージ)/
+ /(?:通常時のモード|通常時|通常状態|通常ゲーム)/
 );
 
 const normalStart = normalMatch
- ? normalMatch.index + normalMatch[0].search(/(?:通常時|通常状態|通常ゲーム|通常ステージ)/)
+ ? normalMatch.index
  : -1;
 const atMatch = gameFlow.match(
  /(?:^|[\s　。！？])(?:バトルボーナス|AT|ART|BT|RUSH|ラッシュ|ボーナス)[「『［【]/
