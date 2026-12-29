@@ -6919,9 +6919,9 @@ const normalMatch = gameFlow.match(
 const normalStart = normalMatch
  ? normalMatch.index + normalMatch[0].search(/(?:通常時|通常状態|通常ゲーム|通常ステージ)/)
  : -1;
-      const atMatch = gameFlow.match(
-       /(?:^|[\s　。！？])(?:AT|ART|BT|RUSH|ラッシュ|ボーナス)(?=[「『\s　「]|$)/
-      );
+const atMatch = gameFlow.match(
+ /(?:^|[\s　。！？])(?:AT|ART|BT|RUSH|ラッシュ|ボーナス)[「『]/
+);
 
       const atStart = atMatch
        ? atMatch.index + atMatch[0].search(/(?:AT|ART|BT|RUSH|ラッシュ|ボーナス)/)
