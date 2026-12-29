@@ -6970,7 +6970,8 @@ const allRows = (data.raw_tables || []).flat(1);
 
     const ceilingRow = allRows.find(row =>
      Array.isArray(row) &&
-     String(row[0] || '').includes('救済機能')
+String(row[0] || '').includes('救済機能') ||
+String(row[0] || '').includes('天井')
     );
 
     if (ceilingRow) {
@@ -7011,7 +7012,7 @@ const allRows = (data.raw_tables || []).flat(1);
 
       if (row && row[rateIndex]) {
        const rate = Number(
-        String(row[rateIndex]).replace('%', '')
+String(row[rateIndex]).replace(/[^\d.]/g, '')
        );
 
        if (Number.isFinite(rate)) {
