@@ -7010,10 +7010,10 @@ String(row[0] || '').includes('天井')
        String(row[settingIndex]) === String(i)
       );
 
-      if (row && row[rateIndex]) {
-       const rate = Number(
-String(row[rateIndex]).replace(/[^\d.]/g, '')
-       );
+if (row && (row[rateIndex] || row[rateIndex - 1])) {
+ const rate = Number(
+  String(row[rateIndex] || row[rateIndex - 1]).replace(/[^\d.]/g, '')
+ );
 
        if (Number.isFinite(rate)) {
         $('r' + i).value = rate;
