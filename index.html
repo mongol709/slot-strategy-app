@@ -6891,12 +6891,16 @@ $('mReleaseDate').value =
      }
     }
         // ゲームの流れを抽出
-    const flowIndex = rawText.indexOf('ゲームの流れ', basicIndex);
+const flowHeading = rawText.includes('ゲームフロー')
+ ? 'ゲームフロー'
+ : 'ゲームの流れ';
 
-    if (flowIndex >= 0) {
-     const flowText = rawText.slice(
-      flowIndex + 'ゲームの流れ'.length
-     );
+const flowIndex = rawText.indexOf(flowHeading);
+
+if (flowIndex >= 0) {
+ const flowText = rawText.slice(
+  flowIndex + flowHeading.length
+ );
 
      const flowEnd = flowText.search(
       /攻略情報|詳細スペック＆役の構成|設定判別/
