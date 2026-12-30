@@ -7078,6 +7078,10 @@ if (presentationIndex >= 0) {
 
  const effects = [];
 
+ if (typeof data.effects === 'string' && data.effects.trim()) {
+  $('mEffects').value = data.effects.trim();
+ } else {
+
  const effectNames = [
   'CZジャッジ演出',
   '対決発展演出',
@@ -7122,6 +7126,7 @@ if (presentationIndex >= 0) {
   effects,
   '演出'
  );
+ }
 }
     // 天井ゲーム数を取得
 const allRows = (data.raw_tables || []).flat(1);
