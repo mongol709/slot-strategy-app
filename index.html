@@ -7090,6 +7090,8 @@ if (presentationIndex >= 0) {
     : effectsText.slice(effectIndex + name.length)
   )
    .replace(/\s+/g, ' ')
+   .replace(/カッ トイン/g, 'カットイン')
+   .replace(/タイ ミング/g, 'タイミング')
    .trim();
 
   effects.push({
