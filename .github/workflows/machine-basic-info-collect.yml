@@ -68,7 +68,7 @@ jobs:
               pages[name] = {
                   "url": url,
                   "title": title,
-                  "text": soup.get_text(" ", strip=True),
+                  "text": soup.get_text("\n", strip=True),
                   "tables": [
                       [
                           [
