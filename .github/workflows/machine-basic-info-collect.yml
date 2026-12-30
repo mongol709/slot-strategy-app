@@ -27,7 +27,27 @@ jobs:
           import re
           from bs4 import BeautifulSoup
           from datetime import datetime, timezone
+          def extract_text(soup):
+              content = BeautifulSoup(str(soup), "html.parser")
 
+              for br in content.find_all("br"):
+                  br.replace_with("\n")
+
+              block_tags = [
+                  "p", "div", "section", "article",
+                  "h1", "h2", "h3", "h4", "h5", "h6",
+                  "li", "tr"
+              ]
+
+              for tag in content.find_all(block_tags):
+                  tag.insert_before("\n")
+                  tag.insert_after("\n")
+
+              return re.sub(
+                  r"[ \t]+",
+                  " ",
+                  content.get_text("", strip=False)
+              ).strip()
           machine_key = "${{ inputs.machine }}"
 
           if machine_key == "basilisk4":
@@ -68,7 +88,7 @@ jobs:
               pages[name] = {
                   "url": url,
                   "title": title,
-                  "text": soup.get_text("\n", strip=True),
+                  "text": extract_text(soup),
                   "tables": [
                       [
                           [
