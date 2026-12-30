@@ -36,18 +36,19 @@ jobs:
               block_tags = [
                   "p", "div", "section", "article",
                   "h1", "h2", "h3", "h4", "h5", "h6",
-                  "li", "tr"
+                  "li", "tr", "td", "th"
               ]
 
               for tag in content.find_all(block_tags):
                   tag.insert_before("\n")
                   tag.insert_after("\n")
 
-              return re.sub(
-                  r"[ \t]+",
-                  " ",
-                  content.get_text("", strip=False)
-              ).strip()
+              text = content.get_text("", strip=False)
+
+              text = re.sub(r"[ \t]+", " ", text)
+              text = re.sub(r"\n\s*\n+", "\n\n", text)
+
+              return text.strip()
           machine_key = "${{ inputs.machine }}"
 
           if machine_key == "basilisk4":
