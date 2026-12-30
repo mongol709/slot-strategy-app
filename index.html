@@ -1610,7 +1610,7 @@ function renderMachines() {
  const type=$('machineTypeFilter')?.value || '';
  const info=$('machineInfoFilter')?.value || '';
 
- const list=db.machines.filter(m =>
+ const list=db.machines;
   String(m.name || '').toLowerCase().includes(q) &&
   (!type || String(m.type || '').includes(type)) &&
   (
