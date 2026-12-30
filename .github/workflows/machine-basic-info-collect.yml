@@ -93,7 +93,7 @@ jobs:
                   "tables": [
                       [
                           [
-                              cell.get_text(" ", strip=True)
+                              re.sub(r"\s+", " ", extract_text(cell)).strip()
                               for cell in row.find_all(["th", "td"])
                           ]
                           for row in table.find_all("tr")
