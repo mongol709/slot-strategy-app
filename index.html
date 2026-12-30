@@ -7043,6 +7043,50 @@ $('mATFeatures').value =
       }
      }
     }
+    // 演出情報を自動取得
+const presentationIndex = rawText.indexOf('PRESENTATION');
+
+if (presentationIndex >= 0) {
+ const presentationText = rawText.slice(
+  presentationIndex
+ );
+
+ const presentationEnd = presentationText.search(
+  /同時期に導入された新台|FAN VOICE|関連機種/
+ );
+
+ const effectsText = (
+  presentationEnd >= 0
+   ? presentationText.slice(0, presentationEnd)
+   : presentationText
+ ).trim();
+
+ const effects = [];
+
+ const effectNames = [
+  'CZジャッジ演出',
+  '対決発展演出',
+  'その手で決せよ!中の隠しPUSH',
+  '真瞳術チャンス中狙え演出振動'
+ ];
+
+ effectNames.forEach(name => {
+  if (effectsText.includes(name)) {
+   effects.push({
+    name: name,
+    scene: '演出発生時',
+    description: '詳細は演出情報の元データを確認',
+    hint: '',
+    memo: '自動取得候補・内容確認前'
+   });
+  }
+ });
+
+ $('mEffects').value = formatLines(
+  effects,
+  '演出'
+ );
+}
     // 天井ゲーム数を取得
 const allRows = (data.raw_tables || []).flat(1);
 
