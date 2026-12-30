@@ -1611,16 +1611,6 @@ function renderMachines() {
  const info=$('machineInfoFilter')?.value || '';
 
  const list=db.machines;
-  String(m.name || '').toLowerCase().includes(q) &&
-  (!type || String(m.type || '').includes(type)) &&
-  (
-   !info ||
-   (info === 'setting' && (m.settingIndicators || []).length > 0) ||
-   (info === 'effects' && (m.effects || []).length > 0) ||
-   (info === 'overview' && (m.gameFlow || m.normalFeatures || m.atFeatures || m.gameMemo)) ||
-   (info === 'source' && (m.dataSources || []).length > 0)
-  )
- );
 
  $('machineList').innerHTML=list.length
  ? list.map(m => `
