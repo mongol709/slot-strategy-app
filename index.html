@@ -1791,31 +1791,46 @@ function renderMachines() {
       <div class="notice">
     <details>
 
-     <summary><b>演出情報</b>（${(m.effects || []).length}件）</summary>
-     ${(m.effects || []).map(x=>`
-      <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
-       <b>${esc(x.name)}</b>
-       <div style="margin-top:8px">
-        <div style="font-size:12px;color:var(--muted)">発生場面</div>
-        ${esc(x.scene)}
-       </div>
-       <div style="margin-top:8px">
-        <div style="font-size:12px;color:var(--muted)">演出内容</div>
-        ${esc(x.description)}
-       </div>
-       ${x.hint ? `
-        <div style="margin-top:8px;padding:8px;background:var(--panel);border-radius:6px">
-         <div style="font-size:12px;color:var(--muted)">示唆内容</div>
-         <b>${esc(x.hint)}</b>
+     <summary><b>演出情報</b>（${
+      Array.isArray(m.effects)
+       ? m.effects.length + '件'
+       : (m.effects || '').trim()
+        ? '登録あり'
+        : '0件'
+     }）</summary>
+
+     ${
+      typeof m.effects === 'string'
+       ? `
+        <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px;white-space:pre-wrap;line-height:1.7">
+         ${esc(m.effects)}
         </div>
-       ` : ''}
-       ${x.memo ? `
-        <div style="margin-top:8px;font-size:13px;color:var(--muted)">
-         メモ：${esc(x.memo)}
+       `
+       : (m.effects || []).map(x=>`
+        <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
+         <b>${esc(x.name)}</b>
+         <div style="margin-top:8px">
+          <div style="font-size:12px;color:var(--muted)">発生場面</div>
+          ${esc(x.scene)}
+         </div>
+         <div style="margin-top:8px">
+          <div style="font-size:12px;color:var(--muted)">演出内容</div>
+          ${esc(x.description)}
+         </div>
+         ${x.hint ? `
+          <div style="margin-top:8px;padding:8px;background:var(--panel);border-radius:6px">
+           <div style="font-size:12px;color:var(--muted)">示唆内容</div>
+           <b>${esc(x.hint)}</b>
+          </div>
+         ` : ''}
+         ${x.memo ? `
+          <div style="margin-top:8px;font-size:13px;color:var(--muted)">
+           メモ：${esc(x.memo)}
+          </div>
+         ` : ''}
         </div>
-       ` : ''}
-      </div>
-     `).join('') || '演出情報は未登録です。'}
+       `).join('')
+     || '演出情報は未登録です。'}
     </details>
 
    </div>
