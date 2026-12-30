@@ -1718,7 +1718,7 @@ function renderMachines() {
         判別方式：${esc(x.method)}
        </div>
        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">
-        ${x.values.map((v,i)=>`
+       ${(Array.isArray(x.values) ? x.values : []).map((v,i)=>`
          <div style="padding:7px;background:var(--panel);border-radius:6px;text-align:center">
           <div style="font-size:12px;color:var(--muted)">設定${i+1}</div>
           <b>${x.method==='分母'?'1/'+esc(v):esc(v)+'%'}</b>
