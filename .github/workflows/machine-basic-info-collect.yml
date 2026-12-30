@@ -49,6 +49,36 @@ jobs:
               text = re.sub(r"\n\s*\n+", "\n\n", text)
 
               return text.strip()
+
+          
+          def extract_effects(raw_text):
+              if not raw_text:
+                  return ""
+
+              start_match = re.search(
+                  r"PRESENTATION\s*演出情報",
+                  raw_text
+              )
+
+              if not start_match:
+                  return ""
+
+              effects_start = start_match.end()
+
+              end_match = re.search(
+                  r"同時期に導入された新台",
+                  raw_text[effects_start:]
+              )
+
+              if not end_match:
+                  return ""
+
+              effects_text = raw_text[
+                  effects_start:
+                  effects_start + end_match.start()
+              ]
+
+              return effects_text.strip()
           machine_key = "${{ inputs.machine }}"
 
           if machine_key == "basilisk4":
@@ -180,6 +210,7 @@ jobs:
               },
               "raw_tables": pages[source_key]["tables"],
               "raw_text": pages[source_key]["text"],
+              "effects": extract_effects(pages[source_key]["text"]),
               "notes": [
                   "自動取得候補。登録前に内容確認が必要。",
                   "未確認の数値は補完しない。",
