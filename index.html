@@ -7071,15 +7071,34 @@ if (presentationIndex >= 0) {
  ];
 
  effectNames.forEach(name => {
-  if (effectsText.includes(name)) {
-   effects.push({
-    name: name,
-    scene: '演出発生時',
-    description: '詳細は演出情報の元データを確認',
-    hint: '',
-    memo: '自動取得候補・内容確認前'
-   });
-  }
+  const effectIndex = effectsText.indexOf(name);
+
+  if (effectIndex < 0) return;
+
+  const nextHeading = effectsText.slice(
+   effectIndex + name.length
+  ).search(
+   /(?:CZジャッジ演出|対決発展演出|その手で決せよ!中の隠しPUSH|真瞳術チャンス中の狙え演出発生時の振動|同時期に導入された新台|FAN VOICE)/
+  );
+
+  const detailText = (
+   nextHeading >= 0
+    ? effectsText.slice(
+       effectIndex + name.length,
+       effectIndex + name.length + nextHeading
+      )
+    : effectsText.slice(effectIndex + name.length)
+  )
+   .replace(/\s+/g, ' ')
+   .trim();
+
+  effects.push({
+   name: name,
+   scene: '演出発生時',
+   description: detailText.slice(0, 300) || '詳細情報なし',
+   hint: '',
+   memo: '自動取得候補・内容確認前'
+  });
  });
 
  $('mEffects').value = formatLines(
