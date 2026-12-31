@@ -110,6 +110,15 @@ jobs:
                   headers=headers,
                   timeout=30
               )
+
+              if (
+                  machine_key == "aobuta"
+                  and name == "analysis"
+                  and response.status_code == 403
+              ):
+                  print("補助サイトは取得できないためスキップ:", url)
+                  continue
+
               response.raise_for_status()
 
               soup = BeautifulSoup(
