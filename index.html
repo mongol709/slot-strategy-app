@@ -6957,18 +6957,59 @@ function importData() {
     return;
    }
 
-   // 古いバックアップの機種データも維持しながら読み込む
 
-db={
+// バックアップの全データを復元
+db = {
+ ...data,
+
  machines:data.machines.map(m=>({
   ...m,
   modes:Array.isArray(m.modes)?m.modes:[],
   zones:Array.isArray(m.zones)?m.zones:[],
   resetBenefits:Array.isArray(m.resetBenefits)?m.resetBenefits:[]
  })),
+
  sessions:data.sessions,
+
+ settingSessions:Array.isArray(data.settingSessions)
+  ? data.settingSessions
+  : [],
+
+ settingDataCandidates:Array.isArray(data.settingDataCandidates)
+  ? data.settingDataCandidates
+  : [],
+
+ sao2Reference:
+  data.sao2Reference &&
+  typeof data.sao2Reference === 'object' &&
+  !Array.isArray(data.sao2Reference)
+   ? data.sao2Reference
+   : null,
+
+ sao2ReferenceApproved:
+  data.sao2ReferenceApproved === true ||
+  (data.sao2Reference &&
+   data.sao2Reference.approved === true),
+
+ sao2PublicCandidateReviews:Array.isArray(data.sao2PublicCandidateReviews)
+  ? data.sao2PublicCandidateReviews
+  : [],
+
+ sao2PublicCandidateReliability:Array.isArray(data.sao2PublicCandidateReliability)
+  ? data.sao2PublicCandidateReliability
+  : [],
+
+ sao2PublicCandidateApprovals:Array.isArray(data.sao2PublicCandidateApprovals)
+  ? data.sao2PublicCandidateApprovals
+  : [],
+
+ sao2PublicCandidateEdits:Array.isArray(data.sao2PublicCandidateEdits)
+  ? data.sao2PublicCandidateEdits
+  : [],
+
  monthlyGoal:Number(data.monthlyGoal)||0
 };
+
    
 
    persist();
