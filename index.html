@@ -1744,7 +1744,14 @@ alert('機種データ件数：'+list.length);
      </div>
     </div>
    </div>
-
+${m.memo ? `
+    <div class="notice" style="margin-top:8px">
+     <b>天井恩恵・メモ</b>
+     <div style="margin-top:6px;padding:10px;background:var(--panel2);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere">
+      ${esc(m.memo)}
+     </div>
+    </div>
+` : ''}
    <div class="notice">
     <b>獲得枚数の目安</b>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
