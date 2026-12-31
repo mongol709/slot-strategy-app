@@ -7208,8 +7208,12 @@ if ('serviceWorker' in navigator) {
  });
 }
 
-renderAll();
-showSao2ApprovalStatus();
+try {
+ renderAll();
+ showSao2ApprovalStatus();
+} catch(error) {
+ alert('アプリ起動エラー：'+error.message);
+}
  
 </script>
 </body>
