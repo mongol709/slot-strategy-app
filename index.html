@@ -7419,6 +7419,34 @@ if (increaseRow) {
   }
  }
 }
+    // AT平均獲得枚数を取得
+const averagePayoutRow = allRows.find(row =>
+ Array.isArray(row) &&
+ String(row[0] || '').includes('ATの平均獲得枚数')
+);
+
+if (averagePayoutRow) {
+ const payoutText = String(averagePayoutRow[1] || '').trim();
+ const payoutMatch = payoutText.match(/([\d,.]+)\s*枚/);
+
+ if (payoutMatch) {
+  $('mPayout').value =
+   Number(payoutMatch[1].replace(/,/g, ''));
+
+  const payoutMemo =
+   '【AT平均獲得枚数】\n' +
+   payoutText;
+
+  const currentStrategyMemo =
+   $('mStrategyMemo').value.trim();
+
+  if (!currentStrategyMemo.includes('【AT平均獲得枚数】')) {
+   $('mStrategyMemo').value = currentStrategyMemo
+    ? currentStrategyMemo + '\n\n' + payoutMemo
+    : payoutMemo;
+  }
+ }
+}
     const ceilingRow = allRows.find(row =>
      Array.isArray(row) &&
 String(row[0] || '').includes('救済機能') ||
