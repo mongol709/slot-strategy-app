@@ -1741,10 +1741,14 @@ alert('機種データ件数：'+list.length);
    </div>
    <div class="notice">
     <b>基本スペック</b>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
      <div style="padding:8px;background:var(--panel2);border-radius:8px">
       <div style="font-size:12px;color:var(--muted)">天井</div>
       <b>${m.ceiling ?? '未登録'}G</b>
+     </div>
+          <div style="padding:8px;background:var(--panel2);border-radius:8px">
+      <div style="font-size:12px;color:var(--muted)">通常時ベース</div>
+      <b>${m.base ?? '未登録'}G/50枚</b>
      </div>
      <div style="padding:8px;background:var(--panel2);border-radius:8px">
       <div style="font-size:12px;color:var(--muted)">初当たり</div>
