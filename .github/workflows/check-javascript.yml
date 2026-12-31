@@ -8,11 +8,9 @@ jobs:
   syntax-check:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
+      - name: Download index.html
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/mongol709/slot-strategy-app/main/index.html -o index.html
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
