@@ -789,7 +789,8 @@ function loadDatabase(){
   : [],
    monthlyGoal:Number(saved.monthlyGoal)||0
   };
- }catch(e){
+}catch(e){
+  alert('データ読み込みエラー：'+e.message);
   return {
    machines:[],
    sessions:[],
