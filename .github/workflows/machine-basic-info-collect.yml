@@ -11,6 +11,7 @@ on:
         options:
           - basilisk4
           - hokuto
+          - aobuta
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -92,6 +93,11 @@ jobs:
                   "official": "https://www.sammy.co.jp/japanese/product/pachislot/sp_hok_ke/shosai.html",
                   "analysis": "https://1geki.jp/slot/s_sma_hokutonoken/"
               }
+          elif machine_key == "aobuta":
+              urls = {
+                  "pachimaga": "https://pachimaga.com/free/mach/maker-s/heiwa/s_aobuta.php",
+                  "analysis": "https://p-town.dmm.com/machines/5064"
+              }
           headers = {
               "User-Agent": "Mozilla/5.0"
           }
@@ -134,12 +140,14 @@ jobs:
 
               print(name, "取得成功:", title)
 
-          official = pages["official"]["text"]
+          official = pages.get("official", pages.get("pachimaga", {})).get("text", "")
 
           if machine_key == "basilisk4":
               source_key = "pachimaga"
           elif machine_key == "hokuto":
               source_key = "analysis"
+          elif machine_key == "aobuta":
+              source_key = "pachimaga"
 
           source = pages[source_key]["text"]
 
@@ -147,6 +155,8 @@ jobs:
               machine_keyword = "バジリスク"
           elif machine_key == "hokuto":
               machine_keyword = "北斗の拳"
+          elif machine_key == "aobuta":
+              machine_keyword = "青春ブタ野郎"
           else:
               raise RuntimeError("未対応の機種です")
 
@@ -159,6 +169,8 @@ jobs:
               expected_probability = "1/334.7"
           elif machine_key == "hokuto":
               expected_probability = "1/383.4"
+          elif machine_key == "aobuta":
+              expected_probability = "1/350.8"
 
           if expected_probability not in source:
               raise RuntimeError("初当たり数値を確認できません")
@@ -169,6 +181,8 @@ jobs:
               expected_ceiling = "1200G"
           elif machine_key == "hokuto":
               expected_ceiling = "1268G"
+          elif machine_key == "aobuta":
+              expected_ceiling = "899G"
 
           if expected_ceiling not in normalized_source:
               raise RuntimeError("天井数値を確認できません")
@@ -187,6 +201,11 @@ jobs:
               machine_name = "スマスロ北斗の拳"
               maker_name = "サミー"
               source_key = "analysis"
+
+          elif machine_key == "aobuta":
+              machine_name = "L青春ブタ野郎はバニーガール先輩の夢を見ない"
+              maker_name = "オリンピア"
+              source_key = "pachimaga"
 
           candidate = {
               "machine": machine_name,
