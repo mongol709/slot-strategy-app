@@ -6677,7 +6677,11 @@ function renderAll() {
  updateTotalSelectors();
 
  console.log('機種一覧描画開始', db.machines.length);
+ try {
  renderMachines();
+} catch(error) {
+ alert('機種一覧描画エラー：'+error.message);
+}
  alert('描画後HTML文字数：'+$('machineList').innerHTML.length);
  console.log('機種一覧描画終了', $('machineList').innerHTML.length);
  alert('機種一覧HTML文字数：'+$('machineList').innerHTML.length);
