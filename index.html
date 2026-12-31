@@ -1703,7 +1703,7 @@ alert('機種データ件数：'+list.length);
    <div class="notice">
     <details>
      <summary><b>設定判別データ</b>（${(m.settingIndicators || []).length}項目）</summary>
-     (m.settingIndicators || []).filter(x=>x).map(x=>`
+     ${(m.settingIndicators || []).filter(x=>x).map(x=>`
       <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
        <b>${esc(x.name)}</b>
        <div style="font-size:12px;color:var(--muted);margin-top:4px">
