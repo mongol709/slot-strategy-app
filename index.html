@@ -1306,7 +1306,7 @@ if (type === '演出') {
 }
 function formatLines(items, type) {
  if (!Array.isArray(items)) return '';
- return items.map(x => {
+ return items.filter(x => x).map(x => {
 
 if (type === 'mode') {
  const values = x.transitionProbability !== undefined
