@@ -751,7 +751,9 @@ th{color:var(--muted)}
 
   <label>バックアップJSONを読み込む</label>
   <input id="importFile" type="file" accept=".json,application/json">
-
+  <div id="importPreview" class="notice" style="margin-top:10px">
+   バックアップJSONを選択すると、復元対象の概要が表示されます。
+  </div>
   <button class="secondary" onclick="importData()">バックアップを復元</button>
 
   <p class="notice">
@@ -6868,7 +6870,66 @@ async function exportData() {
  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// ===== バックアップ復元前プレビュー =====
+const importFileInput = $('importFile');
 
+if (importFileInput) {
+ importFileInput.addEventListener('change', () => {
+  const file = importFileInput.files?.[0];
+  const preview = $('importPreview');
+
+  if (!file || !preview) return;
+
+  preview.textContent = 'バックアップ内容を確認しています...';
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+   try {
+    const parsed = JSON.parse(reader.result);
+    const data = parsed.data || parsed;
+
+    if (
+     !data ||
+     !Array.isArray(data.machines) ||
+     !Array.isArray(data.sessions)
+    ) {
+     throw new Error('データ形式が正しくありません');
+    }
+
+    const machineCount = data.machines.length;
+    const sessionCount = data.sessions.length;
+    const settingCount = Array.isArray(data.settingSessions)
+     ? data.settingSessions.length
+     : 0;
+
+    const machineNames = data.machines
+     .map(m => m.name || '名称未登録')
+     .join('\n');
+
+    preview.textContent =
+     '【バックアップ内容】\n' +
+     '機種データ：' + machineCount + '件\n' +
+     '実戦記録：' + sessionCount + '件\n' +
+     '設定判別記録：' + settingCount + '件\n\n' +
+     '【登録機種一覧】\n' +
+     machineNames +
+     '\n\nこの表示は確認用です。まだ復元されていません。';
+
+   } catch (error) {
+    preview.textContent =
+     'バックアップを確認できませんでした。\nJSON形式と内容を確認してください。';
+   }
+  };
+
+  reader.onerror = () => {
+   preview.textContent = 'ファイルを読み込めませんでした。';
+  };
+
+  reader.readAsText(file);
+ });
+}
+ 
 function importData() {
  const file=$('importFile').files[0];
 
