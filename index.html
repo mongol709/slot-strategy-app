@@ -237,6 +237,16 @@ th{color:var(--muted)}
    <p class="notice">1行につき1つのリセット恩恵を登録します。項目は「恩恵名,発生率%,平均獲得枚数,到達までの消化G」です。</p>
    <label>リセット恩恵情報</label>
    <textarea id="mResetBenefits" placeholder="例：リセット天井短縮,50,400,100&#10;例：朝一高確,30,200,30"></textarea>
+ <div class="card" style="margin-top:12px;background:var(--panel2)">
+ <h3>攻略情報メモ</h3>
+ <p class="notice">
+  モードの特徴、破幻ライン、立ち回りの注意点などを文章で登録します。
+  期待値計算には使用しません。
+ </p>
+ <label>攻略情報</label>
+ <textarea id="mStrategyMemo"
+  placeholder="例：開眼モードA〜Eの特徴、破幻ラインの仕組みなど"></textarea>
+</div>
   </div>
 
 
@@ -1486,7 +1496,8 @@ function saveMachine() {
   gameFlow:$('mGameFlow').value,
   normalFeatures:$('mNormalFeatures').value,
   atFeatures:$('mATFeatures').value,
-  gameMemo:$('mGameMemo').value
+  gameMemo:$('mGameMemo').value,
+  strategyMemo:$('mStrategyMemo').value
 
  };
 
@@ -1613,6 +1624,7 @@ function editMachine(id) {
  $('mDataSources').value=formatLines(m.dataSources,'source');
  $('mSettingIndicators').value=formatLines(m.settingIndicators,'setting');
  $('mResetBenefits').value=formatLines(m.resetBenefits,'reset');
+ $('mStrategyMemo').value=m.strategyMemo || '';
  $('mCZs').value=formatLines(m.czs,'cz');
  $('mEffects').value = typeof m.effects === 'string'
  ? m.effects
@@ -1751,6 +1763,14 @@ ${m.memo ? `
       ${esc(m.memo)}
      </div>
     </div>
+` : ''}
+${m.strategyMemo ? `
+   <div class="notice" style="margin-top:8px">
+    <b>攻略情報メモ</b>
+    <div style="margin-top:6px;padding:10px;background:var(--panel2);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere">
+     ${esc(m.strategyMemo)}
+    </div>
+   </div>
 ` : ''}
    <div class="notice">
     <b>獲得枚数の目安</b>
