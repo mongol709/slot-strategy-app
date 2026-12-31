@@ -7581,6 +7581,38 @@ if (row && (row[rateIndex] || row[rateIndex - 1])) {
       }
      }
     }
+        // 出典情報を自動取得
+const pachimagaSource = data.sources?.pachimaga;
+
+if (pachimagaSource) {
+ const sourceUrl =
+  pachimagaSource.url ||
+  pachimagaSource.source ||
+  '';
+
+ if (sourceUrl) {
+  const sourceItem = {
+   category: '解析情報',
+   name: pachimagaSource.title || 'Pachimaga',
+   source: sourceUrl,
+   updatedAt: data.collected_at || '',
+   reliability: '自動取得候補・内容確認前'
+  };
+
+  const currentSources = $('mDataSources').value.trim();
+
+  if (!currentSources.includes(sourceUrl)) {
+   const newSource = formatLines(
+    [sourceItem],
+    'source'
+   );
+
+   $('mDataSources').value = currentSources
+    ? currentSources + '\n' + newSource
+    : newSource;
+  }
+ }
+}
     alert('機種名とタイプを入力欄に反映しました。内容を確認してください。');
    });
 
