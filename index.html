@@ -7393,9 +7393,32 @@ if (basicTable) {
   $('mUnit').value = Number(unitMatch[1]);
  }
 }
+
     // 天井ゲーム数を取得
 const allRows = (data.raw_tables || []).flat(1);
+// AT純増枚数を攻略情報メモに追加
+const increaseRow = allRows.find(row =>
+ Array.isArray(row) &&
+ String(row[0] || '').includes('純増')
+);
 
+if (increaseRow) {
+ const increaseText = String(increaseRow[1] || '').trim();
+
+ if (increaseText) {
+  const increaseMemo =
+   '【AT純増枚数】\n' + increaseText;
+
+  const currentStrategyMemo =
+   $('mStrategyMemo').value.trim();
+
+  if (!currentStrategyMemo.includes('【AT純増枚数】')) {
+   $('mStrategyMemo').value = currentStrategyMemo
+    ? currentStrategyMemo + '\n\n' + increaseMemo
+    : increaseMemo;
+  }
+ }
+}
     const ceilingRow = allRows.find(row =>
      Array.isArray(row) &&
 String(row[0] || '').includes('救済機能') ||
