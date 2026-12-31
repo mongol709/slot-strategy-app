@@ -7404,7 +7404,28 @@ String(row[0] || '').includes('天井')
        Number(ceilingMatch[1].replace(/,/g, ''));
      }
     }
+    // 天井の詳細情報を攻略メモに追加
+const ceilingDetails = allRows.filter(row =>
+ Array.isArray(row) &&
+ /^(CZ間天井|AT間天井)/.test(String(row[0] || '').trim())
+);
 
+if (ceilingDetails.length) {
+ const ceilingMemo = [
+  '【天井情報】',
+  ...ceilingDetails.map(row =>
+   String(row[0]).trim() + '：' + String(row[1] || '').trim()
+  )
+ ].join('\n');
+
+ const currentMemo = $('mMemo').value.trim();
+
+ if (!currentMemo.includes('【天井情報】')) {
+  $('mMemo').value = currentMemo
+   ? currentMemo + '\n\n' + ceilingMemo
+   : ceilingMemo;
+ }
+}
     // 設定別出玉率を取得
     const settingTable = (data.raw_tables || []).find(table =>
      Array.isArray(table) &&
