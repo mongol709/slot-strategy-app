@@ -97,6 +97,15 @@ th{color:var(--muted)}
    <b>機種情報の自動取得データを読み込む</b>
    <p>GitHub Actionsで取得したJSONファイルを選択します。</p>
    <input type="file" id="machineCandidateFile" accept=".json,application/json">
+   <div class="card" style="margin-top:12px;background:var(--panel2)">
+ <h3>演出情報の復旧</h3>
+ <p class="notice">
+  GitHub Actionsの成果物JSONから演出情報だけを読み込みます。
+  機種概要・スペック・設定判別データは変更しません。
+ </p>
+ <input type="file" id="effectsRecoveryFile" accept=".json,application/json">
+ <div id="effectsRecoveryPreview"></div>
+</div>
    <div id="machineCandidatePreview"></div>
   </div>
   <label>機種名 *</label>
@@ -1507,7 +1516,33 @@ function clearMachineForm() {
  $('mCeilingBenefit').value='AT確定';
  $('machineFormTitle').textContent='機種データを登録';
 }
+const effectsRecoveryFile = $('effectsRecoveryFile');
 
+if (effectsRecoveryFile) {
+ effectsRecoveryFile.addEventListener('change', async () => {
+  const file = effectsRecoveryFile.files?.[0];
+  if (!file) return;
+
+  try {
+   const text = await file.text();
+   const data = JSON.parse(text);
+
+   const rawEffects = data.effects;
+
+   if (typeof rawEffects !== 'string' || !rawEffects.trim()) {
+    throw new Error('演出情報の本文が見つかりません');
+   }
+
+   $('effectsRecoveryPreview').textContent =
+    '読み込み成功：演出情報本文 ' +
+    rawEffects.length +
+    '文字';
+
+  } catch (error) {
+   alert('演出情報の読み込みエラー：' + error.message);
+  }
+ });
+}
 function editMachine(id) {
  const m = db.machines.find(x => String(x.id) === String(id));
  if (!m) return;
