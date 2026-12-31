@@ -1611,6 +1611,7 @@ function renderMachines() {
  const info=$('machineInfoFilter')?.value || '';
 
  const list=db.machines;
+alert('機種データ件数：'+list.length);
 
  $('machineList').innerHTML=list.length
  ? list.map(m => `
