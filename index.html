@@ -1202,15 +1202,17 @@ if (type === 'source') {
 
  if (!reliability.includes(a[4])) return null;
 
- if (!/^\d{4}-\d{2}-\d{2}$/.test(a[3])) {
-  return null;
- }
+const updatedDate = a[3].slice(0, 10);
+
+if (!/^\d{4}-\d{2}-\d{2}$/.test(updatedDate)) {
+ return null;
+}
 
  return {
   category:a[0],
   name:a[1],
   source:a[2],
-  updatedAt:a[3],
+  updatedAt:updatedDate,
   reliability:a[4]
  };
 }
