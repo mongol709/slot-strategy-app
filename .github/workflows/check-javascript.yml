@@ -1,0 +1,45 @@
+
+name: JavaScript Syntax Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(
+              r'<script(?:\s[^>]*)?>([\s\S]*?)</script>',
+              html,
+              re.IGNORECASE
+          )
+
+          scripts = [s for s in scripts if s.strip()]
+          if not scripts:
+              raise SystemExit("JavaScriptが見つかりません")
+
+          Path("/tmp/app.js").write_text(
+              "\n;\n".join(scripts),
+              encoding="utf-8"
+          )
+
+          print(f"検査対象：{len(scripts)}個のJavaScript")
+          PY
+
+      - name: Check JavaScript syntax
+        run: node --check /tmp/app.js
