@@ -1538,7 +1538,21 @@ function editMachine(id) {
  $('mSettingIndicators').value=formatLines(m.settingIndicators,'setting');
  $('mResetBenefits').value=formatLines(m.resetBenefits,'reset');
  $('mCZs').value=formatLines(m.czs,'cz');
- $('mEffects').value=formatLines(m.effects,'演出');
+ $('mEffects').value = typeof m.effects === 'string'
+ ? m.effects
+ : Array.isArray(m.effects)
+  ? m.effects.map(x =>
+     typeof x === 'string'
+      ? x
+      : [
+         x.name || '',
+         x.scene || '',
+         x.description || '',
+         x.hint || '',
+         x.memo || ''
+        ].join(',')
+    ).join('\n')
+  : '';
   $('mGameFlow').value=m.gameFlow || '';
  $('mNormalFeatures').value=m.normalFeatures || '';
  $('mATFeatures').value=m.atFeatures || '';
