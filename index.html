@@ -7418,10 +7418,10 @@ if (ceilingDetails.length) {
   )
  ].join('\n');
 
- const currentMemo = $('mMemo').value.trim();
+ const currentMemo = $('mStrategyMemo').value.trim();
 
  if (!currentMemo.includes('【天井情報】')) {
-  $('mMemo').value = currentMemo
+$('mStrategyMemo').value = currentMemo
    ? currentMemo + '\n\n' + ceilingMemo
    : ceilingMemo;
  }
