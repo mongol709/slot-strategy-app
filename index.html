@@ -1702,7 +1702,7 @@ alert('機種データ件数：'+list.length);
    <div class="notice">
     <details>
      <summary><b>設定判別データ</b>（${(m.settingIndicators || []).length}項目）</summary>
-     ${(m.settingIndicators || []).map(x=>`
+     (m.settingIndicators || []).filter(x=>x).map(x=>`
       <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
        <b>${esc(x.name)}</b>
        <div style="font-size:12px;color:var(--muted);margin-top:4px">
@@ -1725,7 +1725,7 @@ alert('機種データ件数：'+list.length);
     <details>
 
      <summary><b>データ出典・信頼性</b>（${(m.dataSources || []).length}件）</summary>
-     ${(m.dataSources || []).map(x=>{
+     (m.dataSources || []).filter(x=>x).map(x=>{
       const status=getSourceDateStatus(x.updatedAt);
       const statusColor=
        status.days===null || status.days<0
@@ -1797,7 +1797,7 @@ alert('機種データ件数：'+list.length);
          ${esc(m.effects)}
         </div>
        `
-       : (m.effects || []).map(x=>`
+       : (m.effects || []).filter(x=>x).map(x=>`
         <div style="margin-top:10px;padding:10px;background:var(--panel2);border-radius:8px">
          <b>${esc(x.name)}</b>
          <div style="margin-top:8px">
