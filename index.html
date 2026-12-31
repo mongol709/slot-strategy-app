@@ -7426,6 +7426,65 @@ $('mStrategyMemo').value = currentMemo
    : ceilingMemo;
  }
 }
+        // 初当たり確率を攻略情報メモに追加
+const firstHitTable = (data.raw_tables || []).find(table =>
+ Array.isArray(table) &&
+ table.some(row =>
+  Array.isArray(row) &&
+  row.some(cell => String(cell || '').includes('初当り確率'))
+ ) &&
+ table.some(row =>
+  Array.isArray(row) &&
+  row.includes('設定')
+ )
+);
+
+if (firstHitTable) {
+ const header = firstHitTable.find(row =>
+  Array.isArray(row) &&
+  row.some(cell => String(cell || '').includes('初当り確率'))
+ );
+
+ const settingIndex = header.findIndex(cell =>
+  String(cell || '').includes('設定')
+ );
+
+ const firstHitIndex = header.findIndex(cell =>
+  String(cell || '').includes('初当り確率')
+ );
+
+ const firstHitLines = [];
+
+ for (let i = 2; i <= 6; i++) {
+  const row = firstHitTable.find(row =>
+   Array.isArray(row) &&
+   String(row[settingIndex] || '').replace(/[^\d]/g, '') === String(i)
+  );
+
+  if (row) {
+   const probability = String(row[firstHitIndex] || '').trim();
+
+   if (probability && probability !== '―' && probability !== '-') {
+    firstHitLines.push('設定' + i + '：' + probability);
+   }
+  }
+ }
+
+ if (firstHitLines.length) {
+  const firstHitMemo = [
+   '【初当たり確率（青春BONUS）】',
+   ...firstHitLines
+  ].join('\n');
+
+  const currentStrategyMemo = $('mStrategyMemo').value.trim();
+
+  if (!currentStrategyMemo.includes('【初当たり確率（青春BONUS）】')) {
+   $('mStrategyMemo').value = currentStrategyMemo
+    ? currentStrategyMemo + '\n\n' + firstHitMemo
+    : firstHitMemo;
+  }
+ }
+}
     // 設定別出玉率を取得
     const settingTable = (data.raw_tables || []).find(table =>
      Array.isArray(table) &&
