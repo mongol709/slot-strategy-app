@@ -1541,7 +1541,7 @@ function editMachine(id) {
  $('mEffects').value = typeof m.effects === 'string'
  ? m.effects
  : Array.isArray(m.effects)
-  ? m.effects.map(x =>
+   ? m.effects.filter(x => x).map(x =>
      typeof x === 'string'
       ? x
       : [
