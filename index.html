@@ -1726,7 +1726,7 @@ alert('機種データ件数：'+list.length);
     <details>
 
      <summary><b>データ出典・信頼性</b>（${(m.dataSources || []).length}件）</summary>
-     (m.dataSources || []).filter(x=>x).map(x=>{
+     ${(m.dataSources || []).filter(x=>x).map(x=>{
       const status=getSourceDateStatus(x.updatedAt);
       const statusColor=
        status.days===null || status.days<0
