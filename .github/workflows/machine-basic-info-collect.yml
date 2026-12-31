@@ -67,17 +67,17 @@ jobs:
               effects_start = start_match.end()
 
               end_match = re.search(
-                  r"同時期に導入された新台",
+                  r"FAN\s*VOICE|クイックスペック|関連記事|クイックナビ",
                   raw_text[effects_start:]
               )
 
-              if not end_match:
-                  return ""
-
-              effects_text = raw_text[
-                  effects_start:
-                  effects_start + end_match.start()
-              ]
+              if end_match:
+                  effects_text = raw_text[
+                      effects_start:
+                      effects_start + end_match.start()
+                  ]
+              else:
+                  effects_text = raw_text[effects_start:]
 
               return effects_text.strip()
           machine_key = "${{ inputs.machine }}"
