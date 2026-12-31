@@ -1533,10 +1533,21 @@ if (effectsRecoveryFile) {
     throw new Error('演出情報の本文が見つかりません');
    }
 
-   $('effectsRecoveryPreview').textContent =
-    '読み込み成功：演出情報本文 ' +
-    rawEffects.length +
-    '文字';
+$('effectsRecoveryPreview').innerHTML = '';
+
+const preview = document.createElement('pre');
+preview.style.whiteSpace = 'pre-wrap';
+preview.style.overflowWrap = 'anywhere';
+preview.style.fontSize = '13px';
+preview.style.padding = '10px';
+preview.style.marginTop = '10px';
+preview.textContent =
+ '読み込み成功：演出情報本文 ' +
+ rawEffects.length +
+ '文字\n\n' +
+ rawEffects;
+
+$('effectsRecoveryPreview').appendChild(preview);
 
   } catch (error) {
    alert('演出情報の読み込みエラー：' + error.message);
