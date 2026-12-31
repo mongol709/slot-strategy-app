@@ -1198,7 +1198,12 @@ if (type === 'source') {
   !a[3]
  ) return null;
 
- const reliability=['高','中','低'];
+const reliability=[
+ '高',
+ '中',
+ '低',
+ '自動取得候補・内容確認前'
+];
 
  if (!reliability.includes(a[4])) return null;
 
