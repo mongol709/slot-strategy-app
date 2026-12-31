@@ -7485,6 +7485,65 @@ if (firstHitTable) {
   }
  }
 }
+        // アオハルCHANCE当選率を攻略情報メモに追加
+const chanceTable = (data.raw_tables || []).find(table =>
+ Array.isArray(table) &&
+ table.some(row =>
+  Array.isArray(row) &&
+  row.some(cell => String(cell || '').includes('アオハルCHANCE'))
+ ) &&
+ table.some(row =>
+  Array.isArray(row) &&
+  row.includes('設定')
+ )
+);
+
+if (chanceTable) {
+ const header = chanceTable.find(row =>
+  Array.isArray(row) &&
+  row.some(cell => String(cell || '').includes('アオハルCHANCE'))
+ );
+
+ const settingIndex = header.findIndex(cell =>
+  String(cell || '').includes('設定')
+ );
+
+ const chanceIndex = header.findIndex(cell =>
+  String(cell || '').includes('アオハルCHANCE')
+ );
+
+ const chanceLines = [];
+
+ for (let i = 2; i <= 6; i++) {
+  const row = chanceTable.find(row =>
+   Array.isArray(row) &&
+   String(row[settingIndex] || '').replace(/[^\d]/g, '') === String(i)
+  );
+
+  if (row) {
+   const probability = String(row[chanceIndex] || '').trim();
+
+   if (probability && probability !== '―' && probability !== '-') {
+    chanceLines.push('設定' + i + '：' + probability);
+   }
+  }
+ }
+
+ if (chanceLines.length) {
+  const chanceMemo = [
+   '【アオハルCHANCE当選率】',
+   ...chanceLines
+  ].join('\n');
+
+  const currentStrategyMemo = $('mStrategyMemo').value.trim();
+
+  if (!currentStrategyMemo.includes('【アオハルCHANCE当選率】')) {
+   $('mStrategyMemo').value = currentStrategyMemo
+    ? currentStrategyMemo + '\n\n' + chanceMemo
+    : chanceMemo;
+  }
+ }
+}
     // 設定別出玉率を取得
     const settingTable = (data.raw_tables || []).find(table =>
      Array.isArray(table) &&
